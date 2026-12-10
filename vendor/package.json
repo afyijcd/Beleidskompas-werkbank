@@ -1,0 +1,12 @@
+{
+  "name": "vendor",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "bundle": "esbuild entry.js --bundle --minify --format=iife --charset=utf8 --legal-comments=none --outfile=pdf.bundle.js"
+  },
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "pdfjs-dist": "^6.5.438"
+  }
+}

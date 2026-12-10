@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beleidskompas-werkbank</title>
+<meta name="claude:search" content="Onofficiële werkbank bij het Beleidskompas: maak een dossier, vul het Beleidskompasformulier in en gebruik 13 hulpmiddelen voor beleidsmakers. Een klikbaar schema leidt naar elke stap en alles is als Word-documenten in mappen op te slaan. Werkt lokaal in de browser.">
+<style>
+/* Kleuren van het Beleidskompas: crème, aubergine, oranje en twee tinten blauw. Bewust alleen licht. Geen logo of tekeningen van KCBR. */
+:root{
+  --bg:#ffffff; --surface:#ffffff; --ink:#221a33; --muted:#5b546b; --line:#e8dcc0;
+  --accent:#32234E; --orange:#F1AD3E; --cream:#FEF0D0; --sky:#2373AC; --light:#7EBED4;
+  --accent-soft:#FEF6E3; --on-accent:#ffffff; --link:#1f6698;
+  --mark:#1f6698; --mark-soft:#E9F5F8;
+  --good:#2a6b0c; --good-soft:#eaf3e5; --warn:#6d4a00; --warn-soft:#fff2cc; --bad:#b32317; --bad-soft:#fbe9e7;
+  --body:"RijksoverheidSansWebText","RijksoverheidSansText","RijksoverheidSans",Verdana,"Segoe UI",system-ui,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 var(--body)}
+h1,h2,h3{color:var(--accent);line-height:1.25;text-wrap:balance;margin:0}
+h1{font-size:1.65rem} h2{font-size:1.12rem} h3{font-size:.98rem}
+a{color:var(--link)}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.bar :focus-visible,footer :focus-visible,.groepkop :focus-visible{outline-color:var(--orange)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.wrap-pad{padding-left:max(20px,calc((100% - 1280px)/2 + 20px));padding-right:max(20px,calc((100% - 1280px)/2 + 20px))}
+header.top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;padding-top:20px;padding-bottom:20px;background:radial-gradient(ellipse 75% 150% at 50% 190%,#fff 99%,transparent 100%),var(--cream)}
+.brand a{text-decoration:none;color:var(--accent)}
+.brand strong{font-size:1.45rem;display:block}
+.brand a strong{border-left:8px solid var(--orange);padding-left:10px}
+.brand span{font-size:.78rem;color:var(--muted)}
+.dossiertitel{flex:1 1 300px;text-align:right;min-width:0}
+.dossiertitel span{display:block;font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.dossiertitel strong{display:block;font-size:1.9rem;line-height:1.2;color:var(--accent);overflow-wrap:anywhere;text-wrap:balance}
+@media (max-width:900px){.dossiertitel{flex-basis:100%;text-align:left}.dossiertitel strong{font-size:1.4rem}}
+.bar{background:var(--accent);color:#fff;display:flex;flex-wrap:wrap;gap:4px 24px;justify-content:space-between;padding-top:11px;padding-bottom:11px;font-size:.86rem}
+.bar span[aria-hidden]{color:var(--orange);font-weight:700;padding:0 4px}
+.bar a{color:#fff}
+.layout{max-width:1280px;margin:0 auto;display:grid;grid-template-columns:250px minmax(0,1fr);gap:30px;padding:22px 20px;align-items:start}
+.layout.solo{grid-template-columns:minmax(0,1fr)}
+.side summary{display:none}
+.side ul{list-style:none;margin:0;padding:0}
+.side li a{display:block;padding:7px 10px;border-bottom:2px dotted var(--orange);border-left:5px solid transparent;text-decoration:none;color:var(--accent)}
+.side li a:hover{text-decoration:underline;background:var(--accent-soft)}
+.side li a[aria-current="page"]{background:var(--cream);border-left-color:var(--orange);font-weight:700}
+.side li a.formlink{background:var(--orange);border:2px solid var(--orange);font-weight:700;margin:6px 0}
+.side li a.formlink[aria-current="page"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.groep{margin-top:16px}
+.groepkop{display:grid;grid-template-columns:34px minmax(0,1fr) auto;background:var(--accent);color:#fff;font-weight:700;font-size:.8rem}
+.groepkop .stapnr{background:var(--orange);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:.95rem}
+.groepkop .groeptekst{padding:7px 9px;line-height:1.35}
+.groepkop a{color:var(--orange);text-decoration:none;padding:6px 9px;font-size:1rem}
+.stapnr svg{width:22px;height:22px;fill:currentColor}
+.content{min-width:0}
+.notice{margin-bottom:16px;padding:10px 14px;background:var(--warn-soft);border-left:5px solid #ffb612;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+footer strong{color:var(--orange)}
+footer{background:var(--accent);color:#fff;margin-top:24px;padding-top:22px;padding-bottom:26px;font-size:.82rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
+footer a{color:#fff}
+footer ul{list-style:none;margin:6px 0 0;padding:0}
+@media (max-width:900px){
+  .layout{grid-template-columns:minmax(0,1fr);gap:12px;padding:14px}
+  .side summary{display:block;cursor:pointer;background:var(--cream);color:var(--accent);font-weight:700;padding:9px 12px;border-left:8px solid var(--orange)}
+}
+@media (max-width:600px){
+  .wrap-pad{padding-left:14px;padding-right:14px}
+  header.top{padding-top:10px;padding-bottom:10px;gap:8px}
+}
+</style>
+<header class="top wrap-pad">
+  <div class="brand"><a href="#start"><strong>Beleidskompas-werkbank</strong></a><span>Onofficieel hulpmiddel, niet van KCBR of de Rijksoverheid</span></div>
+  <div class="dossiertitel" id="dossiertitel" hidden><span>Dossier</span><strong id="dossiernaam"></strong></div>
+  <input type="file" id="file-open" accept=".json,application/json" hidden>
+</header>
+<div class="bar wrap-pad"><nav id="crumbs" aria-label="Kruimelpad"></nav><a href="https://www.kcbr.nl/ontwikkelen-beleid-en-regelgeving/beleidskompas" target="_blank" rel="noopener">Beleidskompas op kcbr.nl ↗</a></div>
+
+<style>
+.btn{font:inherit;font-size:.88rem;cursor:pointer;padding:6px 12px;border-radius:2px;border:1px solid var(--accent);background:var(--surface);color:var(--accent);text-decoration:none;display:inline-block}
+.btn:hover{background:var(--accent-soft)}
+.btn.primary{background:var(--accent);color:#fff;font-weight:700}
+.btn.primary:hover{background:#4a3670}
+.btn.ai{background:var(--mark);border-color:var(--mark);color:#fff;font-weight:700}
+.btn.small{font-size:.76rem;padding:2px 8px;border-color:var(--line)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.keuzes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-bottom:16px}
+.keuze{font:inherit;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:6px;padding:26px 22px;min-height:120px;justify-content:center;background:var(--accent);color:#fff;border:0;border-bottom:8px solid var(--orange);text-decoration:none}
+.keuze strong{font-size:1.35rem;line-height:1.25}
+.keuze.nieuw{background:var(--orange);color:#32234E;border-color:var(--accent)}
+.keuze:hover{filter:brightness(1.08)}
+.verder{margin:0 0 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.cols.even{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:1080px){.cols.even{grid-template-columns:minmax(0,1fr)}}
+.panel p{margin:0}
+.linkknop{font:inherit;background:none;border:0;padding:0;cursor:pointer;color:#1f6698;text-decoration:underline}
+.bewaard{overflow-wrap:anywhere}
+.bewaard:empty{display:none}
+input,select,textarea{font:inherit;color:var(--ink);background:#fff;border:1px solid #8296a8;border-radius:2px;padding:6px 9px;max-width:100%}
+textarea{width:100%;resize:vertical;min-height:70px}
+.field{display:flex;flex-direction:column;gap:4px}
+.field>label,.lbl{font-weight:700;font-size:.84rem}
+.field input,.field select{width:100%}
+.help{color:var(--muted);font-size:.8rem}
+.panel{background:var(--surface);border:1px solid var(--line);border-top:5px solid var(--orange);padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.stack{display:flex;flex-direction:column;gap:16px;min-width:0}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px;align-items:start}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.weken{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center}
+.weken label{font-weight:700;font-size:.84rem}
+.weken label .help{display:block;font-weight:400}
+.weken input{width:5rem}
+@media (max-width:1080px){.cols{grid-template-columns:minmax(0,1fr)}}
+.toolhead{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
+.toolhead p{margin:0;max-width:75ch}
+.lees{margin:0;font-size:.82rem}
+.tag{display:inline-block;font-size:.74rem;padding:1px 8px;background:var(--cream);color:var(--ink);white-space:nowrap}
+.tag.good{background:var(--good-soft);color:var(--good)} .tag.warn{background:var(--warn-soft);color:var(--warn)} .tag.bad{background:var(--bad-soft);color:var(--bad)} .tag.ai{background:var(--mark-soft);color:var(--mark)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.84rem}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--cream);font-weight:700;color:var(--accent)}
+td textarea{min-height:54px;min-width:140px}
+ul,ol{margin:0;padding-left:20px}
+.flags{display:flex;flex-direction:column;gap:6px;list-style:none;padding:0;margin:0}
+.flags li{padding:7px 10px;background:var(--warn-soft);border-left:5px solid #ffb612}
+.flags li.good{background:var(--good-soft);border-color:#39870c} .flags li.bad{background:var(--bad-soft);border-color:#d52b1e}
+.missing{background:#fff09a;color:#4a3500;padding:0 4px}
+.empty{color:var(--muted);font-style:italic}
+details>summary{cursor:pointer;font-weight:700}
+.item{border:1px solid var(--line);padding:12px;display:flex;flex-direction:column;gap:10px}
+.itemhead{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.ai-box{margin-top:16px;background:var(--mark-soft);border:1px solid var(--light);padding:16px;display:flex;flex-direction:column;gap:10px}
+.ai-box textarea{font:12px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace}
+#prompt-out{min-height:190px}
+.md{background:var(--surface);padding:12px;overflow-x:auto}
+.md:empty{display:none}
+.md h3{margin:10px 0 4px}
+.varianten{display:flex;flex-wrap:wrap;border-bottom:3px solid var(--accent);margin-bottom:16px;gap:4px}
+.tab{font:inherit;cursor:pointer;border:0;background:var(--cream);color:var(--accent);padding:9px 14px}
+.tab[aria-pressed="true"]{background:var(--accent);color:#fff;font-weight:700}
+.formkop{margin-bottom:16px}
+.meter{height:10px;background:var(--cream)} .meter div{height:100%;background:var(--orange)}
+.stap{display:inline-flex;max-width:100%;align-items:stretch}
+.stap .stapnr{flex:none;width:44px;background:var(--orange);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:1.05rem;font-weight:700}
+.stap .staptekst{background:var(--accent);color:#fff;padding:9px 16px;font-size:.92rem;display:flex;align-items:center;gap:10px}
+.stap .staptekst::after{content:"›";color:var(--orange);font-weight:700;font-size:1.25rem;line-height:1;margin-left:auto}
+.blok{border:1px solid var(--line);margin-bottom:18px;scroll-margin-top:10px}
+.blokkop{background:var(--accent);color:#fff;display:flex;gap:14px;align-items:stretch}
+.blokkop .stapnr{flex:none;width:52px;background:var(--orange);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:1.2rem;font-weight:700}
+.blokkop h2{color:#fff;flex:1;padding:12px 0}
+.teller{font-size:.78rem;white-space:nowrap;align-self:center;padding-right:14px}
+.blokinhoud{padding:14px 16px;display:flex;flex-direction:column;gap:16px}
+.vraag{display:flex;flex-direction:column;gap:6px}
+.vraagtekst{margin:0;display:flex;gap:8px;font-weight:700;max-width:80ch}
+.letter{flex:none;width:22px;height:22px;border-radius:50%;background:var(--light);color:var(--accent);display:inline-flex;align-items:center;justify-content:center;font-size:.8rem}
+.onder{display:flex;justify-content:flex-end}
+.checkvragen{border:0;background:var(--cream);padding:10px 14px;margin:0;display:flex;flex-direction:column;gap:4px}
+.checkvragen legend{font-weight:700;color:var(--accent);float:left;width:100%;padding:0 0 4px}
+.checkvragen label{display:flex;gap:8px;clear:both}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#1b1b1b;color:#fff;padding:9px 16px;max-width:90vw;z-index:9;font-size:.86rem}
+#toast:empty{display:none}
+</style>
+<div class="layout solo" id="layout">
+  <nav class="side" id="strip" aria-label="Menu" hidden></nav>
+  <div class="content">
+    <div id="notice"></div>
+    <main id="main"><p class="empty">De werkbank wordt geladen. Zonder JavaScript werkt dit hulpmiddel niet.</p></main>
+  </div>
+</div>
+<footer class="wrap-pad">
+  <div><strong>Op kcbr.nl</strong><ul id="footlinks"></ul></div>
+  <div><strong>Formulieren en hulp</strong><ul id="footforms"></ul></div>
+  <div><strong>Goed om te weten</strong><p style="margin:6px 0 0">Alles wat je invult blijft in je eigen omgeving: deze browser en de mappen die je zelf kiest. De werkbank verstuurt niets. Kopieer je een opdracht naar een AI-tool, dan gelden de regels van die tool: zet geen vertrouwelijke of privacygevoelige informatie in vlam-chat. Onofficieel: bij verschil gaat de tekst van KCBR voor (stand 10 december 2026).</p></div>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>/* PDF.js (Mozilla, Apache-2.0), ingebouwd om pdf's lokaal te lezen */
+/*__PDF__*/
+</script>
+<script>
+/*__SCRIPT__*/
+</script>
+</body>
+</html>
