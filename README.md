@@ -1,25 +1,152 @@
 # Beleidskompas-werkbank
 
-Eén HTML-bestand met hulpmiddelen rond het [Beleidskompas van KCBR](https://www.kcbr.nl/ontwikkelen-beleid-en-regelgeving/beleidskompas): van startscan tot Beleidskompasformulier.
+Eén HTML-bestand met hulpmiddelen rond het [Beleidskompas van KCBR](https://www.kcbr.nl/ontwikkelen-beleid-en-regelgeving/beleidskompas): van startscan tot Beleidskompasformulier. Voor beleidsmedewerkers die een traject volgens het Beleidskompas doorlopen.
 
-Dit is een eigen hulpmiddel, **geen officieel product van KCBR of de Rijksoverheid**.
+Dit is een eigen hulpmiddel, **geen officieel product van KCBR of de Rijksoverheid**. Bij verschil gaat de tekst van KCBR voor.
 
-## Gebruiken
+## Instructiefilm (2,5 minuut)
 
-1. Download `dist/beleidskompas-werkbank.html`.
-2. Open het bestand in Edge of Chrome.
-3. Kies **Begin een nieuw dossier** en wijs in de verkenner een map aan (bijvoorbeeld `beleidskompas`).
+[![Instructiefilm: klik om de film te bekijken](docs/film/instructiefilm.gif)](docs/film/instructiefilm.mp4)
 
-De werkbank maakt de mappenstructuur aan en bewaart je stukken als Word-documenten.
+Klik op het plaatje voor [de hele film](docs/film/instructiefilm.mp4) (mp4, met Nederlandse ondertitels in beeld, zonder geluid). Alles in de film is verzonnen, en de verkenner van Windows is in de film nagebootst.
 
-## Wat je moet weten
+## Inhoud
 
-- De stukken blijven in je eigen omgeving. De werkbank roept zelf geen AI aan: zij stelt opdrachten op die je in je eigen AI-hulpmiddel plakt.
-- Controleer vóór het plakken of er geen persoonsgegevens of vertrouwelijke informatie in staan.
-- De standaardweken in de startscan zijn grotendeels schattingen, geen norm.
-- Getest met een nagebootste verkenner en nagebootste werkplekbeperkingen in Chromium, nog niet op een echte Windows-rijkswerkplek. Gebruik daarvoor [de testchecklist](docs/testchecklist-werkplek.md).
+1. [Openen](#1-openen)
+2. [Een nieuw dossier beginnen](#2-een-nieuw-dossier-beginnen)
+3. [Verder met een bestaand dossier](#3-verder-met-een-bestaand-dossier)
+4. [Het overzicht en de hulpmiddelen](#4-het-overzicht-en-de-hulpmiddelen)
+5. [Werken met je eigen AI-tool](#5-werken-met-je-eigen-ai-tool)
+6. [Opslaan als Word](#6-opslaan-als-word)
+7. [Planning: officieel of schatting](#7-planning-officieel-of-schatting)
+8. [Privacy: je stukken blijven bij jou](#8-privacy-je-stukken-blijven-bij-jou)
+9. [Feedback geven](#9-feedback-geven)
+10. [Problemen en vragen](#10-problemen-en-vragen)
 
-## Bouwen
+## 1. Openen
+
+1. Ga naar [`dist/beleidskompas-werkbank.html`](dist/beleidskompas-werkbank.html) en klik rechtsboven op het downloadpijltje (**Download raw file**).
+2. Zet het bestand op een vaste plek, bijvoorbeeld in Documenten.
+3. Open het bestand in **Microsoft Edge** of **Google Chrome** (rechtsklik › Openen met). Er hoeft niets geïnstalleerd te worden en er is geen internet nodig om te werken.
+
+Andere browsers (Firefox, Safari) kunnen de verkenner niet openen. Daar werkt de werkbank wel, maar dan sla je op als zip.
+
+Wil je eerst rondkijken? Klik op het startscherm op **Eerst rondkijken in een verzonnen voorbeelddossier**.
+
+## 2. Een nieuw dossier beginnen
+
+Tip: maak eerst in Documenten (of op je projectschijf) een map **beleidskompas**. Daar komen al je dossiers in.
+
+1. Klik op **Begin een nieuw dossier**.
+2. Typ de naam van het traject en klik op **Maak dossier**.
+3. De verkenner opent. Kies je map **beleidskompas** en klik op **Map selecteren**.
+4. De werkbank maakt in die map een map met de naam van je dossier, met daarin een map per vraag van het Beleidskompas.
+
+Inhoudelijke vragen komen pas bij de startscan. Laat je werkplek geen map kiezen, dan staat het dossier alleen in de browser. Je kunt dan later opslaan als zip (zie [Opslaan als Word](#6-opslaan-als-word)).
+
+## 3. Verder met een bestaand dossier
+
+Klik op het startscherm op **Open bestaand dossier**. Je ziet:
+
+- **Uit een map op je computer**: de dossiers in je map beleidskompas. Kies **Open**, of **Kies een andere map** om een dossiermap aan te wijzen.
+- **In deze browser**: het dossier waar je het laatst mee bezig was.
+- **Uit een werkbestand**: open `werkbestand.json` uit de dossiermap. Zo neem je een dossier mee naar een andere computer of geef je het door aan een collega.
+
+## 4. Het overzicht en de hulpmiddelen
+
+Na het aanmaken zie je het **overzicht**: de plaat van het Beleidskompas met de vijf vragen. Klik op een vraag om die in het Beleidskompasformulier te beantwoorden, op een hulpmiddel om ermee te werken, of op **Uitleg op kcbr.nl**. Links staat het menu met alle onderdelen. Je dossiernaam staat rechtsboven.
+
+| Nr | Hulpmiddel | Wat je ermee doet |
+|---|---|---|
+| 1 | Startscan | Ja/nee/weet niet beantwoorden. Je ziet welke eisen en toetsen kunnen spelen, wie kan helpen en wanneer je uiterlijk moet beginnen. |
+| 3 | Sessievoorbereiding | Draaiboek met tijden en vragen, een uitnodiging en wie er nog ontbreekt. |
+| 6 | Rapporten vergelijken | Sleep een stapel documenten erin. De werkbank zoekt passages bij je vragen en pakt alles als zip in voor je AI-tool. |
+| 8 | Probleemsparring en doelenboom | Probleemboom bouwen; de tool wijst op verkapte oplossingen en vage hoeveelheden. Daarna de doelenboom. |
+| 9 | Claimcheck | Elke zin wordt een bewering die jij beoordeelt: bron, aanname of keuze. |
+| 12 | Opties verbreden | Minstens zes opties naast elkaar, inclusief niets doen en schrappen, met vier toetsvragen. |
+| 15 | Extra deskundige | Pas na de deskundigen vraag je de AI wat niemand noemde. |
+| 16 | Expertinbreng bundelen | Formulieren van deskundigen samenvoegen: wie noemt wat, waar botst het, agenda voor de denksessie. |
+| 17 | Doenvermogencheck | De route van een burger in handelingen: waar haken mensen af? Voorbereiding, niet de toets zelf. |
+| 19 | Eén bron, veel formats | Dossier één keer vullen, daarna concepten (zoals beslisnota) met zichtbare gaten. |
+| 20 | Consistentiecheck | Bedragen, percentages en jaartallen in meerdere stukken naast elkaar. |
+| 21 | Tegenspraak vooraf | De lastige vragen van zes lezers beantwoorden voordat zij ze stellen. |
+| 25 | Adviezen verwerken | Een advies in punten knippen; per punt kiezen wat je ermee doet. |
+
+Daarnaast: het **Beleidskompasformulier** (de vragen van het Beleidskompas, met links naar de hulpmiddelen per vraag) en **Alle gegevens** van het dossier.
+
+## 5. Werken met je eigen AI-tool
+
+De werkbank roept zelf **geen AI** aan. Bij veel hulpmiddelen staat onderaan een blok **Opdracht voor je AI-tool**:
+
+1. De opdracht vult zich met wat je hierboven invult.
+2. Klik op **Kopieer opdracht** en plak hem in een goedgekeurde AI-tool van je organisatie.
+3. Plak het antwoord terug in het vak **Antwoord van de AI-tool**. Het wordt bij je dossier bewaard.
+
+Controleer vóór het plakken of er geen persoonsgegevens of vertrouwelijke informatie in staan. De werkbank waarschuwt als hij iets herkent, maar ziet niet alles.
+
+## 6. Opslaan als Word
+
+Kies in het menu **Opslaan als Word** (of op het overzicht **Sla op als Word-mappen**).
+
+- **Bewaar in de map van dit dossier** zet alle Word-documenten in de dossiermap, één map per vraag. Rechts zie je wat erin komt.
+- Wat nog ontbreekt, staat in Word **geel** gemarkeerd.
+- Heb je een document al in Word aangepast? Dan blijft jouw versie staan en komt de nieuwe versie ernaast. Wijzigingen in Word komen niet terug in de werkbank.
+- **Download als zip** gebruik je als je werkplek geen map laat kiezen.
+- Per hulpmiddel kun je ook direct één document bewaren met **Bewaar Word in je map**, of **Kopieer voor Word** en plakken met Ctrl+V.
+
+Duurt het opslaan of downloaden lang? Dan controleert de beveiliging van je werkplek het bestand. De werkbank zelf is binnen een fractie van een seconde klaar. Wacht even, of gebruik Kopieer voor Word.
+
+## 7. Planning: officieel of schatting
+
+De startscan rekent terug vanaf de gewenste datum van het besluit in de ministerraad. Bij elke stap staat een label:
+
+- **officieel**: de termijn staat in een regel of aanwijzing.
+- **schatting**: een eigen inschatting of een gemiddelde uit cijfers. Pas de weken aan voor jouw traject en laat ze toetsen door je wetgevingsjurist.
+
+| Stap | Weken in de werkbank | Soort |
+|---|---|---|
+| Vraag 1 t/m 5 van het Beleidskompas | 2 + 2 + 3 + 2 | schatting |
+| Internetconsultatie | 4 | **officieel**: minimaal 4 weken |
+| Uitvoeringstoets | 6 | schatting (vraag de uitvoerder naar zijn termijn) |
+| Toetsingsinstanties (zoals ATR) | 4 | schatting |
+| Reacties en toetsen verwerken | 3 | schatting |
+| Ambtelijk voorportaal en ministerraad | 3 | schatting |
+
+Consultatie, uitvoeringstoets en toetsing lopen tegelijk. Zo komt de standaard op **21 weken**. Dat is een krappe streefplanning, geen norm. Recessen en feestdagen tellen niet mee.
+
+**Na de ministerraad** (Raad van State, nader rapport, Tweede en Eerste Kamer, bekendmaking) zijn alle weken **schattingen** op basis van gemiddelden en medianen; er gelden daar geen wettelijke termijnen. Een voorhang bij de Kamers is officieel als de wet hem eist; de termijn staat dan in die wet. De **inwerkingtreding** volgt Aanwijzing 4.17 (vaste verandermomenten en een minimale invoeringstermijn van 2 maanden, of 3 maanden als medeoverheden het moeten uitvoeren): **officieel**.
+
+## 8. Privacy: je stukken blijven bij jou
+
+- De werkbank verstuurt niets van je stukken. Er is geen server.
+- Wat je invult, staat in deze browser en in de mappen die je zelf kiest.
+- Alleen wat je zelf in een AI-tool plakt of uploadt, verlaat je omgeving. Dan gelden de regels van die tool.
+- Feedback gaat alleen weg als je zelf op versturen klikt, en bevat geen inhoud van je dossier (zie hieronder).
+
+## 9. Feedback geven
+
+- Onder elke pagina staat **Was deze pagina nuttig?** met 👍/👎 en **Opmerking**.
+- Via **Stuur feedback** (onderaan elke pagina) geef je een cijfer van 1 tot 5 en zie je precies wat er verstuurd wordt: paginanamen, tellers, je duimpjes en wat je zelf typt. Geen inhoud van je dossier.
+- Klik op **Verstuur via GitHub**. Je reactie komt als issue in de openbare lijst [Beleidskompas-feedback](https://github.com/afyijcd/Beleidskompas-feedback/issues). Zet er geen namen of vertrouwelijke informatie in.
+- **Geen GitHub-account?** Maak er gratis een aan: klik op Verstuur via GitHub, kies **Sign up**, vul e-mailadres, wachtwoord en gebruikersnaam in en de code die je per mail krijgt. Dat duurt ongeveer twee minuten. Daarna kom je terug bij het ingevulde formulier en klik je op **Create**.
+
+## 10. Problemen en vragen
+
+| Wat je ziet | Wat je kunt doen |
+|---|---|
+| “Je werkplek laat geen map kiezen” | Werk gewoon door; het dossier staat in de browser. Sla op met **Download als zip**. |
+| De verkenner opent niet | Gebruik Edge of Chrome en open het losse bestand, niet een voorbeeldweergave. |
+| De map van het dossier is verplaatst of weg | Kies opnieuw een map; de werkbank maakt de mappen weer aan. |
+| Je dossier is weg na het wissen van de browsergeschiedenis | Open het via **Open bestaand dossier** uit je map of uit `werkbestand.json`. |
+| Downloaden duurt lang | Dat is de scan van je werkplek. Wacht even of gebruik Kopieer voor Word. |
+
+De werkbank is getest met een nagebootste verkenner en nagebootste werkplekbeperkingen, nog niet op een echte Windows-rijkswerkplek. Help je mee testen? Gebruik [de testchecklist](docs/testchecklist-werkplek.md) en stuur je bevindingen via Feedback.
+
+---
+
+## Voor beheerders
+
+### Bouwen
 
 ```bash
 python3 build.py        # src/ + vendor/ -> dist/beleidskompas-werkbank.html
@@ -39,7 +166,7 @@ Pas de bestanden in `src/` aan, niet het bestand in `dist/`.
 | `src/example.js` | verzonnen voorbeelddossier en opstarten |
 | `vendor/` | pdf.js, gebundeld (`npm ci && npm run bundle`) |
 
-## Testen
+### Testen
 
 ```bash
 pip install playwright && playwright install chromium
@@ -50,10 +177,19 @@ python3 tests/test_download.py
 python3 tests/test_werkplek.py
 ```
 
-## Software van derden
+### Software van derden
 
 [pdf.js](https://github.com/mozilla/pdf.js) van Mozilla, Apache-licentie 2.0 (zie `vendor/LICENSE-pdfjs`).
 
-## Feedback
+### Instructiefilm opnieuw maken
 
-Onder elke pagina staat een klein balkje met 👍/👎 en een opmerking; de pagina "Feedback" (link onderaan) toont een cijfer van 1 tot 5, de anonieme gebruikstellers en precies wat er verstuurd wordt. Alles blijft in de browser tot de gebruiker zelf verstuurt, en er gaat geen inhoud van dossiers mee. Versturen kan als issue in de openbare repo `afyijcd/Beleidskompas-feedback` (met GitHub-account) of via "Kopieer". Zonder account versturen: zie `relay/README.md`.
+```bash
+python3 build.py
+python3 docs/film/maak_film.py   # -> docs/film/instructiefilm.mp4, .gif en voorbeeld.png (ffmpeg nodig)
+```
+
+De film wordt met Playwright opgenomen van de echte werkbank in `dist/`. Ondertitels, tekstkaarten en de verkenner staan in het script. Verandert de werkbank, neem de film dan opnieuw op.
+
+### Feedback
+
+Versturen gaat als issue in de openbare repo `afyijcd/Beleidskompas-feedback`. Alles blijft in de browser tot de gebruiker zelf verstuurt. Een doorgeefdienst zonder account staat klaar in `relay/` maar is uitgeschakeld.
