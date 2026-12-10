@@ -25,47 +25,97 @@ const VRAGEN = [
   ['mkba','Gaat het om een grote investering waarvoor een kosten-batenanalyse past?'],
   ['groot','Is het € 20 miljoen of meer per begrotingsjaar?']
 ];
+/* De 22 verplichte kwaliteitseisen van KCBR, met de naam en de verantwoordelijke zoals op kcbr.nl (gecontroleerd 10 december 2026).
+   Welke vraag een eis aanzet, is een eigen vertaling. Regels met 'aanvullend' staan niet in die KCBR-lijst. */
+const EISEN_GECONTROLEERD = '10 december 2026';
 const EISEN = [
-  ['Aanwijzingen voor de regelgeving','regel','(Wetgevings)jurist',KE+'aanwijzingen-voor-de-regelgeving-ar'],
+  ['Aanwijzingen voor de regelgeving','regel','Collega (wetgevings)jurist',KE+'aanwijzingen-voor-de-regelgeving-ar'],
   ['Uitvoerbaarheid en handhaafbaarheid (U&H)','uitvoering','SZW (Werk aan Uitvoering)',KE+'uitvoerbaarheid-en-handhaafbaarheid-uh'],
   ['Doenvermogentoets','burgers','JenV',KE+'doenvermogen'],
-  ['Bedrijfseffectentoets','bedrijven','EZ',KE+'bedrijfseffectentoets-inclusief-regeldrukeffecten'],
+  ['Bedrijfseffectentoets (inclusief regeldrukeffecten)','bedrijven','EZ',KE+'bedrijfseffectentoets-inclusief-regeldrukeffecten'],
   ['Regeldruktoets','bedrijven burgers','EZ',KE+'regeldruk'],
   ['MKB-toets','mkb','EZ',KE+'mkb-toets'],
-  ['Uitvoerbaarheidstoets decentrale overheden','decentraal','BZK',KE+'uitvoerbaarheidstoets-decentrale-overheden-en-normenkader-interbestuurlijke-verhoudingen'],
+  ['Uitvoerbaarheidstoets decentrale overheden en Normenkader interbestuurlijke verhoudingen','decentraal','BZK',KE+'uitvoerbaarheidstoets-decentrale-overheden-en-normenkader-interbestuurlijke-verhoudingen'],
   ['Data Protection Impact Assessment','persoon','BZK',KE+'data-protection-impact-assessment'],
-  ['Milieueffectentoets','milieu','IenW',KE+'milieueffectentoets-met'],
+  ['Milieueffectentoets (MET)','milieu','IenW',KE+'milieueffectentoets-met'],
   ['Effecten op gendergelijkheid','gender','OCW (Directie Emancipatie)',KE+'effecten-op-gendergelijkheid'],
   ['Effecten op ontwikkelingslanden','ontw','BZ',KE+'effecten-op-ontwikkelingslanden'],
   ['Grenseffecten','grens','BZK',KE+'grenseffecten'],
-  ['Toetsing op de Grondwet','grondrecht','BZK','https://www.kcbr.nl/ontwikkelen-beleid-en-regelgeving/beleidskompas/3-wat-zijn-opties-om-het-doel-te-realiseren/32-rechtmatigheid/321-aansluiting-op-grondwet-en-hoger-recht'],
+  ['Toetsing op de Grondwet','grondrecht','BZK (Grondwet)','https://www.kcbr.nl/ontwikkelen-beleid-en-regelgeving/beleidskompas/3-wat-zijn-opties-om-het-doel-te-realiseren/32-rechtmatigheid/321-aansluiting-op-grondwet-en-hoger-recht','aanvullend'],
   ['Aanwijzingen voor subsidieverstrekking','subsidie','EZ',KE+'aanwijzingen-voor-subsidieverstrekking'],
   ['Aanwijzingen voor convenanten','convenant','EZ',KE+'aanwijzingen-voor-convenanten'],
-  ['Conformiteitsbeoordeling en accreditatie','certificering','EZ',KE+'conformiteitsbeoordeling-en-accreditatie-bij-overheidsbeleid'],
-  ['Keuze van een sanctiestelsel','sanctie','JenV',KE+'keuze-van-een-sanctiestelsel'],
+  ['Conformiteitsbeoordeling en accreditatie in het kader van het overheidsbeleid','certificering','EZ',KE+'conformiteitsbeoordeling-en-accreditatie-bij-overheidsbeleid'],
+  ['Keuze van sanctiestelsel','sanctie','JenV',KE+'keuze-van-een-sanctiestelsel'],
   ['Grenzen aan gedogen','gedogen','JenV',KE+'grenzen-aan-gedogen'],
   ['Doorberekenen toelatings- en handhavingskosten','kosten','JenV',KE+'doorberekenen-van-toelatings-en-handhavingskosten'],
   ['Experimenteerbepalingen','experiment','JenV',KE+'experimenteerbepalingen'],
-  ['Aanwijzingen voor marktactiviteiten','markt','EZ',KE+'aanwijzingen-inzake-het-verrichten-van-marktactiviteiten-door-organisaties-binnen-de-rijksdienst'],
-  ['Besliskader privatisering en verzelfstandiging','priv','FIN/BZK',KE+'besliskader-privatisering-en-verzelfstandiging'],
-  ['Maatschappelijke kosten-batenanalyse (leidraad)','mkba','FIN',KE+'algemene-leidraad-maatschappelijke-kosten-baten-analyse-mkba'],
-  ['"Beleidskeuzes uitgelegd" in de Kamerbrief','groot','FEZ','https://www.kcbr.nl/beleid-en-regelgeving-ontwikkelen/beleidskompas/hulppaginas/formats'],
-  ['Beleidskompasformulier bij internetconsultatie','regel','(Wetgevings)jurist','https://www.kcbr.nl/beleid-en-regelgeving-ontwikkelen/beleidskompas/hulppaginas/formats']
+  ['Aanwijzingen inzake het verrichten van marktactiviteiten','markt','EZ',KE+'aanwijzingen-inzake-het-verrichten-van-marktactiviteiten-door-organisaties-binnen-de-rijksdienst'],
+  ['Besliskader Privatisering en verzelfstandiging','priv','FIN/BZK',KE+'besliskader-privatisering-en-verzelfstandiging'],
+  ['Algemene Leidraad Maatschappelijke Kosten-baten Analyse (MKBA)','mkba','FIN',KE+'algemene-leidraad-maatschappelijke-kosten-baten-analyse-mkba'],
+  ['"Beleidskeuzes uitgelegd" in de Kamerbrief','groot','FEZ','https://www.kcbr.nl/beleid-en-regelgeving-ontwikkelen/beleidskompas/hulppaginas/formats','aanvullend'],
+  ['Beleidskompasformulier bij internetconsultatie','regel','(Wetgevings)jurist','https://www.kcbr.nl/beleid-en-regelgeving-ontwikkelen/beleidskompas/hulppaginas/formats','aanvullend']
 ];
-/* [sleutel, naam, weken, geldt als een van deze kenmerken niet 'nee' is, loopt tegelijk, herkomst] */
+/* Bronnen voor termijnen. Officieel = staat in een regel of aanwijzing. Schatting = eigen inschatting of een gemiddelde uit de praktijk. */
+const BRON = {
+  ic:'https://www.rijksoverheid.nl/themas/overheid-en-democratie/wetgeving/internetconsultatie-nieuwe-wet--en-regelgeving',
+  ar417:'https://www.kcbr.nl/beleid-en-regelgeving-ontwikkelen/aanwijzingen-voor-de-regelgeving/hoofdstuk-4-algemene-bestanddelen-van-regelingen/ss-44-inwerkingtreding/aanwijzing-417-vaste-verandermomenten-en-minimuminvoeringstermijn',
+  rvs:'https://www.raadvanstate.nl/jaarverslag2025/adviseur/productie-en-doorlooptijden/',
+  ekvoor:'https://www.eerstekamer.nl/doorlooptijden_wetsvoorstellen_7',
+  ek:'https://www.eerstekamer.nl/doorlooptijden_wetsvoorstellen'
+};
+/* [sleutel, naam, weken, geldt als een van deze kenmerken niet 'nee' is, loopt tegelijk, herkomst, soort, bron] */
 const FASES = [
-  ['vp','Vraag 1 en 2: probleem en doel',2,'',false,'schatting'],
-  ['v3','Vraag 3: opties',2,'',false,'schatting'],
-  ['v4','Vraag 4: gevolgen',3,'',false,'schatting'],
-  ['v5','Vraag 5: voorkeur en lijn',2,'',false,'schatting'],
-  ['ic','Internetconsultatie',4,'regel',true,'officieel minimum is 4 weken'],
-  ['uh','Uitvoeringstoets',6,'uitvoering',true,'schatting, vraag de uitvoerder'],
-  ['tt','Toetsingsinstanties',4,'regel',true,'regeldruktoets: ongeveer 4 weken'],
-  ['vr','Reacties en toetsen verwerken',3,'regel uitvoering',false,'schatting'],
-  ['mr','Ambtelijk voorportaal en ministerraad',3,'',false,'schatting']
+  ['vp','Vraag 1 en 2: probleem en doel',2,'',false,'eigen inschatting','schatting'],
+  ['v3','Vraag 3: opties',2,'',false,'eigen inschatting','schatting'],
+  ['v4','Vraag 4: gevolgen',3,'',false,'eigen inschatting','schatting'],
+  ['v5','Vraag 5: voorkeur en lijn',2,'',false,'eigen inschatting','schatting'],
+  ['ic','Internetconsultatie',4,'regel',true,'minimaal 4 weken','officieel',BRON.ic],
+  ['uh','Uitvoeringstoets',6,'uitvoering',true,'vraag de uitvoerder naar zijn termijn','schatting'],
+  ['tt','Toetsingsinstanties',4,'regel',true,'ATR en andere toetsers: reken op ongeveer 4 weken','schatting'],
+  ['vr','Reacties en toetsen verwerken',3,'regel uitvoering',false,'eigen inschatting','schatting'],
+  ['mr','Ambtelijk voorportaal en ministerraad',3,'',false,'eigen inschatting','schatting']
 ];
+/* Na de ministerraad. [sleutel, naam, weken, voor welke soort regeling, herkomst, soort, bron] */
+const NAFASES = [
+  ['vh','Voorhang bij de Kamers',4,'amvb','alleen als de wet het eist; de termijn staat in die wet, vaak 4 weken','officieel'],
+  ['rvs','Advies Raad van State',9,'wet amvb','gemiddeld 7 weken (2025), mediaan bij wetsvoorstellen ruim 9 weken; interne streeftermijn 3 maanden, geen wettelijke termijn','schatting',BRON.rvs],
+  ['nr','Nader rapport en indiening of vaststelling',9,'wet amvb','mediaan bij wetsvoorstellen ongeveer 9 weken','schatting',BRON.ekvoor],
+  ['tk','Behandeling Tweede Kamer',33,'wet','mediaan 234 dagen, gemiddeld veel langer; geen termijn','schatting',BRON.ek],
+  ['ek','Behandeling Eerste Kamer',14,'wet','mediaan 98 dagen; geen termijn','schatting',BRON.ek],
+  ['pub','Ondertekening en bekendmaking',2,'wet amvb mr','eigen inschatting','schatting']
+];
+const SOORTEN = [['wet','Wet'],['amvb','Algemene maatregel van bestuur'],['mr','Ministeriële regeling']];
 const OUDE_WEKEN = {vp:4, v3:4, v4:6, v5:3, ic:4, vr:4, uh:8, tt:4, mr:3};
-const PLANNOOT = 'Krappe streefplanning, geen norm. Consultatie, uitvoeringstoets en toetsing lopen tegelijk. Raad van State, Kamers, recessen en feestdagen tellen niet mee.';
+const PLANNOOT = 'Krappe streefplanning, geen norm. Consultatie, uitvoeringstoets en toetsing lopen tegelijk. Recessen en feestdagen tellen niet mee.';
+const NANOOT = 'Officieel betekent: de termijn staat in een regel of aanwijzing. Al het andere is een schatting; laat die toetsen door je wetgevingsjurist. Recessen en feestdagen tellen niet mee.';
+const soortTag = (soort, bron) => soort === 'officieel' ? `<span class="tag good">officieel</span>${bron ? ` <a href="${bron}" target="_blank" rel="noopener">bron ↗</a>` : ''}` : `<span class="tag warn">schatting</span>${bron ? ` <a href="${bron}" target="_blank" rel="noopener">cijfers ↗</a>` : ''}`;
+const soortTekst = (soort, herkomst) => (soort === 'officieel' ? 'Officieel' : 'Schatting') + ': ' + herkomst;
+
+/* Vaste verandermomenten en minimale invoeringstermijn (Ar 4.17): officieel. */
+function inwerking(publicatie){
+  const soort = get('t.startscan.soort') || 'wet', medeoverheid = get('t.startscan.q.decentraal') === 'ja';
+  const maanden = medeoverheid ? 3 : 2;
+  const vroegst = new Date(publicatie); vroegst.setMonth(vroegst.getMonth() + maanden);
+  const momenten = soort === 'mr' ? [0, 3, 6, 9] : [0, 6];
+  let d = null;
+  for (let j = vroegst.getFullYear(); !d; j++) for (const m of momenten){ const x = new Date(j, m, 1); if (x >= vroegst){ d = x; break; } }
+  return {d, maanden, medeoverheid, momenten:soort === 'mr' ? '1 januari, 1 april, 1 juli of 1 oktober' : '1 januari of 1 juli'};
+}
+function naPlanning(start){
+  if (get('t.startscan.q.regel') === 'nee') return null;
+  const soort = get('t.startscan.soort') || 'wet';
+  let w = 0;
+  const rows = NAFASES.filter(f => f[3].split(' ').includes(soort)).map(f => {
+    const weken = Math.max(0, Number(get('t.startscan.nw.' + f[0]) ?? f[2]) || 0), r = {key:f[0], naam:f[1], weken, soort:f[5], herkomst:f[4], bron:f[6], na:w};
+    w += weken; return r;
+  });
+  const res = {rows, total:w, soort};
+  if (!start) return res;
+  const op = n => { const d = new Date(start); d.setDate(d.getDate() + Math.round(n * 7)); return d; };
+  rows.forEach(r => { r.van = op(r.na); r.tot = op(r.na + r.weken); });
+  res.publicatie = op(w); res.iwt = inwerking(res.publicatie);
+  return res;
+}
 
 const eisStatus = keys => { const a = keys.split(' ').map(k => get('t.startscan.q.' + k) || 'onbekend'); return a.includes('ja') ? 'ja' : a.includes('onbekend') ? 'uitzoeken' : 'nee'; };
 function planning(){
@@ -87,6 +137,26 @@ function planning(){
   rows.forEach(r => { r.van = op(r.na); r.tot = op(r.na + r.weken); });
   return {rows, total, start};
 }
+function toonNa(p){
+  const paneel = $('#na-panel'); if (!paneel) return;
+  const n = naPlanning(p.start ? new Date(get('t.startscan.besluit') + 'T00:00:00') : null);
+  paneel.hidden = !n; if (!n) return;
+  $$('[data-na]', paneel).forEach(el => el.hidden = !el.dataset.na.split(' ').includes(n.soort));
+  if (!n.publicatie){ $('#out-na').innerHTML = `<p class="empty">Vul een besluitdatum in. Na de ministerraad nu: ${n.total} weken tot bekendmaking, daarna de invoeringstermijn.</p>`; return; }
+  const i = n.iwt;
+  $('#out-na').innerHTML = flags([['good', `Vroegste inwerkingtreding: <strong>${fmtDate(i.d)}</strong>. ${soortTag('officieel', BRON.ar417)} Minimaal ${i.maanden} maanden na bekendmaking${i.medeoverheid ? ' (medeoverheden geraakt)' : ''}, op een vast verandermoment: ${i.momenten}. Voor onderwijs gelden andere data.`]]) +
+    `<div class="scroll"><table><tr><th>Fase</th><th>Soort</th><th>Van</th><th>Tot</th></tr>${n.rows.map(r => `<tr><td>${esc(r.naam)}</td><td>${soortTag(r.soort)}</td><td style="white-space:nowrap">${fmtDate(r.van)}</td><td style="white-space:nowrap">${fmtDate(r.tot)}</td></tr>`).join('')}</table></div>`;
+}
+function naBlokken(p){
+  const n = naPlanning(p.start ? new Date(get('t.startscan.besluit') + 'T00:00:00') : null);
+  if (!n) return [];
+  const soort = SOORTEN.find(s => s[0] === n.soort)[1];
+  return [['h2','Na de ministerraad (' + soort.toLowerCase() + ')'],
+    ['table', [['Fase','Weken','Officieel of schatting','Van','Tot'], ...n.rows.map(r => [r.naam, r.weken, soortTekst(r.soort, r.herkomst), r.van ? fmtDate(r.van) : '', r.tot ? fmtDate(r.tot) : ''])]],
+    ['p', n.iwt ? `Vroegste inwerkingtreding: ${fmtDate(n.iwt.d)}. Officieel (Aanwijzing 4.17 voor de regelgeving): minimaal ${n.iwt.maanden} maanden na bekendmaking, op ${n.iwt.momenten}.` : 'Vul een besluitdatum in voor de data.'],
+    ['link','Aanwijzing 4.17: vaste verandermomenten en minimuminvoeringstermijn', BRON.ar417],
+    ['note', NANOOT]];
+}
 TOOLS.startscan = {
   nr:1, titel:'Startscan', kort:'Startscan', stap:'Starten',
   uitleg:'Beantwoord ja, nee of weet niet. Je ziet direct welke eisen kunnen spelen, wie kan helpen en wanneer je uiterlijk moet beginnen.',
@@ -97,6 +167,8 @@ TOOLS.startscan = {
       set('t.startscan.wv', 2);
     }
     FASES.forEach(f => ensure('t.startscan.w.' + f[0], f[2]));
+    ensure('t.startscan.nw', {}); NAFASES.forEach(f => ensure('t.startscan.nw.' + f[0], f[2]));
+    ensure('t.startscan.soort', 'wet');
   },
   view(){
     return `<div class="cols"><div class="stack">
@@ -113,21 +185,26 @@ TOOLS.startscan = {
     <div class="stack">
       <section class="panel"><h2>Eisen die kunnen spelen</h2><div id="out-eisen"></div></section>
       <section class="panel"><h2>Terugrekenen vanaf het besluit</h2><span class="help">${PLANNOOT} Pas de weken aan als jouw traject anders loopt.</span>
-        <div class="weken">${FASES.map((f, i) => `<label for="wk-${f[0]}">${esc(f[1])}<span class="help">${esc(f[5])}</span></label><span><input id="wk-${f[0]}" data-k="t.startscan.w.${f[0]}" type="number" min="0" step="1"> wk</span>`).join('')}</div>
+        <div class="weken">${FASES.map((f, i) => `<label for="wk-${f[0]}">${esc(f[1])}<span class="help">${soortTag(f[6], f[7])} ${esc(f[5])}</span></label><span><input id="wk-${f[0]}" data-k="t.startscan.w.${f[0]}" type="number" min="0" step="1"> wk</span>`).join('')}</div>
         <div class="btns"><button class="btn" data-act="stdWeken">Zet standaardweken terug</button></div>
         <div id="out-plan"></div></section>
+      <section class="panel" id="na-panel"><h2>Na de ministerraad: Raad van State, Kamers en inwerkingtreding</h2><span class="help">${NANOOT}</span>
+        ${fld('Soort regeling', 't.startscan.soort', {type:'select', options:SOORTEN})}
+        <div class="weken">${NAFASES.map(f => `<label for="nw-${f[0]}" data-na="${f[3]}">${esc(f[1])}<span class="help">${soortTag(f[5], f[6])} ${esc(f[4])}</span></label><span data-na="${f[3]}"><input id="nw-${f[0]}" data-k="t.startscan.nw.${f[0]}" type="number" min="0" step="1"> wk</span>`).join('')}</div>
+        <div id="out-na"></div></section>
       <section class="panel"><h2>Startnotitie</h2>${exportButtons('<button class="btn" data-act="toDossier">Zet eisen in dossier</button>')}</section>
     </div></div>`;
   },
   update(){
     const rows = EISEN.map(e => [e, eisStatus(e[1])]);
     const show = s => rows.filter(r => r[1] === s);
-    const table = list => `<div class="scroll"><table><tr><th>Eis of toets</th><th>Wie kan helpen</th></tr>${list.map(([e]) => `<tr><td><a href="${e[3]}" target="_blank" rel="noopener">${esc(e[0])}</a></td><td>${esc(e[2])}</td></tr>`).join('')}</table></div>`;
+    const table = list => `<div class="scroll"><table><tr><th>Eis of toets</th><th>Wie kan helpen</th></tr>${list.map(([e]) => `<tr><td><a href="${e[3]}" target="_blank" rel="noopener">${esc(e[0])}</a>${e[4] ? ' <span class="tag">aanvullend</span>' : ''}</td><td>${esc(e[2])}</td></tr>`).join('')}</table></div>`;
     $('#out-eisen').innerHTML = `<div class="btns"><span class="tag bad">${show('ja').length} waarschijnlijk</span><span class="tag warn">${show('uitzoeken').length} uitzoeken</span><span class="tag good">${show('nee').length} niet waarschijnlijk</span></div>` +
       (show('ja').length ? '<h3>Waarschijnlijk van toepassing</h3>' + table(show('ja')) : '') +
       (show('uitzoeken').length ? `<details${show('ja').length ? '' : ' open'}><summary>Nog uitzoeken (${show('uitzoeken').length})</summary>${table(show('uitzoeken'))}</details>` : '') +
-      `<span class="help">Dit is een eigen vertaling van de lijst van KCBR. Controleer met de <a href="https://www.kcbr.nl/beleid-en-regelgeving-ontwikkelen/beleidskompas/4-wat-zijn-de-gevolgen-van-deze-opties/41-verplichte-toetsenwijzer" target="_blank" rel="noopener">verplichte-toetsenwijzer</a>.</span>`;
+      `<span class="help">De namen volgen de <a href="${KE}" target="_blank" rel="noopener">lijst verplichte kwaliteitseisen van KCBR</a> (gecontroleerd ${EISEN_GECONTROLEERD}). Welke vraag een eis aanzet, is een eigen vertaling. “Aanvullend” staat niet in die lijst, maar hoort wel bij het traject. Controleer met de <a href="https://www.kcbr.nl/beleid-en-regelgeving-ontwikkelen/beleidskompas/4-wat-zijn-de-gevolgen-van-deze-opties/41-verplichte-toetsenwijzer" target="_blank" rel="noopener">verplichte-toetsenwijzer</a>.</span>`;
     const p = planning();
+    toonNa(p);
     if (!p.start){ $('#out-plan').innerHTML = `<p class="empty">Vul een besluitdatum in. Totale doorlooptijd nu: ${p.total} weken.</p>`; return; }
     const late = p.start < today(), span = Math.max(1, p.total);
     $('#out-plan').innerHTML = flags([[late ? 'bad' : 'good', late ? `Je had moeten beginnen op <strong>${fmtDate(p.start)}</strong>. Kort fasen in, laat ze overlappen of schuif de besluitdatum.` : `Begin uiterlijk op <strong>${fmtDate(p.start)}</strong> (${p.total} weken).`]]) +
@@ -138,11 +215,11 @@ TOOLS.startscan = {
     return [['h1','Startnotitie: ' + (S.d.naam || 'naam dossier')],
       ['h2','Aanleiding'], ['p', [S.d.aanleidingType, S.d.aanleiding || '[ONTBREEKT: aanleiding]'].filter(Boolean).join('. ')],
       ['h2','Wat we al weten'], ['p', S.d.weten || '[ONTBREEKT: wat we weten]'],
-      ['h2','Eisen en toetsen'], ['table', [['Eis of toets','Inschatting','Wie kan helpen'], ...EISEN.map(e => [e[0], eisStatus(e[1]), e[2]]).filter(r => r[1] !== 'nee').map(r => [r[0], r[1] === 'ja' ? 'waarschijnlijk' : 'uitzoeken', r[2]])]],
-      ['h2','Planning'], ['table', [['Fase','Weken','Van','Tot'], ...p.rows.map(r => [r.naam + (r.tegelijk ? ' (tegelijk)' : ''), r.weken, r.van ? fmtDate(r.van) : '', r.tot ? fmtDate(r.tot) : ''])]],
-      ['p', `Doorlooptijd: ${p.total} weken. ${PLANNOOT}`]];
+      ['h2','Eisen en toetsen'], ['table', [['Eis of toets','Inschatting','Wie kan helpen'], ...EISEN.map(e => [e[0] + (e[4] ? ' (aanvullend, niet in KCBR-lijst)' : ''), eisStatus(e[1]), e[2]]).filter(r => r[1] !== 'nee').map(r => [r[0], r[1] === 'ja' ? 'waarschijnlijk' : 'uitzoeken', r[2]])]],
+      ['h2','Planning'], ['table', [['Fase','Weken','Officieel of schatting','Van','Tot'], ...p.rows.map(r => { const f = FASES.find(x => x[0] === r.key); return [r.naam + (r.tegelijk ? ' (tegelijk)' : ''), r.weken, soortTekst(f[6], f[5]), r.van ? fmtDate(r.van) : '', r.tot ? fmtDate(r.tot) : '']; })]],
+      ['p', `Doorlooptijd: ${p.total} weken. ${PLANNOOT}`], ...naBlokken(p)];
   },
-  actions:{ stdWeken(){ FASES.forEach(f => { set('t.startscan.w.' + f[0], f[2]); }); S.edited = true; persist(); hydrate($('#main')); update(); toast('De standaardweken staan er weer'); },
+  actions:{ stdWeken(){ FASES.forEach(f => { set('t.startscan.w.' + f[0], f[2]); }); NAFASES.forEach(f => { set('t.startscan.nw.' + f[0], f[2]); }); S.edited = true; persist(); hydrate($('#main')); update(); toast('De standaardweken staan er weer'); },
     toDossier(){ S.d.eisen = EISEN.filter(e => eisStatus(e[1]) !== 'nee').map(e => `${e[0]} (${eisStatus(e[1]) === 'ja' ? 'waarschijnlijk' : 'uitzoeken'}, ${e[2]})`).join('\n'); persist(); toast('Eisen staan in het dossier'); } },
   prompt(){
     return `Je helpt bij de start van een traject volgens het Beleidskompas.

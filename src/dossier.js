@@ -124,7 +124,8 @@ function overviewDoc(docs){
 }
 
 let skipEmpty = false, lastSaved = '';
-const veilig = s => String(s).replace(/[\\/:*?"<>|#%&{}\[\]\x00-\x1f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60).replace(/[. ]+$/, '').replace(/^\.+/, '') || 'Dossier';
+/* Windows-veilige naam: geen verboden tekens, geen punt of spatie aan het eind, geen gereserveerde namen (CON, NUL, COM1 …). */
+const veilig = s => { const n = String(s).replace(/[\\/:*?"<>|#%&{}\[\]\x00-\x1f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60).replace(/[. ]+$/, '').replace(/^\.+/, '') || 'Dossier'; return /^(con|prn|aux|nul|com[0-9¹²³]|lpt[0-9¹²³])(\..*)?$/i.test(n) ? n + ' dossier' : n; };
 function folderFiles(){
   const docs = dossierDocs().filter(d => d.filled || !skipEmpty);
   const bron = bronnen().filter(x => x.file).map(x => ['02 Belanghebbenden en kennis/Bronnen/' + bestandsNaam(x.r, x.i), x.file.bytes]);

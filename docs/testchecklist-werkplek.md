@@ -1,0 +1,47 @@
+# Testchecklist rijkswerkplek
+
+Voor een test op een echte Windows- of rijkswerkplek. Duurt ongeveer 20 minuten. Gebruik alleen het verzonnen voorbeelddossier of een testdossier zonder echte stukken.
+
+Noteer per regel: ✅ werkt, ❌ werkt niet (met foutmelding of schermafdruk), of ⏱ met de gemeten tijd.
+
+## Voorbereiden
+
+| # | Stap | Verwacht | Uitkomst |
+|---|---|---|---|
+| 1 | Noteer Windows-versie, browser en versie (Edge: `edge://version`, Chrome: `chrome://version`). | Edge of Chrome 120 of nieuwer. | |
+| 2 | Sla `beleidskompas-werkbank.html` op in een lokale map, bijvoorbeeld Documenten. Open het niet vanuit Outlook, Teams of een zip. | Bestand staat lokaal. | |
+| 3 | Dubbelklik het bestand. | Opent in Edge of Chrome, niet in een voorbeeldvenster. Startscherm met twee keuzes. | |
+
+## Map en dossier
+
+| # | Stap | Verwacht | Uitkomst |
+|---|---|---|---|
+| 4 | Maak in Documenten een map `beleidskompas`. Kies **Begin een nieuw dossier**, typ `Test werkplek`, kies **Maak dossier**. | De verkenner opent. | |
+| 5 | Kies de map `beleidskompas` en geef toestemming. | Melding "mappen aangemaakt". In Verkenner staat `beleidskompas\Test werkplek` met mappen 01 t/m 07 en `werkbestand.json`. | |
+| 6 | Staat Documenten in OneDrive? Kijk of de nieuwe mappen een synchronisatie-icoon krijgen. | Mappen synchroniseren zonder fout. | |
+| 7 | Lukt stap 4 of 5 niet? Noteer de melding letterlijk. | Bij een blokkade zegt de werkbank "Je werkplek laat geen map kiezen" en werkt verder in de browser. | |
+
+## Word opslaan
+
+| # | Stap | Verwacht | Uitkomst |
+|---|---|---|---|
+| 8 | Ga naar de startscan, vul iets in, klik **Bewaar Word in je map**. | Melding met de tijd in seconden en het pad. | ⏱ |
+| 9 | Klik nog een keer. | Overschrijft hetzelfde bestand, ook snel. | ⏱ |
+| 10 | Open het Word-bestand, pas iets aan, sla op, sluit Word. Klik weer **Bewaar Word in je map**. | Jouw versie blijft staan; de nieuwe komt ernaast met " 2" in de naam. | |
+| 11 | Ga naar het startscherm en kies **Eerst rondkijken in een verzonnen voorbeelddossier**. Ga naar de startscan en klik **Download Word**. Meet met een stopwatch tot het bestand in Downloads staat (Ctrl+J). | De werkbank meldt "klaargezet in … ms". | ⏱ |
+| 12 | Duurt stap 11 langer dan 5 seconden? Kijk in het downloadpaneel (Ctrl+J) wat er staat, bijvoorbeeld "Scannen" of een SmartScreen-melding. | Noteer de tekst. Dit is de controle van de werkplek, niet de werkbank. | |
+| 13 | Open het gedownloade Word-bestand. | Opent, eventueel eerst in Beveiligde weergave (gele balk). Noteer of dat zo is. | |
+| 14 | Klik **Kopieer voor Word** en plak in een leeg Word-document. | Kopjes, tabellen en gele markering komen mee. | |
+
+## Bronnen en opslag
+
+| # | Stap | Verwacht | Uitkomst |
+|---|---|---|---|
+| 15 | Sleep bij **Rapporten vergelijken** een pdf en een Word-bestand in de werkbank. | Beide worden gelezen, met aantal pagina's of woorden. | |
+| 16 | Sluit de browser helemaal en open het bestand opnieuw. | "Je was bezig met Test werkplek". Zo niet: de werkplek wist browsergegevens bij afsluiten. Kies dan **Open bestaand dossier** en de map. | |
+| 17 | Kies **Open bestaand dossier** en wijs de map `Test werkplek` aan. | Het dossier komt terug uit `werkbestand.json`. | |
+| 18 | Zet de schermschaal op 150% (Instellingen > Beeldscherm) en kijk naar de startscan. | Geen zijwaarts scrollen, alles leesbaar. | |
+
+## Terugmelden
+
+Stuur de ingevulde tabel terug, met de browserversie uit stap 1 en de schermafdrukken bij ❌. De tijden uit stap 8, 9 en 11 laten zien of trage downloads aan de werkplek liggen.

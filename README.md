@@ -17,13 +17,15 @@ De werkbank maakt de mappenstructuur aan en bewaart je stukken als Word-document
 - De stukken blijven in je eigen omgeving. De werkbank roept zelf geen AI aan: zij stelt opdrachten op die je in je eigen AI-hulpmiddel plakt.
 - Controleer vóór het plakken of er geen persoonsgegevens of vertrouwelijke informatie in staan.
 - De standaardweken in de startscan zijn grotendeels schattingen, geen norm.
-- Getest met een nagebootste verkenner in Chromium, niet op een Windows-rijkswerkplek.
+- Getest met een nagebootste verkenner en nagebootste werkplekbeperkingen in Chromium, nog niet op een echte Windows-rijkswerkplek. Gebruik daarvoor [de testchecklist](docs/testchecklist-werkplek.md).
 
 ## Bouwen
 
 ```bash
 python3 build.py        # src/ + vendor/ -> dist/beleidskompas-werkbank.html
 ```
+
+De nieuwste versie staat altijd in `dist/beleidskompas-werkbank.html`. Verandert er iets, dan zet `build.py` de vorige versie eerst in `dist/archief/` met datum en tijd in de naam. Het archief houdt de laatste 10 versies.
 
 Pas de bestanden in `src/` aan, niet het bestand in `dist/`.
 
@@ -44,6 +46,8 @@ pip install playwright && playwright install chromium
 python3 build.py
 python3 tests/test_dossier.py
 python3 tests/test_planning.py
+python3 tests/test_download.py
+python3 tests/test_werkplek.py
 ```
 
 ## Software van derden
