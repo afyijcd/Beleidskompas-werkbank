@@ -25,6 +25,8 @@ De werkbank maakt de mappenstructuur aan en bewaart je stukken als Word-document
 python3 build.py        # src/ + vendor/ -> dist/beleidskompas-werkbank.html
 ```
 
+De nieuwste versie staat altijd in `dist/beleidskompas-werkbank.html`. Verandert er iets, dan zet `build.py` de vorige versie eerst in `dist/archief/` met datum en tijd in de naam. Het archief houdt de laatste 10 versies.
+
 Pas de bestanden in `src/` aan, niet het bestand in `dist/`.
 
 | Map of bestand | Inhoud |
