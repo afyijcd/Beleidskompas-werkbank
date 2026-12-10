@@ -802,32 +802,35 @@ const VRAGEN = [
   ['mkba','Gaat het om een grote investering waarvoor een kosten-batenanalyse past?'],
   ['groot','Is het € 20 miljoen of meer per begrotingsjaar?']
 ];
+/* De 22 verplichte kwaliteitseisen van KCBR, met de naam en de verantwoordelijke zoals op kcbr.nl (gecontroleerd 10 december 2026).
+   Welke vraag een eis aanzet, is een eigen vertaling. Regels met 'aanvullend' staan niet in die KCBR-lijst. */
+const EISEN_GECONTROLEERD = '10 december 2026';
 const EISEN = [
-  ['Aanwijzingen voor de regelgeving','regel','(Wetgevings)jurist',KE+'aanwijzingen-voor-de-regelgeving-ar'],
+  ['Aanwijzingen voor de regelgeving','regel','Collega (wetgevings)jurist',KE+'aanwijzingen-voor-de-regelgeving-ar'],
   ['Uitvoerbaarheid en handhaafbaarheid (U&H)','uitvoering','SZW (Werk aan Uitvoering)',KE+'uitvoerbaarheid-en-handhaafbaarheid-uh'],
   ['Doenvermogentoets','burgers','JenV',KE+'doenvermogen'],
-  ['Bedrijfseffectentoets','bedrijven','EZ',KE+'bedrijfseffectentoets-inclusief-regeldrukeffecten'],
+  ['Bedrijfseffectentoets (inclusief regeldrukeffecten)','bedrijven','EZ',KE+'bedrijfseffectentoets-inclusief-regeldrukeffecten'],
   ['Regeldruktoets','bedrijven burgers','EZ',KE+'regeldruk'],
   ['MKB-toets','mkb','EZ',KE+'mkb-toets'],
-  ['Uitvoerbaarheidstoets decentrale overheden','decentraal','BZK',KE+'uitvoerbaarheidstoets-decentrale-overheden-en-normenkader-interbestuurlijke-verhoudingen'],
+  ['Uitvoerbaarheidstoets decentrale overheden en Normenkader interbestuurlijke verhoudingen','decentraal','BZK',KE+'uitvoerbaarheidstoets-decentrale-overheden-en-normenkader-interbestuurlijke-verhoudingen'],
   ['Data Protection Impact Assessment','persoon','BZK',KE+'data-protection-impact-assessment'],
-  ['Milieueffectentoets','milieu','IenW',KE+'milieueffectentoets-met'],
+  ['Milieueffectentoets (MET)','milieu','IenW',KE+'milieueffectentoets-met'],
   ['Effecten op gendergelijkheid','gender','OCW (Directie Emancipatie)',KE+'effecten-op-gendergelijkheid'],
   ['Effecten op ontwikkelingslanden','ontw','BZ',KE+'effecten-op-ontwikkelingslanden'],
   ['Grenseffecten','grens','BZK',KE+'grenseffecten'],
-  ['Toetsing op de Grondwet','grondrecht','BZK','https://www.kcbr.nl/ontwikkelen-beleid-en-regelgeving/beleidskompas/3-wat-zijn-opties-om-het-doel-te-realiseren/32-rechtmatigheid/321-aansluiting-op-grondwet-en-hoger-recht'],
+  ['Toetsing op de Grondwet','grondrecht','BZK (Grondwet)','https://www.kcbr.nl/ontwikkelen-beleid-en-regelgeving/beleidskompas/3-wat-zijn-opties-om-het-doel-te-realiseren/32-rechtmatigheid/321-aansluiting-op-grondwet-en-hoger-recht','aanvullend'],
   ['Aanwijzingen voor subsidieverstrekking','subsidie','EZ',KE+'aanwijzingen-voor-subsidieverstrekking'],
   ['Aanwijzingen voor convenanten','convenant','EZ',KE+'aanwijzingen-voor-convenanten'],
-  ['Conformiteitsbeoordeling en accreditatie','certificering','EZ',KE+'conformiteitsbeoordeling-en-accreditatie-bij-overheidsbeleid'],
-  ['Keuze van een sanctiestelsel','sanctie','JenV',KE+'keuze-van-een-sanctiestelsel'],
+  ['Conformiteitsbeoordeling en accreditatie in het kader van het overheidsbeleid','certificering','EZ',KE+'conformiteitsbeoordeling-en-accreditatie-bij-overheidsbeleid'],
+  ['Keuze van sanctiestelsel','sanctie','JenV',KE+'keuze-van-een-sanctiestelsel'],
   ['Grenzen aan gedogen','gedogen','JenV',KE+'grenzen-aan-gedogen'],
   ['Doorberekenen toelatings- en handhavingskosten','kosten','JenV',KE+'doorberekenen-van-toelatings-en-handhavingskosten'],
   ['Experimenteerbepalingen','experiment','JenV',KE+'experimenteerbepalingen'],
-  ['Aanwijzingen voor marktactiviteiten','markt','EZ',KE+'aanwijzingen-inzake-het-verrichten-van-marktactiviteiten-door-organisaties-binnen-de-rijksdienst'],
-  ['Besliskader privatisering en verzelfstandiging','priv','FIN/BZK',KE+'besliskader-privatisering-en-verzelfstandiging'],
-  ['Maatschappelijke kosten-batenanalyse (leidraad)','mkba','FIN',KE+'algemene-leidraad-maatschappelijke-kosten-baten-analyse-mkba'],
-  ['"Beleidskeuzes uitgelegd" in de Kamerbrief','groot','FEZ','https://www.kcbr.nl/beleid-en-regelgeving-ontwikkelen/beleidskompas/hulppaginas/formats'],
-  ['Beleidskompasformulier bij internetconsultatie','regel','(Wetgevings)jurist','https://www.kcbr.nl/beleid-en-regelgeving-ontwikkelen/beleidskompas/hulppaginas/formats']
+  ['Aanwijzingen inzake het verrichten van marktactiviteiten','markt','EZ',KE+'aanwijzingen-inzake-het-verrichten-van-marktactiviteiten-door-organisaties-binnen-de-rijksdienst'],
+  ['Besliskader Privatisering en verzelfstandiging','priv','FIN/BZK',KE+'besliskader-privatisering-en-verzelfstandiging'],
+  ['Algemene Leidraad Maatschappelijke Kosten-baten Analyse (MKBA)','mkba','FIN',KE+'algemene-leidraad-maatschappelijke-kosten-baten-analyse-mkba'],
+  ['"Beleidskeuzes uitgelegd" in de Kamerbrief','groot','FEZ','https://www.kcbr.nl/beleid-en-regelgeving-ontwikkelen/beleidskompas/hulppaginas/formats','aanvullend'],
+  ['Beleidskompasformulier bij internetconsultatie','regel','(Wetgevings)jurist','https://www.kcbr.nl/beleid-en-regelgeving-ontwikkelen/beleidskompas/hulppaginas/formats','aanvullend']
 ];
 /* Bronnen voor termijnen. Officieel = staat in een regel of aanwijzing. Schatting = eigen inschatting of een gemiddelde uit de praktijk. */
 const BRON = {
@@ -972,11 +975,11 @@ TOOLS.startscan = {
   update(){
     const rows = EISEN.map(e => [e, eisStatus(e[1])]);
     const show = s => rows.filter(r => r[1] === s);
-    const table = list => `<div class="scroll"><table><tr><th>Eis of toets</th><th>Wie kan helpen</th></tr>${list.map(([e]) => `<tr><td><a href="${e[3]}" target="_blank" rel="noopener">${esc(e[0])}</a></td><td>${esc(e[2])}</td></tr>`).join('')}</table></div>`;
+    const table = list => `<div class="scroll"><table><tr><th>Eis of toets</th><th>Wie kan helpen</th></tr>${list.map(([e]) => `<tr><td><a href="${e[3]}" target="_blank" rel="noopener">${esc(e[0])}</a>${e[4] ? ' <span class="tag">aanvullend</span>' : ''}</td><td>${esc(e[2])}</td></tr>`).join('')}</table></div>`;
     $('#out-eisen').innerHTML = `<div class="btns"><span class="tag bad">${show('ja').length} waarschijnlijk</span><span class="tag warn">${show('uitzoeken').length} uitzoeken</span><span class="tag good">${show('nee').length} niet waarschijnlijk</span></div>` +
       (show('ja').length ? '<h3>Waarschijnlijk van toepassing</h3>' + table(show('ja')) : '') +
       (show('uitzoeken').length ? `<details${show('ja').length ? '' : ' open'}><summary>Nog uitzoeken (${show('uitzoeken').length})</summary>${table(show('uitzoeken'))}</details>` : '') +
-      `<span class="help">Dit is een eigen vertaling van de lijst van KCBR. Controleer met de <a href="https://www.kcbr.nl/beleid-en-regelgeving-ontwikkelen/beleidskompas/4-wat-zijn-de-gevolgen-van-deze-opties/41-verplichte-toetsenwijzer" target="_blank" rel="noopener">verplichte-toetsenwijzer</a>.</span>`;
+      `<span class="help">De namen volgen de <a href="${KE}" target="_blank" rel="noopener">lijst verplichte kwaliteitseisen van KCBR</a> (gecontroleerd ${EISEN_GECONTROLEERD}). Welke vraag een eis aanzet, is een eigen vertaling. “Aanvullend” staat niet in die lijst, maar hoort wel bij het traject. Controleer met de <a href="https://www.kcbr.nl/beleid-en-regelgeving-ontwikkelen/beleidskompas/4-wat-zijn-de-gevolgen-van-deze-opties/41-verplichte-toetsenwijzer" target="_blank" rel="noopener">verplichte-toetsenwijzer</a>.</span>`;
     const p = planning();
     toonNa(p);
     if (!p.start){ $('#out-plan').innerHTML = `<p class="empty">Vul een besluitdatum in. Totale doorlooptijd nu: ${p.total} weken.</p>`; return; }
@@ -989,7 +992,7 @@ TOOLS.startscan = {
     return [['h1','Startnotitie: ' + (S.d.naam || 'naam dossier')],
       ['h2','Aanleiding'], ['p', [S.d.aanleidingType, S.d.aanleiding || '[ONTBREEKT: aanleiding]'].filter(Boolean).join('. ')],
       ['h2','Wat we al weten'], ['p', S.d.weten || '[ONTBREEKT: wat we weten]'],
-      ['h2','Eisen en toetsen'], ['table', [['Eis of toets','Inschatting','Wie kan helpen'], ...EISEN.map(e => [e[0], eisStatus(e[1]), e[2]]).filter(r => r[1] !== 'nee').map(r => [r[0], r[1] === 'ja' ? 'waarschijnlijk' : 'uitzoeken', r[2]])]],
+      ['h2','Eisen en toetsen'], ['table', [['Eis of toets','Inschatting','Wie kan helpen'], ...EISEN.map(e => [e[0] + (e[4] ? ' (aanvullend, niet in KCBR-lijst)' : ''), eisStatus(e[1]), e[2]]).filter(r => r[1] !== 'nee').map(r => [r[0], r[1] === 'ja' ? 'waarschijnlijk' : 'uitzoeken', r[2]])]],
       ['h2','Planning'], ['table', [['Fase','Weken','Officieel of schatting','Van','Tot'], ...p.rows.map(r => { const f = FASES.find(x => x[0] === r.key); return [r.naam + (r.tegelijk ? ' (tegelijk)' : ''), r.weken, soortTekst(f[6], f[5]), r.van ? fmtDate(r.van) : '', r.tot ? fmtDate(r.tot) : '']; })]],
       ['p', `Doorlooptijd: ${p.total} weken. ${PLANNOOT}`], ...naBlokken(p)];
   },

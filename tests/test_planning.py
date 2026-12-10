@@ -35,6 +35,8 @@ with sync_playwright() as p:
     pg.click('[data-act="stdWeken"]'); check('knop zet terug', pg.input_value('#wk-uh')=='6' and pg.evaluate(INFO)['total']==21)
     pg.fill('#wk-v4','2.5'); i = pg.evaluate(INFO); check('halve weken eindigen goed', i['rows'][-1][3]=='2027-07-02', i['rows'][-1][3]); pg.click('[data-act="stdWeken"]')
     d = pg.evaluate("JSON.stringify(toolDoc('startscan'))"); check('Word: tegelijk + doorlooptijd', '(tegelijk)' in d and 'Doorlooptijd: 21 weken' in d)
+    e = pg.evaluate("({kcbr: EISEN.filter(e => !e[4]).length, urls: new Set(EISEN.filter(e => !e[4]).map(e => e[3])).size, extra: EISEN.filter(e => e[4]).length})")
+    check('eisen: 22 uit de KCBR-lijst, 3 aanvullend', e == {'kcbr':22, 'urls':22, 'extra':3}, e)
     # na de ministerraad: Raad van State, Kamers, inwerkingtreding
     NA = """() => { const n = naPlanning(new Date(get('t.startscan.besluit') + 'T00:00:00')); const iso = d => d && d.toLocaleDateString('sv-SE'); return n && {keys:n.rows.map(r => r.key), soort:n.rows.map(r => r.soort), total:n.total, pub:iso(n.publicatie), iwt:iso(n.iwt.d), maanden:n.iwt.maanden}; }"""
     n = pg.evaluate(NA)
