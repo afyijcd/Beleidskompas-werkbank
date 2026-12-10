@@ -157,10 +157,21 @@ async function inDeMap(werk){
 }
 
 /* ---------- Download Word ---------- */
+/* Gemeten: het Word-bestand maken kost in de browser enkele milliseconden. Duurt het daarna lang, dan houdt de browser
+   of de werkplek de download vast voor een controle (SmartScreen, virusscanner, downloadbeleid). Dat ligt buiten de pagina,
+   dus de werkbank zegt eerlijk hoe snel zij klaar was en wijst de snelle wegen. */
 async function wordKnop(){
+  const begin = performance.now();
   const id = current.id, bytes = docxBytes(toolDoc(id)), naam = `${slug()}-${id}.docx`;
   const blob = () => new Blob([bytes], {type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
-  if (!inMap()) return saveFile(naam, blob());
+  if (!inMap()){
+    const ok = await saveFile(naam, blob());
+    if (ok && !(window.claude && window.claude.use)){
+      const ms = Math.max(1, Math.round(performance.now() - begin));
+      meldBewaard(`Word-bestand klaargezet in ${ms} ms: <strong>${esc(naam)}</strong><br>Staat het niet binnen een paar seconden in je downloads (Ctrl+J), dan controleert je browser of computer het bestand. Dat wachten zit buiten de werkbank. ${canPickFolder() ? '<button class="linkknop" data-act="kiesDossierMap">Kies een map voor dit dossier</button> of gebruik' : 'Gebruik dan'} Kopieer voor Word: dat gaat altijd meteen.`, 'good');
+    }
+    return ok;
+  }
   if (schrijft) return toast('Nog bezig met het vorige bestand.');
   meldBewaard('Bezig met opslaan…', '');
   let pad;

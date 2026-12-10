@@ -93,7 +93,7 @@ async function saveFile(filename, data){
   }
   const blob = data instanceof Blob ? data : new Blob([data], {type:'text/plain;charset=utf-8'});
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename;
-  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 600000); /* ruim: een download kan minutenlang in een controle hangen */
   return true;
 }
 const slug = () => (S.d.naam || 'dossier').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40) || 'dossier';

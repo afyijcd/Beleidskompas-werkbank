@@ -46,6 +46,7 @@ pip install playwright && playwright install chromium
 python3 build.py
 python3 tests/test_dossier.py
 python3 tests/test_planning.py
+python3 tests/test_download.py
 ```
 
 ## Software van derden
