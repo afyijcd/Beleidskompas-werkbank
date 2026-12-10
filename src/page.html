@@ -164,6 +164,18 @@ details>summary{cursor:pointer;font-weight:700}
 .checkvragen label{display:flex;gap:8px;clear:both}
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#1b1b1b;color:#fff;padding:9px 16px;max-width:90vw;z-index:9;font-size:.86rem}
 #toast:empty{display:none}
+.fbstrook{margin-top:28px;padding:8px 0 0;border-top:2px dotted var(--orange);display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:.8rem;color:var(--muted)}
+.fbduim{font:inherit;font-size:1rem;line-height:1;cursor:pointer;background:none;border:1px solid transparent;border-radius:2px;padding:3px 6px;filter:grayscale(1);opacity:.6}
+.fbduim:hover{opacity:1;filter:none;background:var(--accent-soft)}
+.fbduim[aria-pressed="true"]{opacity:1;filter:none;border-color:var(--orange);background:var(--cream)}
+.fbstrook .linkknop{font-size:.8rem}
+.fbrechts{margin-left:auto;color:var(--muted)}
+.fbopm{flex-basis:100%;display:flex;flex-direction:column;gap:4px;max-width:640px}
+.fbvraag{flex-basis:100%;margin:0;padding:6px 10px;background:var(--cream);border-left:5px solid var(--orange);color:var(--ink)}
+.fbcijfer{display:flex;gap:2px}
+.fbster{font:inherit;font-size:1.7rem;line-height:1;cursor:pointer;background:none;border:0;color:var(--orange);padding:2px 4px}
+.fbster:hover{transform:scale(1.12)}
+.fbvoorbeeld{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--accent-soft);border:1px solid var(--line);padding:12px;font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;max-height:420px;overflow:auto}
 </style>
 <div class="layout solo" id="layout">
   <nav class="side" id="strip" aria-label="Menu" hidden></nav>
@@ -175,7 +187,7 @@ details>summary{cursor:pointer;font-weight:700}
 <footer class="wrap-pad">
   <div><strong>Op kcbr.nl</strong><ul id="footlinks"></ul></div>
   <div><strong>Formulieren en hulp</strong><ul id="footforms"></ul></div>
-  <div><strong>Goed om te weten</strong><p style="margin:6px 0 0">Alles wat je invult blijft in je eigen omgeving: deze browser en de mappen die je zelf kiest. De werkbank verstuurt niets. Kopieer je een opdracht naar een AI-tool, dan gelden de regels van die tool: zet geen vertrouwelijke of privacygevoelige informatie in vlam-chat. Onofficieel: bij verschil gaat de tekst van KCBR voor (stand 10 december 2026).</p></div>
+  <div><strong>Goed om te weten</strong><p style="margin:6px 0 0">Alles wat je invult blijft in je eigen omgeving: deze browser en de mappen die je zelf kiest. De werkbank verstuurt niets, behalve feedback die je zelf bekijkt en verstuurt (<a href="#feedback">feedback geven</a>). Kopieer je een opdracht naar een AI-tool, dan gelden de regels van die tool: zet geen vertrouwelijke of privacygevoelige informatie in vlam-chat. Onofficieel: bij verschil gaat de tekst van KCBR voor (stand 10 december 2026).</p></div>
 </footer>
 <div id="toast" role="status" aria-live="polite"></div>
 <script>/* PDF.js (Mozilla, Apache-2.0), ingebouwd om pdf's lokaal te lezen */

@@ -59,7 +59,7 @@ function renderMenu(){
     <div class="groep">${kop({nr:'map', kop:'Dossier'})}<ul>${item('#dossier', 'Alle gegevens', current.id === 'dossier')}${item('#opslaan', 'Opslaan als Word', current.id === 'opslaan')}</ul></div></details>`;
 }
 function renderCrumbs(){
-  const fixed = {start:'Start', openen:'Open bestaand dossier', kompas:'Overzicht', dossier:'Alle gegevens', opslaan:'Opslaan als Word', nieuw:'Begin een nieuw dossier'};
+  const fixed = {start:'Start', openen:'Open bestaand dossier', kompas:'Overzicht', dossier:'Alle gegevens', opslaan:'Opslaan als Word', nieuw:'Begin een nieuw dossier', feedback:'Feedback'};
   const parts = current.id === 'start' ? [] : ['<a href="#start">Start</a>'];
   if (!PORTAAL.includes(current.id) && current.id !== 'kompas') parts.push('<a href="#kompas">Overzicht</a>');
   const group = huidigeGroep();

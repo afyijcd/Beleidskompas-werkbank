@@ -191,7 +191,7 @@ const mapPaneel = () => `<section class="panel"><h2>Tip: een eigen map “beleid
   <p>Maak in je eigen omgeving, bijvoorbeeld in Documenten, een map met de naam <strong>beleidskompas</strong>. Zet daar al je dossiers in.</p>
   <span class="help">${canPickFolder() ? 'Bij een nieuw dossier opent de verkenner: kies dan die map, of maak hem daar aan.' : 'Bewaar je downloads in die map. De verkenner openen en direct opslaan kan met het losse HTML-bestand in Edge of Chrome.'}</span></section>`;
 const privePaneel = () => `<section class="panel"><h2>Je stukken blijven in jouw omgeving</h2>
-  <p>De werkbank verstuurt niets. Wat je invult en toevoegt, staat in deze browser en in de mappen die je zelf kiest.</p>
+  <p>De werkbank verstuurt niets van je stukken. Wat je invult en toevoegt, staat in deze browser en in de mappen die je zelf kiest.</p>
   <p>Alleen wat je zelf in een AI-tool plakt of uploadt, verlaat je omgeving.</p>
   ${window.claude && window.claude.use ? '<span class="help">Je gebruikt nu de versie binnen Claude. Gebruik voor echte stukken het losse HTML-bestand op je eigen werkplek.</span>' : ''}</section>`;
 

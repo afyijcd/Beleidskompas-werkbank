@@ -352,11 +352,12 @@ function renderKompas(){
 
 /* ---------- router ---------- */
 let current = {id:'kompas'};
-const PORTAAL = ['start','nieuw','openen'];
+const PORTAAL = ['start','nieuw','openen','feedback'];
 function go(hash, push = true){
   const [id, sub] = String(hash || '').replace(/^#/,'').split('/');
   const name = PORTAAL.includes(id) ? id : S.gemaakt && (TOOLS[id] || ['kompas','dossier','opslaan'].includes(id)) ? id : 'start';
   current = {id:name, sub};
+  fbTel('pag', name);
   if (push){ try { history.replaceState(null, '', '#' + name); } catch(e) {} }
   render(); window.scrollTo(0, 0);
   const doel = name === 'formulier' && sub && document.getElementById('sec-' + sub);
@@ -372,11 +373,13 @@ function render(){
   else if (current.id === 'start') main.innerHTML = renderStart();
   else if (current.id === 'openen') main.innerHTML = renderOpenen();
   else if (current.id === 'opslaan') main.innerHTML = renderOpslaan();
+  else if (current.id === 'feedback') main.innerHTML = renderFeedback();
   else {
     if (!get('t.' + current.id)) set('t.' + current.id, {});
     def.init && def.init();
     main.innerHTML = `<div class="toolhead"><div>${huidigeGroep() ? stapLabel(huidigeGroep()) : `<span class="tag">${esc(def.stap)}</span>`}</div><h1>${def.nr ? def.nr + '. ' : ''}${esc(def.titel)}</h1><p>${esc(def.uitleg)}</p>${toolLinks(current.id)}</div>${def.view(current.sub)}${aiPanel(current.id)}`;
   }
+  main.insertAdjacentHTML('beforeend', fbStrook(current.id));
   hydrate(main);
   update();
   toonNaam();
@@ -467,6 +470,7 @@ function boot(){
     }
     const b = e.target.closest('[data-act]');
     if (!b) return;
+    if (!b.dataset.act.startsWith('fb')) fbTel('act', b.dataset.act);
     const fn = (TOOLS[current.id] && TOOLS[current.id].actions && TOOLS[current.id].actions[b.dataset.act]) || ACTIONS[b.dataset.act];
     if (fn) fn(b);
   });

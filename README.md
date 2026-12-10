@@ -53,3 +53,7 @@ python3 tests/test_werkplek.py
 ## Software van derden
 
 [pdf.js](https://github.com/mozilla/pdf.js) van Mozilla, Apache-licentie 2.0 (zie `vendor/LICENSE-pdfjs`).
+
+## Feedback
+
+Onder elke pagina staat een klein balkje met 👍/👎 en een opmerking; de pagina "Feedback" (link onderaan) toont een cijfer van 1 tot 5, de anonieme gebruikstellers en precies wat er verstuurd wordt. Alles blijft in de browser tot de gebruiker zelf verstuurt, en er gaat geen inhoud van dossiers mee. Versturen kan als issue in de openbare repo `afyijcd/Beleidskompas-feedback` (met GitHub-account) of via "Kopieer". Zonder account versturen: zie `relay/README.md`.
