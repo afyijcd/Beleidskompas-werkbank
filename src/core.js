@@ -440,6 +440,9 @@ function boot(){
   if (S === saved && S.gemaakt === undefined) S.gemaakt = !!(Object.keys(S.d).length || Object.keys(S.t).length);
   if (S.gemaakt) S.id = S.id || newId();
   viewerDownloads();
+  /* Sommige werkplekken blokkeren de opslag in de browser. Zeg dat meteen, anders lijkt werk bewaard dat weg is. */
+  let opslag = false; try { localStorage.setItem(KEY + ':test', '1'); localStorage.removeItem(KEY + ':test'); opslag = true; } catch(e) {}
+  if (!opslag) setTimeout(() => toast('Deze browser bewaart hier niets. Bewaar je werk in een map of als werkbestand, anders is het weg als je de pagina sluit.', 20000), 500);
   const li = keys => keys.map(k => '<li>' + ext(k) + '</li>').join('');
   $('#footlinks').innerHTML = li(['kompas','bel','v1','v2','v3','v4','v5']);
   $('#footforms').innerHTML = li(['werkpdf','icdocx','formats','eisen','toetsers','kennis','hulp']);

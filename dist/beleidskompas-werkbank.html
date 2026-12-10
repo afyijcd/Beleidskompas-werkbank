@@ -735,6 +735,9 @@ function boot(){
   if (S === saved && S.gemaakt === undefined) S.gemaakt = !!(Object.keys(S.d).length || Object.keys(S.t).length);
   if (S.gemaakt) S.id = S.id || newId();
   viewerDownloads();
+  /* Sommige werkplekken blokkeren de opslag in de browser. Zeg dat meteen, anders lijkt werk bewaard dat weg is. */
+  let opslag = false; try { localStorage.setItem(KEY + ':test', '1'); localStorage.removeItem(KEY + ':test'); opslag = true; } catch(e) {}
+  if (!opslag) setTimeout(() => toast('Deze browser bewaart hier niets. Bewaar je werk in een map of als werkbestand, anders is het weg als je de pagina sluit.', 20000), 500);
   const li = keys => keys.map(k => '<li>' + ext(k) + '</li>').join('');
   $('#footlinks').innerHTML = li(['kompas','bel','v1','v2','v3','v4','v5']);
   $('#footforms').innerHTML = li(['werkpdf','icdocx','formats','eisen','toetsers','kennis','hulp']);
@@ -2496,7 +2499,8 @@ function overviewDoc(docs){
 }
 
 let skipEmpty = false, lastSaved = '';
-const veilig = s => String(s).replace(/[\\/:*?"<>|#%&{}\[\]\x00-\x1f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60).replace(/[. ]+$/, '').replace(/^\.+/, '') || 'Dossier';
+/* Windows-veilige naam: geen verboden tekens, geen punt of spatie aan het eind, geen gereserveerde namen (CON, NUL, COM1 …). */
+const veilig = s => { const n = String(s).replace(/[\\/:*?"<>|#%&{}\[\]\x00-\x1f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60).replace(/[. ]+$/, '').replace(/^\.+/, '') || 'Dossier'; return /^(con|prn|aux|nul|com[0-9¹²³]|lpt[0-9¹²³])(\..*)?$/i.test(n) ? n + ' dossier' : n; };
 function folderFiles(){
   const docs = dossierDocs().filter(d => d.filled || !skipEmpty);
   const bron = bronnen().filter(x => x.file).map(x => ['02 Belanghebbenden en kennis/Bronnen/' + bestandsNaam(x.r, x.i), x.file.bytes]);
