@@ -5,6 +5,8 @@
 const FB_REPO = 'afyijcd/Beleidskompas-feedback';
 /* Adres van de doorgeefdienst die zonder GitHub-account een issue maakt. Leeg = die knop staat uit. */
 const FB_RELAY = '';
+/* Mailadres voor wie geen GitHub-account wil. Leeg = de tekst zegt ‘stuur het naar de beheerder’. */
+const FB_MAIL = '';
 const FB_KEY = 'bkwerkbank.feedback';
 const FB_VERSIE = '__VERSIE__';
 const FB_NIET = ['feedback'];   // geen duimpjes op deze pagina's
@@ -88,14 +90,21 @@ function renderFeedback(){
       <li>De lijst op GitHub is <strong>openbaar</strong>. Zet er geen namen, vertrouwelijke of privacygevoelige informatie in.</li>
       <li>Na het versturen beginnen de tellers opnieuw.</li></ul>
     </section>
+    <section class="panel"><h2>Geen GitHub-account? Zo gaat het</h2>
+      <ol><li>Controleer hiernaast dat er geen inhoud van stukken in staat.</li>
+      <li>Klik op <strong>Verstuur via GitHub</strong>. Er opent een pagina van GitHub.</li>
+      <li>Klik daar op <strong>Sign up</strong> en maak een gratis account met je e-mailadres, een wachtwoord en een gebruikersnaam. Vul de code in die je per mail krijgt. Dat duurt ongeveer twee minuten.</li>
+      <li>Je komt terug bij het ingevulde formulier. Klik op <strong>Create</strong> (of <strong>Submit new issue</strong>). Klaar.</li></ol>
+      <span class="help">Liever geen account? Klik op <strong>Kopieer</strong> en ${FB_MAIL ? `mail de tekst naar <a href="mailto:${esc(FB_MAIL)}?subject=${encodeURIComponent('Feedback Beleidskompas-werkbank')}">${esc(FB_MAIL)}</a>` : 'stuur de tekst naar de beheerder van de werkbank'}.</span>
+    </section>
   </div>
   <section class="panel"><h2>Dit wordt verstuurd</h2>
     <pre class="fbvoorbeeld" id="fb-voorbeeld">${esc(fbTekst())}</pre>
     ${heeft ? `<div class="btns">
       ${FB_RELAY ? '<button class="btn primary" data-act="fbRelay">Verstuur (geen account nodig)</button>' : ''}
-      <button class="btn${FB_RELAY ? '' : ' primary'}" data-act="fbIssue">Verstuur via GitHub${FB_RELAY ? '' : ' (account nodig)'}</button>
+      <button class="btn${FB_RELAY ? '' : ' primary'}" data-act="fbIssue">Verstuur via GitHub</button>
       <button class="btn" data-act="fbKopieer">Kopieer</button></div>
-      <span class="help">${FB_RELAY ? 'Lukt versturen niet, bijvoorbeeld door de beveiliging van je werkplek? Kopieer de tekst en stuur hem naar wie je de werkbank gaf.' : 'Geen GitHub-account? Kopieer de tekst en stuur hem naar wie je de werkbank gaf.'}</span>
+      <span class="help">${FB_RELAY ? 'Lukt versturen niet, bijvoorbeeld door de beveiliging van je werkplek? Gebruik ‘Kopieer’.' : 'Je hebt een gratis GitHub-account nodig; zie de stappen hiernaast. Of gebruik ‘Kopieer’.'}</span>
       <button class="linkknop" style="align-self:flex-start" data-act="fbWis">Alles wissen zonder te versturen</button>` : '<p class="empty">Nog niets om te versturen.</p>'}
     <div class="bewaard" id="fb-klaar"></div>
   </section></div>`;

@@ -31,8 +31,10 @@ with sync_playwright() as p:
     inhoud = [v for v in json.loads(geheim).values() if isinstance(v, str) and len(v) > 20]
     check('geen dossierinhoud in feedback', inhoud and not any(v[:30] in tekst for v in inhoud))
     check('feedback los van dossier', 'duim' not in pg.evaluate("JSON.stringify(S)"))
+    geopend = []
+    ctx.route('https://github.com/**', lambda r: (geopend.append(r.request.url), r.fulfill(body='nep')))
     with ctx.expect_page() as nieuw: pg.click('[data-act="fbIssue"]')
-    u = nieuw.value.url
+    nieuw.value.wait_for_load_state(); u = geopend[0] if geopend else ''
     check('GitHub-issue met ingevulde tekst', 'Beleidskompas-feedback/issues/new' in u and 'Fijn' in u, u[:100])
     check('tellers na versturen leeg', 'Nog niets' in pg.inner_text('#main') and 'Create' in pg.inner_text('#fb-klaar'))
     check('zonder doorgeefdienst geen knop', pg.locator('[data-act="fbRelay"]').count() == 0)
