@@ -248,7 +248,7 @@ const padTekst = pad => [S.plek, S.map, ...pad.split('/')].filter(Boolean).join(
 function meldBewaard(html, cls = 'good'){ $$('#main .bewaard').forEach(el => { el.innerHTML = flags([[cls, html]]); el.dataset.voor = plekVan(current.id); }); }
 
 /* ---------- een bewaard document openen ----------
-   Een pagina kan een bestand niet zelf in Word openen en kent het pad van een gekozen map niet. Wel kan ze het
+   Een pagina kan een bestand niet zelf in Word openen en kent het pad van een gekozen map niet. Een leeg pad is de map van het dossier zelf. Wel kan ze het
    verkennervenster openen in de map waar het document staat; daar opent de gebruiker het echte bestand. */
 const docLink = (pad, tekst = padTekst(pad)) => `<button type="button" class="linkknop" data-act="openDocMap" data-doc="${esc(pad)}">${esc(tekst)}</button>`;
 const docRegel = pad => `<strong>${docLink(pad)}</strong><br>Klik op de naam: de map van het document gaat open. Klik daar <strong>rechts</strong> op het bestand en kies <strong>Openen</strong>; wat je in Word opslaat, blijft in die map.`;
@@ -394,13 +394,13 @@ Object.assign(ACTIONS, {
     if (!await toegang(true)) return toast('Zonder toegang tot de map kan de werkbank haar niet openen.', 8000);
     let dir = null;
     try { dir = await zoekDossierMap(); for (const x of delen) dir = dir && await dir.getDirectoryHandle(x); } catch(e) { dir = null; }
-    if (!dir) return toast('De map van dit document is niet meer te vinden.', 8000);
-    toast(`Klik in de map rechts op “${naam}” en kies Openen.`, 15000);
+    if (!dir) return toast(`De map van dit ${naam ? 'document' : 'dossier'} is niet meer te vinden.`, 8000);
+    toast(`Klik in de map rechts op ${naam ? `“${naam}”` : 'een bestand'} en kies Openen.`, 15000);
     let gekozen;
     try { [gekozen] = await window.showOpenFilePicker({startIn:dir}); }
     catch(e){
       if (e.name === 'AbortError') return toast(''); /* venster gesloten, bijvoorbeeld nadat het bestand in Word is geopend */
-      return toast(e.name === 'SecurityError' && navigator.userActivation && !navigator.userActivation.isActive ? 'Toegang is gegeven. Klik nog een keer om de map te openen.' : `Je werkplek laat de map hier niet openen. Je vindt het document in Verkenner: ${padTekst(b.dataset.doc)}`, 12000);
+      return toast(e.name === 'SecurityError' && navigator.userActivation && !navigator.userActivation.isActive ? 'Toegang is gegeven. Klik nog een keer om de map te openen.' : `Je werkplek laat de map hier niet openen. Je vindt ${naam ? 'het document' : 'het dossier'} in Verkenner: ${padTekst(b.dataset.doc)}`, 12000);
     }
     /* Dubbelklikken geeft het bestand aan de werkbank in plaats van aan Word; dan rest een kopie. */
     const f = await gekozen.getFile();

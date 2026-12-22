@@ -55,6 +55,8 @@ with sync_playwright() as p:
     check('klik opent de map van het document', pg.evaluate("__dir('A/Één/06 Voorkeursoptie').then(d => d.isSameEntry(__start))"))
     check('geen vraag om een pad', pg.locator('.bewaard input').count() == 0); check('ook eerdere versies', pg.locator('.versies [data-act="openDocMap"]').count() == 2)
     pg.screenshot(path=str(hier / 'uitvoer/versies-link.png'))
+    pg.wait_for_selector('#stand .goed'); pg.evaluate("window.__start = null"); pg.click('#stand [data-act="openDocMap"]'); pg.wait_for_function('window.__start')
+    check('groene melding opent de map van het dossier', pg.evaluate("__dir('A/Één').then(d => d.isSameEntry(__start))"), pg.inner_text('#stand'))
     pg.evaluate("window.__doe = 'dubbelklik'; 0")
     with pg.expect_download() as d: link.click()
     pg.wait_for_selector('#toast:has-text("kopie in je downloads")'); check('dubbelklik geeft een kopie', d.value.suggested_filename == 'Beslisnota 20300101-09-05.docx', d.value.suggested_filename)

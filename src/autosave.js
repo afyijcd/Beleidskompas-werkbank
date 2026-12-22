@@ -106,7 +106,7 @@ function standHTML(){
   const inMapje = DOSSIERMAPPEN[S.id] || (doelMap() && S.map && S.plek === doelMap().name);
   if (!inMapje) return S.voorbeeld || current.id === 'kompas' ? '' : `<div class="stand"><span>Dit dossier staat nog niet in een map.</span>${doelMap() ? knop('bewaarNu', `Sla op in ${esc(doelMap().name)}`) : knop('kiesDossierMap', 'Kies een map')}</div>`;
   if (S.mapAchter) return `<div class="stand"><span>Wijzigingen worden zo opgeslagen in ${plek}…</span></div>`;
-  return S.bewaard ? `<div class="stand goed"><span>✓ Automatisch opgeslagen in ${plek} ${tijdTekst(S.bewaard)}</span></div>` : '';
+  return S.bewaard ? `<div class="stand goed"><span>✓ Automatisch opgeslagen in ${docLink('', [S.plek, S.map].filter(Boolean).join(' › '))} ${tijdTekst(S.bewaard)}</span></div>` : '';
 }
 let standNu = null;
 function toonStand(){

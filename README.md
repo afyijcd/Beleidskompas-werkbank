@@ -158,7 +158,7 @@ Kies in het menu **Opslaan als Word** (of op het overzicht **Sla op als Word-map
 
 ### Een document openen vanuit de werkbank
 
-Klik na het bewaren op de naam van het document. Er gaat een verkennervenster open in de map waar het staat. Klik **rechts** op het bestand en kies **Openen**: dan opent het echte bestand in Word en komen je wijzigingen in de map. Sluit het venster daarna met Annuleren.
+Klik na het bewaren op de naam van het document. Er gaat een verkennervenster open in de map waar het staat. Klik **rechts** op het bestand en kies **Openen**: dan opent het echte bestand in Word en komen je wijzigingen in de map. Sluit het venster daarna met Annuleren. Klik je op de map in de groene regel **Automatisch opgeslagen in …**, dan opent hetzelfde venster in de map van het dossier.
 
 Dubbelklik je op het bestand, dan geeft de browser het aan de werkbank en krijg je een kopie in Downloads. Wat je in een kopie wijzigt, komt niet vanzelf in de map. Een webpagina mag een bestand op je computer niet rechtstreeks in Word openen.
 
