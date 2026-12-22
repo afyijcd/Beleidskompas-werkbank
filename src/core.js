@@ -75,7 +75,7 @@ const fmtDate = d => d.toLocaleDateString('nl-NL', {day:'numeric', month:'short'
 
 const KEY = 'bkwerkbank.v1';
 const TOOLS = {};            // id -> definitie
-const ORDER = ['startscan','sessie','rapporten','probleem','claimcheck','opties','extra','bundelen','doenvermogen','bron','consistentie','tegenspraak','adviezen'];
+const ORDER = ['startscan','actoren','sessie','verslag','oefengesprek','rapporten','kennisscan','probleem','claimcheck','doelen','gedrag','opties','jurist','uitvoeringslessen','extra','bundelen','doenvermogen','regeldruk','bron','consistentie','tegenspraak','taal','monitor','consultatie','adviezen','coach','geheugen']; // op nummer, 1 t/m 27
 
 const emptyState = () => ({v:1, voorbeeld:false, gemaakt:false, d:{}, t:{}});
 let S = emptyState();
@@ -348,14 +348,16 @@ const ICON = {
 };
 const NODES = [
   {nr:'1', sec:'1', x:0, y:296, w:300, title:['Wat is het probleem?'], link:'v1', icon:'zoek', tools:['probleem','claimcheck']},
-  {nr:'2', sec:'2', x:20, y:112, w:300, title:['Wat is het beoogde doel?'], link:'v2', icon:'vlag', tools:[], extra:[['#probleem/doel','Doelenboom invullen']]},
-  {nr:'3', sec:'3', x:350, y:8, w:300, title:['Wat zijn opties om het','doel te realiseren?'], link:'v3', icon:'splits', tools:['opties']},
-  {nr:'4', sec:'4', x:680, y:112, w:300, title:['Wat zijn de gevolgen','van deze opties?'], link:'v4', icon:'golf', tools:['bundelen','extra','doenvermogen']},
-  {nr:'5', sec:'5', x:700, y:312, w:300, title:['Wat is de voorkeursoptie?'], link:'v5', icon:'vink', tools:['bron','consistentie','tegenspraak']}
+  {nr:'2', sec:'2', x:20, y:112, w:300, title:['Wat is het beoogde doel?'], link:'v2', icon:'vlag', tools:['doelen','gedrag'], extra:[['#probleem/doel','Doelenboom invullen']]},
+  {nr:'3', sec:'3', x:350, y:8, w:300, title:['Wat zijn opties om het','doel te realiseren?'], link:'v3', icon:'splits', tools:['opties','jurist','uitvoeringslessen']},
+  {nr:'4', sec:'4', x:680, y:112, w:300, title:['Wat zijn de gevolgen','van deze opties?'], link:'v4', icon:'golf', tools:['extra','bundelen','doenvermogen','regeldruk']},
+  {nr:'5', sec:'5', x:700, y:340, w:300, title:['Wat is de voorkeursoptie?'], link:'v5', icon:'vink', tools:['bron','consistentie','tegenspraak','taal','monitor']}
 ];
 function chip(x, y, w, href, num, label){
   return `<a href="${href}" class="k-chip" aria-label="${esc(label)}"><rect x="${x}" y="${y}" width="${w}" height="28" rx="2"/>${num ? `<text class="k-num" x="${x + 17}" y="${y + 19}" text-anchor="middle">${num}</text>` : ''}<text x="${x + (num ? 34 : 12)}" y="${y + 19}">${esc(label)}</text></a>`;
 }
+/* chips van een groep uit het menu, onder elkaar */
+const chipRij = (x, y, ids) => ids.map((id, i) => chip(x, y + i * 33, 216, '#' + id, TOOLS[id].nr, TOOLS[id].kort)).join('');
 const kcLink = (key, x, y, anchor = 'start') => `<a href="${L[key][1]}" target="_blank" rel="noopener" class="k-ext" aria-label="${esc(L[key][0])}: uitleg op kcbr.nl"><text x="${x}" y="${y}" text-anchor="${anchor}">Uitleg op kcbr.nl ↗</text></a>`;
 /* vraagbalk: oranje nummerblok, aubergine balk, wit onderstreept met een oranje punt */
 function vraagBalk(x, y, w, href, blok, title, label, goal){
@@ -374,28 +376,29 @@ function kompasSVG(){
       ${items.map((it, i) => chip(n.x + 84, n.y + 56 + i * 33, n.w - 84, it[0], it[1], it[2])).join('')}
       ${kcLink(n.link, n.x + 84, low + 12)}</g>`;
   }).join('');
-  return `<svg class="kompas" viewBox="-8 0 1016 656" role="group" aria-label="Het Beleidskompas: kies een vraag of een hulpmiddel">
-  <rect x="-8" width="1016" height="656" fill="#FEF0D0"/><ellipse cx="500" cy="730" rx="760" ry="690" fill="#fff"/>
+  return `<svg class="kompas" viewBox="-8 0 1016 806" role="group" aria-label="Het Beleidskompas: kies een vraag of een hulpmiddel">
+  <rect x="-8" width="1016" height="806" fill="#FEF0D0"/><ellipse cx="500" cy="880" rx="800" ry="840" fill="#fff"/>
   <g class="k-spokes" aria-hidden="true">${spokes}</g>
   <g>${vraagBalk(345, 206, 310, '#formulier/b', blokIcoon(345, 206, 'mensen', .62), ['Wie zijn belanghebbenden','en waarom?'], 'Wie zijn belanghebbenden en waarom? Naar dit onderdeel van het formulier')}
     <circle cx="500" cy="308" r="44" fill="#F1AD3E"/><g transform="translate(500 306) scale(1.25)" aria-hidden="true">${ICON.mensen}</g>
-    ${chip(392, 362, 216, '#sessie', TOOLS.sessie.nr, TOOLS.sessie.kort)}
-    ${kcLink('bel', 500, 408, 'middle')}
-    <a href="${L.kennis[1]}" target="_blank" rel="noopener" class="k-label" aria-label="Hoe weet je dit? Uitleg op kcbr.nl"><rect class="k-balk" x="392" y="424" width="216" height="34"/><text class="k-q" x="500" y="446" text-anchor="middle">Hoe weet je dit? ↗</text></a>
-    ${chip(392, 464, 216, '#rapporten', TOOLS.rapporten.nr, TOOLS.rapporten.kort)}
+    ${chipRij(392, 362, ['actoren','sessie','verslag','oefengesprek'])}
+    ${kcLink('bel', 500, 507, 'middle')}
+    <a href="${L.kennis[1]}" target="_blank" rel="noopener" class="k-label" aria-label="Hoe weet je dit? Uitleg op kcbr.nl"><rect class="k-balk" x="392" y="524" width="216" height="34"/><text class="k-q" x="500" y="546" text-anchor="middle">Hoe weet je dit? ↗</text></a>
+    ${chipRij(392, 564, ['rapporten','kennisscan'])}
   </g>${nodes}
-  <g>${vraagBalk(0, 544, 300, '#startscan', `<path class="k-start" transform="translate(23 568)" d="M-7 -10L10 0L-7 10Z"/>`, ['Starten'], 'Starten: de startscan')}
-    ${chip(84, 600, 216, '#startscan', TOOLS.startscan.nr, TOOLS.startscan.kort)}</g>
-  <g>${vraagBalk(345, 544, 310, '#formulier', blokIcoon(345, 544, 'vink', .72), ['Beleidskompasformulier'], 'Het Beleidskompasformulier invullen', true)}
-    ${chip(392, 600, 216, '#formulier', '', 'Vul het formulier in')}
-    ${kcLink('formats', 500, 646, 'middle')}</g>
-  <g>${vraagBalk(700, 544, 300, '#adviezen', blokIcoon(700, 544, 'mensen', .62), ['Consulteren en toetsen'], 'Consulteren en toetsen: adviezen verwerken')}
-    ${chip(784, 600, 216, '#adviezen', TOOLS.adviezen.nr, TOOLS.adviezen.kort)}
-    ${kcLink('toetsers', 784, 646)}</g>
+  <g>${vraagBalk(0, 500, 300, '#coach', blokIcoon(0, 500, 'zoek', .8), ['Door het hele traject'], 'Door het hele traject: kompascoach en dossiergeheugen')}
+    ${chipRij(84, 556, ['coach','geheugen'])}</g>
+  <g>${vraagBalk(0, 660, 300, '#startscan', `<path class="k-start" transform="translate(23 684)" d="M-7 -10L10 0L-7 10Z"/>`, ['Starten'], 'Starten: de startscan')}
+    ${chipRij(84, 716, ['startscan'])}</g>
+  <g>${vraagBalk(345, 660, 310, '#formulier', blokIcoon(345, 660, 'vink', .72), ['Beleidskompasformulier'], 'Het Beleidskompasformulier invullen', true)}
+    ${chip(392, 716, 216, '#formulier', '', 'Vul het formulier in')}
+    ${kcLink('formats', 500, 762, 'middle')}</g>
+  <g>${vraagBalk(700, 660, 300, '#consultatie', blokIcoon(700, 660, 'mensen', .62), ['Consulteren en toetsen'], 'Consulteren en toetsen: consultatie en adviezen verwerken')}
+    ${chipRij(784, 716, ['consultatie','adviezen'])}
+    ${kcLink('toetsers', 784, 795)}</g>
   </svg>`;
 }
 function renderKompas(){
-  const groups = [['Starten',['startscan']],['Doorlopend',['sessie','rapporten']],['Vraag 1 en 2',['probleem','claimcheck']],['Vraag 3',['opties']],['Vraag 4',['bundelen','extra','doenvermogen']],['Vraag 5',['bron','consistentie','tegenspraak']],['Consulteren en toetsen',['adviezen']]];
   const fresh = Object.values(get('t.startscan.q') || {}).every(v => v === 'onbekend');
   return `<style>
   .kompas{width:100%;height:auto;display:block}
@@ -426,8 +429,9 @@ function renderKompas(){
   <div class="btns">${fresh ? '<a class="btn primary" href="#startscan">Volgende stap: de startscan</a>' : ''}<a class="btn${fresh ? '' : ' primary'}" href="#formulier">Naar het Beleidskompasformulier</a><a class="btn" href="#opslaan">Sla op als Word-mappen</a></div>${dossierMapRegel()}</div>
   <div class="kompaswrap">${kompasSVG()}</div>
   <div class="kompasklein">${MENU.filter(g => /^[1-5]$|mensen/.test(g.nr)).map(g => `<a href="#formulier/${g.nr === 'mensen' ? 'b' : g.nr}">${stapLabel(g)}</a>`).join('')}</div>
-  <h2 style="margin:22px 0 10px">Alle dertien hulpmiddelen</h2>
-  <div class="toollist">${groups.map(([g, ids]) => ids.map(id => `<a class="toolcard" href="#${id}"><span>${g}</span><strong>${TOOLS[id].nr}. ${esc(TOOLS[id].titel)}</strong><span>${esc(TOOLS[id].uitleg)}</span></a>`).join('')).join('')}</div>`;
+  <h2 style="margin:22px 0 10px">Alle ${ORDER.length} hulpmiddelen</h2>
+  <div class="toollist">${ORDER.map(id => `<a class="toolcard" href="#${id}"><span>${esc(TOOLS[id].stap)}</span><strong>${TOOLS[id].nr}. ${esc(TOOLS[id].titel)}</strong><span>${esc(TOOLS[id].uitleg)}</span></a>`).join('')}</div>
+  <p class="help" style="margin:12px 0 0">De nummers komen uit de analyse “AI in het Beleidskompas” van 10 december 2026. Daarin staan ook nr. 28 (het formulier achteraf door AI laten invullen) en nr. 29 (AI cijfers laten bedenken). Die zijn afgeraden en daarom geen hulpmiddel.</p>`;
 }
 
 /* ---------- router ---------- */

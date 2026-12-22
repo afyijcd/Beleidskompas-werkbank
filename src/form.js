@@ -19,29 +19,36 @@ const L = {
   scan:['De Gevolgenscan (pdf)', GS],
   wijzer:['Verplichte-toetsenwijzer', 'https://www.kcbr.nl/beleid-en-regelgeving-ontwikkelen/beleidskompas/4-wat-zijn-de-gevolgen-van-deze-opties/41-verplichte-toetsenwijzer'],
   mvt:['Schrijfwijzer memorie van toelichting', 'https://www.kcbr.nl/beleid-en-regelgeving-ontwikkelen/schrijfwijzer-memorie-van-toelichting'],
-  doen:['Doenvermogentoets', KE + 'doenvermogen']
+  doen:['Doenvermogentoets', KE + 'doenvermogen'],
+  regeldruk:['Regeldruk', KE + 'regeldruk'],
+  recht:['Rechtmatigheid', 'https://www.kcbr.nl/beleid-en-regelgeving-ontwikkelen/beleidskompas/3-wat-zijn-opties-om-het-doel-te-realiseren/32-rechtmatigheid'],
+  uitvoer:['Uitvoerbaarheid', 'https://www.kcbr.nl/beleid-en-regelgeving-ontwikkelen/beleidskompas/3-wat-zijn-opties-om-het-doel-te-realiseren/35-uitvoerbaarheid'],
+  evalueren:['Evalueren en monitoren van beleid', KC + '/5-wat-de-voorkeursoptie/51-evalueren-en-monitoren-van-beleid']
 };
 const ext = (key, text) => `<a href="${L[key][1]}" target="_blank" rel="noopener">${esc(text || L[key][0])} ↗</a>`;
-const TOOLLINKS = {startscan:['kompas','eisen','wijzer'], sessie:['bel'], rapporten:['kennis'], probleem:['v1','v2'], claimcheck:['kennis','v1'], opties:['v3'], extra:['v4','scan'], bundelen:['v4','scan'], doenvermogen:['v4','doen'], bron:['v5','formats','mvt'], consistentie:['v5'], tegenspraak:['v5','toetsers'], adviezen:['toetsers','formats'], formulier:['werkpdf','icdocx','formats']};
+const TOOLLINKS = {actoren:['bel'], verslag:['bel'], oefengesprek:['bel'], kennisscan:['kennis'], doelen:['v2'], gedrag:['v2'], jurist:['v3','recht'], uitvoeringslessen:['v3','uitvoer'], regeldruk:['v4','regeldruk'], taal:['v5','mvt'], monitor:['v5','evalueren'], consultatie:['toetsers','formats'], coach:['kompas','hulp'], geheugen:['kennis'],
+  startscan:['kompas','eisen','wijzer'], sessie:['bel'], rapporten:['kennis'], probleem:['v1','v2'], claimcheck:['kennis','v1'], opties:['v3'], extra:['v4','scan'], bundelen:['v4','scan'], doenvermogen:['v4','doen'], bron:['v5','formats','mvt'], consistentie:['v5'], tegenspraak:['v5','toetsers'], adviezen:['toetsers','formats'], formulier:['werkpdf','icdocx','formats']};
 const toolLinks = id => TOOLLINKS[id] ? `<p class="lees"><strong>Op kcbr.nl:</strong> ${TOOLLINKS[id].map(k => ext(k)).join(' <span aria-hidden="true">·</span> ')}</p>` : '';
 
 /* ---------- menu en kruimelpad ---------- */
 const MENU = [
   {nr:'start', kop:'Starten', t:['startscan']},
-  {nr:'mensen', kop:'Wie zijn belanghebbenden en waarom?', link:'bel', t:['sessie']},
-  {nr:'?', kop:'Hoe weet je dit?', link:'kennis', t:['rapporten']},
+  {nr:'mensen', kop:'Wie zijn belanghebbenden en waarom?', link:'bel', t:['actoren','sessie','verslag','oefengesprek']},
+  {nr:'?', kop:'Hoe weet je dit?', link:'kennis', t:['rapporten','kennisscan']},
   {nr:'1', kop:'Wat is het probleem?', link:'v1', t:['probleem','claimcheck']},
-  {nr:'2', kop:'Wat is het beoogde doel?', link:'v2', t:[], extra:[['#probleem/doel','Doelenboom']]},
-  {nr:'3', kop:'Wat zijn opties om het doel te realiseren?', link:'v3', t:['opties']},
-  {nr:'4', kop:'Wat zijn de gevolgen van deze opties?', link:'v4', t:['bundelen','extra','doenvermogen']},
-  {nr:'5', kop:'Wat is de voorkeursoptie?', link:'v5', t:['bron','consistentie','tegenspraak']},
-  {nr:'eind', kop:'Consulteren en toetsen', link:'toetsers', t:['adviezen']}
+  {nr:'2', kop:'Wat is het beoogde doel?', link:'v2', t:['doelen','gedrag'], extra:[['#probleem/doel','Doelenboom']]},
+  {nr:'3', kop:'Wat zijn opties om het doel te realiseren?', link:'v3', t:['opties','jurist','uitvoeringslessen']},
+  {nr:'4', kop:'Wat zijn de gevolgen van deze opties?', link:'v4', t:['extra','bundelen','doenvermogen','regeldruk']},
+  {nr:'5', kop:'Wat is de voorkeursoptie?', link:'v5', t:['bron','consistentie','tegenspraak','taal','monitor']},
+  {nr:'eind', kop:'Consulteren en toetsen', link:'toetsers', t:['consultatie','adviezen']},
+  {nr:'door', kop:'Door het hele traject', t:['coach','geheugen']}
 ];
 const svgIcoon = path => `<svg viewBox="-14 -14 28 28" aria-hidden="true">${path}</svg>`;
 function blokInhoud(nr){
   if (nr === 'start') return svgIcoon('<path d="M-6 -9L9 0L-6 9Z"/>');
   if (nr === 'mensen') return svgIcoon('<circle cy="-6" r="5"/><path d="M-8 11v-3a8 8 0 0 1 16 0v3z"/><circle cx="-11" cy="-2" r="3"/><circle cx="11" cy="-2" r="3"/>');
   if (nr === 'eind') return svgIcoon('<path d="M-9 0L-3 7L10 -7" fill="none" stroke="currentColor" stroke-width="4"/>');
+  if (nr === 'door') return svgIcoon('<circle cx="-2" cy="-2" r="7" fill="none" stroke="currentColor" stroke-width="3"/><path d="M3 3L10 10" stroke="currentColor" stroke-width="4"/>');
   if (nr === 'map') return svgIcoon('<path d="M-11 -8h8l3 3h11v13h-22z"/>');
   return nr;
 }
@@ -77,18 +84,18 @@ const FORM = {
     titel:'Beleidskompasformulier (werkdocument)', kort:'Werkdocument', bron:'werkpdf',
     uitleg:'Dit volgt de pdf van KCBR; de formulering kan op onderdelen licht afwijken. Je werkt het formulier gedurende het hele traject bij.',
     secties:[
-      {id:'b', titel:'Wie zijn belanghebbenden en waarom?', link:'bel', tools:['sessie'], vragen:[
+      {id:'b', titel:'Wie zijn belanghebbenden en waarom?', link:'bel', tools:['actoren','sessie','verslag'], vragen:[
         q('', 'Wie zijn direct of indirect belanghebbenden bij het betreffende vraagstuk?', ['belanghebbenden']),
         q('', 'Wie beschikken er over relevante kennis over en ervaring met het vraagstuk?', ['kennisdragers']),
         q('', 'Op welke wijze ga je belanghebbenden in de verschillende fasen van het beleidstraject betrekken?', ['betrekken'])]},
-      {id:'1', nr:1, titel:VRAAGKOP[1], link:'v1', tools:['probleem','claimcheck','rapporten'], vragen:[
+      {id:'1', nr:1, titel:VRAAGKOP[1], link:'v1', tools:['probleem','claimcheck','rapporten','kennisscan'], vragen:[
         q('a', 'Wat is vermoedelijk het probleem?', ['probleem']),
         q('b', 'Wat zijn de oorzaken van het probleem?', ['oorzaken']),
         q('c', 'Wat is de omvang van het probleem?', ['omvang']),
         q('d', 'Wat is het huidige beleid en wat leren we van de evaluatie daarvan?', ['huidigBeleid']),
         q('e', 'Wat gebeurt er als de overheid niets doet (nuloptie)? Wat rechtvaardigt overheidsinterventie?', [['nuloptie','Nuloptie'], ['publiekBelang','Rechtvaardiging']])],
         check:['Hoe weet je dit?','Voor wie is de huidige of verwachte situatie een probleem?','Verschilt de probleemdefinitie per actor?','Wie is hier al mee bezig, ook bij andere departementen of bestuurslagen?']},
-      {id:'2', nr:2, titel:VRAAGKOP[2], link:'v2', tools:['probleem'], vragen:[
+      {id:'2', nr:2, titel:VRAAGKOP[2], link:'v2', tools:['probleem','doelen','gedrag'], vragen:[
         q('a', 'Wat zijn de beleidsdoelen?', [['doelStrategisch','Strategisch doel'], ['doelSpecifiek','Specifieke doelen']]),
         q('b', 'Aan welke duurzame ontwikkelingsdoelen (SDG’s) en brede welvaartsuitkomsten dragen de doelen bij?', ['sdg']),
         q('c', 'Zijn er specifieke randvoorwaarden en criteria die volgen uit de probleemanalyse, het budget of andere beperkingen?', ['randvoorwaarden']),
@@ -97,17 +104,17 @@ const FORM = {
         q('c', 'Wat is het huidige c.q. verwachte gedrag per doelgroep?', ['huidigGedrag']),
         q('d', 'Welke gedragsbepalende factoren verklaren het huidige gedrag, en belemmeren of stimuleren ze het gewenste gedrag?', ['gedragsfactoren'])],
         check:['Hoe weet je dit?','Verschillen de doelstellingen per belanghebbende?']},
-      {id:'3', nr:3, titel:VRAAGKOP[3], link:'v3', tools:['opties'], vragen:[
+      {id:'3', nr:3, titel:VRAAGKOP[3], link:'v3', tools:['opties','jurist','uitvoeringslessen'], vragen:[
         q('a', 'Wat zijn kansrijke aangrijpingspunten voor beleid, op basis van de probleem- en oorzakenanalyse, doelenboom, gedragsanalyse en andere bronnen zoals evaluaties?', ['aangrijpingspunten']),
         q('b', 'Wat zijn kansrijke beleidsopties voor de aangrijpingspunten?', ['opties']),
         q('c', 'Wat is de beleidstheorie per kansrijke beleidsoptie?', ['beleidstheorie']),
         q('', 'Hoe gaat de beleidsoptie het gewenste gedrag stimuleren?', ['gedragStimuleren'], 'Gedragsperspectief (betrek een gedragskundige)')],
         check:['Hoe weet je dit?','Heb je de belanghebbenden betrokken bij het samenstellen van de beleidsopties?']},
-      {id:'4', nr:4, titel:VRAAGKOP[4], link:'v4', tools:['bundelen','extra','doenvermogen','startscan'], vragen:[
+      {id:'4', nr:4, titel:VRAAGKOP[4], link:'v4', tools:['bundelen','extra','doenvermogen','regeldruk','startscan'], vragen:[
         q('a', 'Wat zijn de verwachte gevolgen gegeven je beleidstheorie?', ['gevolgen']),
         q('b', 'Welke verplichte toetsen zijn op jouw traject van toepassing?', ['eisen']),
         q('c', 'Wat is de beste analysemethode om systematisch je aannames te valideren?', ['analysemethode'])]},
-      {id:'5', nr:5, titel:VRAAGKOP[5], link:'v5', tools:['tegenspraak','consistentie','bron'], vragen:[
+      {id:'5', nr:5, titel:VRAAGKOP[5], link:'v5', tools:['tegenspraak','consistentie','bron','monitor'], vragen:[
         q('a', 'Beschrijf je voorkeursoptie.', ['voorkeur']),
         q('b', 'Hoe beoordeel je de gekozen optie in termen van doeltreffendheid en doelmatigheid?', [['doeltreffendheid','Doeltreffendheid'], ['doelmatigheid','Doelmatigheid']]),
         q('', '… uitvoerbaarheid voor alle relevante partijen (inclusief doenvermogen, regeldruk en handhaving)?', UITVOERBAAR),
@@ -120,7 +127,7 @@ const FORM = {
     titel:'Beleidskompasformulier voor internetconsultatie', kort:'Voor internetconsultatie', bron:'icdocx',
     uitleg:'Deze versie kijkt terug op de stappen vóór de consultatie. Vul elk vak in en haal geen vragen weg; bij een technische of beleidsarme wijziging mag “n.v.t.”. De vragen zijn overgenomen van een gepubliceerd formulier: neem de tekst uiteindelijk over in het officiële Word-bestand.',
     secties:[
-      {id:'b', titel:'Wie zijn belanghebbenden en waarom?', link:'bel', tools:['sessie'], vragen:[
+      {id:'b', titel:'Wie zijn belanghebbenden en waarom?', link:'bel', tools:['actoren','sessie','verslag'], vragen:[
         q('', 'Wie zijn direct of indirect belanghebbenden bij het betreffende vraagstuk?', ['belanghebbenden']),
         q('', 'Wie beschikken er over relevante kennis over en ervaring met het vraagstuk?', ['kennisdragers']),
         q('', 'Op welke wijze zijn belanghebbenden tot nu toe in de verschillende fasen van het beleidstraject betrokken?', ['betrokken'])]},
@@ -130,17 +137,17 @@ const FORM = {
         q('c', 'Wat is de omvang van het probleem?', ['omvang']),
         q('d', 'Wat is het huidige beleid en wat heeft de evaluatie opgeleverd?', ['huidigBeleid']),
         q('e', 'Wat gebeurt er als de overheid niets doet (nuloptie)? Wat rechtvaardigt overheidsinterventie?', [['nuloptie','Nuloptie'], ['publiekBelang','Rechtvaardiging']])]},
-      {id:'2', nr:2, titel:VRAAGKOP[2], link:'v2', tools:['probleem'], vragen:[
+      {id:'2', nr:2, titel:VRAAGKOP[2], link:'v2', tools:['probleem','doelen','gedrag'], vragen:[
         q('a', 'Wat zijn de beleidsdoelen?', [['doelStrategisch','Strategisch doel'], ['doelSpecifiek','Specifieke doelen']]),
         q('b', 'Aan welke duurzame ontwikkelingsdoelen (sustainable development goals, SDG’s) en brede welvaartsuitkomsten dragen de doelen bij?', ['sdg'])]},
-      {id:'3', nr:3, titel:VRAAGKOP[3], link:'v3', tools:['opties'], vragen:[
+      {id:'3', nr:3, titel:VRAAGKOP[3], link:'v3', tools:['opties','jurist','uitvoeringslessen'], vragen:[
         q('a', 'Wat zijn kansrijke aangrijpingspunten om het doel te realiseren?', ['aangrijpingspunten']),
         q('b', 'Wat zijn, gegeven de aangrijpingspunten, kansrijke beleidsopties?', ['opties']),
         q('c', 'Wat is de beleidstheorie (doelenboom) per kansrijke beleidsoptie?', ['beleidstheorie'])]},
-      {id:'4', nr:4, titel:VRAAGKOP[4], link:'v4', tools:['bundelen','startscan'], vragen:[
+      {id:'4', nr:4, titel:VRAAGKOP[4], link:'v4', tools:['bundelen','regeldruk','startscan'], vragen:[
         q('a', 'Wat zijn de verwachte gevolgen per beleidsoptie?', ['gevolgen']),
         q('b', 'Welke verplichte toetsen zijn van toepassing en wat zijn daarvan de uitkomsten (voor zover bekend)?', [['eisen','Toetsen'], ['toetsuitkomsten','Uitkomsten']])]},
-      {id:'5', nr:5, titel:VRAAGKOP[5], link:'v5', tools:['tegenspraak','consistentie'], vragen:[
+      {id:'5', nr:5, titel:VRAAGKOP[5], link:'v5', tools:['tegenspraak','consistentie','monitor'], vragen:[
         q('a', 'Wat is het voorstel?', ['voorkeur']),
         q('b', 'Hoe houdt het voorstel rekening met doeltreffendheid en doelmatigheid?', [['doeltreffendheid','Doeltreffendheid'], ['doelmatigheid','Doelmatigheid']]),
         q('', '… uitvoerbaarheid voor alle relevante partijen (inclusief doenvermogen, regeldruk en handhaving)?', UITVOERBAAR),

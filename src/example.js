@@ -44,7 +44,18 @@ function exampleState(){
       {naam:'Kamerbrief', tekst:'Wij willen het aantal branden terugbrengen van 40 naar 25 per jaar in 2030. Voor de maatregel is € 3 miljoen per jaar beschikbaar.'}]},
     adviezen:{list:[
       {van:'Brancheorganisatie winkeliers (verzonnen)', punt:'Houd rekening met de beperkte opslagruimte in kleine winkels.', b:'deels', reactie:'Winkels onder een nog te bepalen oppervlakte krijgen een lichtere eis.', waar:'Paragraaf 7'},
-      {van:'Brancheorganisatie winkeliers (verzonnen)', punt:'Geef een overgangstermijn van twee jaar.', b:'', reactie:'', waar:''}]}
+      {van:'Brancheorganisatie winkeliers (verzonnen)', punt:'Geef een overgangstermijn van twee jaar.', b:'', reactie:'', waar:''}]},
+    actoren:{list:[
+      {groep:'Burgers', rol:'direct', wie:'huishoudens, ook zonder auto', belang:'Makkelijk kunnen inleveren', hoe:'Gesprekken in de buurt, voor de keuze van de optie'},
+      {groep:'Bedrijven', rol:'direct', wie:'winkeliers en afvalbedrijven', belang:'Ruimte voor opslag; veilig werken', hoe:'Kennistafel bij de probleemanalyse'},
+      {groep:'Uitvoeringsorganisaties', rol:'', wie:'', belang:'', hoe:''}]},
+    kennisscan:{list:[{vraag:'Hoeveel branden zijn er per jaar?', stand:'gat', bekend:'', waar:'Brancheorganisatie van afvalbedrijven', voor:''}]},
+    doelen:{list:[
+      {niveau:'strategisch', doel:'Batterijen komen veilig bij een inleverpunt in plaats van in het restafval.', indicator:'', nul:'', streef:'', jaar:'', bw:'SDG 12'},
+      {niveau:'specifiek', doel:'Minder branden bij afvalbedrijven', indicator:'aantal branden per jaar', nul:'40 (schatting)', streef:'20', jaar:'2030', bw:''},
+      {niveau:'gedrag', doel:'Meer mensen leveren batterijen in', indicator:'', nul:'', streef:'', jaar:'', bw:''}]},
+    regeldruk:{list:[{plicht:'Winkeliers nemen lege batterijen in.', voor:'mkb', wijziging:'nieuw', handeling:'innemen en opslaan', aantal:'', keer:'', minuten:'', tarief:'', extra:'', duur:'jaarlijks', bron:''}]},
+    geheugen:{list:[{datum:iso(nu), soort:'besluit', wat:'Eerst een kennistafel, daarna pas opties', waarom:'De opgaven over het aantal branden verschillen', wie:'Projectteam (verzonnen)', bron:''}]}
   }};
 }
 

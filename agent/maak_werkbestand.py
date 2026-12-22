@@ -77,6 +77,21 @@ def controle(inv):
     for p in t.get('adviezen', {}).get('list', []):
         if p.get('uit') not in [s.get('nr') for s in stukken] or p.get('b'): fouten.append('t.adviezen: elk advies heeft uit (S..) nodig en geen besluit (b). Verzin geen adviezen.')
 
+    for id, velden in K['lijsten'].items():
+        for n, r in enumerate(t.get(id, {}).get('list', [])):
+            w = f't.{id}.list.{n}'; l = []
+            for k, v in r.items():
+                s = velden.get(k, 'tekst' if k == 'uit' and id in ('verslag', 'consultatie') else None)
+                if s is None: fouten.append(f'{w}.{k} bestaat niet in de werkbank.')
+                elif isinstance(s, list): mag(v, s, f'{w}.{k}')
+                elif s == 'tekst' and k != 'uit': l += labels(v, f'{w}.{k}') + (['gat'] if '[ONTBREEKT: ' in str(v) else [])
+            uit_stuk = lambda v: any(x[0] in 'SB' for x in labels(v, w))
+            if id in ('verslag', 'consultatie'):
+                if r.get('uit') not in [s.get('nr') for s in stukken]: fouten.append(w + ': uit moet het stuk (S..) zijn waarin dit staat. Verzin geen inbreng.')
+            elif id != 'oefengesprek' and not l: fouten.append(w + ': geen herkomst. Zet in minstens één veld een label.')
+            if id == 'jurist' and r.get('antwoord') and not uit_stuk(r['antwoord']): fouten.append(w + '.antwoord: alleen wat een jurist echt heeft gezegd, met [S..].')
+            if id == 'regeldruk' and any(str(r.get(k, '')) != '' for k in ('aantal', 'keer', 'minuten', 'tarief', 'extra')) and not uit_stuk(r.get('bron')): fouten.append(w + ': getallen zonder [S..] of [B..] in bron.')
+
 def tabel(rijen):
     cel = lambda x: re.sub(r'\s*\n\s*', ' ', str(x or '')).replace('|', '/')
     r = ['| ' + ' | '.join(map(cel, x)) + ' |' for x in rijen]
@@ -95,6 +110,11 @@ def bouw(inv):
     # maak_dossier zet ook 'pad' (eigen stuk in de dossiermap); hier niet, want dit script maakt geen map
     t['rapporten'] = {**rap, 'vragen': vragen, 'cel': cel, 'antwoord': '\n\n'.join(filter(None, delen)),
         'list': [{'titel': f"[{x['nr']}] {x['titel']}", 'jaar': str(x.get('jaar') or ''), 'url': link(x), 'tekst': x['kern'] + ('\n' + link(x) if link(x) else '')} for x in alles]}
+    for id, (sleutel, namen) in K['vasteRijen'].items():
+        if id in t:
+            l = t[id].setdefault('list', []); l += [{**dict.fromkeys(K['lijsten'][id], ''), sleutel: n} for n in namen if n not in [r.get(sleutel) for r in l]]
+            l.sort(key=lambda r: namen.index(r[sleutel]) if r.get(sleutel) in namen else len(namen))
+    for i, r in enumerate(t.get('consultatie', {}).get('list', [])): r['nr'] = i + 1
     if inv.get('aandacht'): t['formulier'] = {**t.get('formulier', {}), 'antwoord': '## Controleer dit eerst\n' + '\n'.join('- ' + a for a in inv['aandacht'])}
     if t.get('bundelen'): t['extra'] = {'genoemd': list(dict.fromkeys(i['th'] for e in t['bundelen'].get('list', []) for i in e.get('items', []))), **t.get('extra', {})}
     return {'v': 1, 'voorbeeld': False, 'gemaakt': True, 'edited': True, 'dirty': False, 'id': f'd{int(time.time() * 1000):x}agent', 'd': inv['d'], 't': t}

@@ -40,7 +40,9 @@ const K = JSON.parse(wb.doe(`JSON.stringify({
   velden:DLABEL, vragen:Object.fromEntries(VRAGEN), soorten:SOORTEN.map(s => s[0]), instrumenten:INSTRUMENTEN, lenzen:LENZEN.map(l => l[0]), scores:SCORES.map(s => s[0]),
   sessies:Object.keys(SESSIES), actoren:ACTOREN, themas:Object.fromEntries(THEMAS.map(t => [t[0], t[2]])), richting:RICHT.map(r => r[0]), zeker:ZEKER,
   kanaal:KANAAL, misgaat:Object.fromEntries(GEVOLG_MIS), dv:DV.map(d => d[1]), claim:CLAIM_CAT.map(c => c[0]),
-  tegenspraak:Object.fromEntries(ROLLEN.flatMap(([id, naam, qs]) => qs.map((q, i) => [id + i, naam + ': ' + q]))), stand:ANTW.map(a => a[0]), hulpmiddelen:ORDER})`));
+  tegenspraak:Object.fromEntries(ROLLEN.flatMap(([id, naam, qs]) => qs.map((q, i) => [id + i, naam + ': ' + q]))), stand:ANTW.map(a => a[0]), hulpmiddelen:ORDER,
+  lijsten:Object.fromEntries(Object.entries(RIJEN).map(([id, l]) => [id, Object.fromEntries(l.map(([k, , s, o]) => [k, s === 's' ? o.map(x => x[0]) : {n:'getal', d:'datum'}[s] || 'tekst']))])),
+  vasteRijen:VAST, los:Object.fromEntries(Object.entries(LOS).map(([id, o]) => [id, Object.keys(o)]))})`));
 if (alleenKeuzes){ console.log(JSON.stringify(K, null, 1)); process.exit(0); }
 
 /* ---------- controle ---------- */
@@ -154,6 +156,27 @@ lijst((t.adviezen || {}).list, 't.adviezen.list').forEach((p, i) => {
   if (!stukken.some(s => s.nr === p.uit)) fouten.push(`${w}: uit moet het stuk (S..) zijn waarin dit advies staat. Verzin geen adviezen.`); else gebruikt.add(p.uit);
   if (p.b) fouten.push(`${w}: laat het besluit (b) leeg; dat is aan de gebruiker.`);
 });
+/* De overige hulpmiddelen zijn lijsten met vaste velden (RIJEN in src/tools4.js). */
+const UIT_STUK = ['verslag', 'consultatie'];
+Object.entries(K.lijsten).forEach(([id, velden]) => {
+  if (!t[id]) return;
+  kent(t[id], ['list', 'antwoord', ...(K.los[id] || [])], 't.' + id);
+  lijst(t[id].list, `t.${id}.list`).forEach((r, i) => {
+    const w = `t.${id}.list.${i}`, teksten = Object.keys(velden).filter(k => velden[k] === 'tekst');
+    kent(r, [...Object.keys(velden), ...(UIT_STUK.includes(id) ? ['uit'] : [])], w);
+    Object.entries(velden).forEach(([k, s]) => {
+      const v = r[k]; if (v === undefined || v === '') return;
+      if (Array.isArray(s)) mag(v, s, `${w}.${k}`);
+      else if (s === 'datum' ? !/^\d{4}-\d\d-\d\d$/.test(v) : s === 'getal' && !/^-?\d+(\.\d+)?$/.test(String(v))) fouten.push(`${w}.${k} moet ${s === 'datum' ? 'jjjj-mm-dd' : 'een getal'} zijn.`);
+    });
+    const l = teksten.flatMap(k => labels(tekst(r[k]), `${w}.${k}`)), uitStuk = v => labels(tekst(v), w).some(x => /^[SB]/.test(x));
+    if (UIT_STUK.includes(id)){ if (!stukken.some(s => s.nr === r.uit)) fouten.push(`${w}: uit moet het stuk (S..) zijn waarin dit staat. Verzin geen inbreng.`); else gebruikt.add(r.uit); }
+    else if (id !== 'oefengesprek' && !l.length && !teksten.some(k => /\[ONTBREEKT: [^\]]+\]/.test(r[k] || ''))) fouten.push(`${w}: geen herkomst. Zet in minstens één veld een label.`);
+    if (id === 'jurist' && tekst(r.antwoord) && !uitStuk(r.antwoord)) fouten.push(`${w}.antwoord: alleen wat een jurist echt heeft gezegd, met het stuk erbij [S..].`);
+    if (id === 'regeldruk' && ['aantal', 'keer', 'minuten', 'tarief', 'extra'].some(k => String(r[k] ?? '') !== '') && !uitStuk(r.bron)) fouten.push(`${w}: getallen zonder [S..] of [B..] in bron.`);
+  });
+});
+kent(t.taal, ['oud', 'nieuw', 'antwoord'], 't.taal'); kent(t.coach, ['stap', 'zoek', 'antwoord'], 't.coach');
 aandacht.forEach((a, i) => labels(tekst(a), 'aandacht.' + i));
 [...nummers].filter(n => !gebruikt.has(n)).forEach(n => letop.push(`${n} wordt nergens gebruikt.`));
 if (d.voorkeur && !/voorlopig/i.test(d.voorkeur)) letop.push('d.voorkeur: schrijf erbij dat dit een voorlopig voorstel is. De keuze is aan de gebruiker.');
@@ -181,6 +204,9 @@ const afvalRijen = [['Bron', 'Waarom niet gebruikt'], ...afgevallen.map(a => [a.
 T.rapporten = {...rap, vragen:rap.vragen || 'Wat is het probleem en hoe groot is het?', cel,
   list:alles.map(x => ({titel:`[${x.nr}] ${x.titel}`, jaar:String(x.jaar || ''), url:linkVan(x), ...(x.bestand ? {pad:inMap(x)} : {}), tekst:x.kern + (linkVan(x) ? '\n' + linkVan(x) : '')})),
   antwoord:[rap.antwoord, '## Stukken', mdTabel(stukRijen), '## Bronnen', mdTabel(bronRijen), afgevallen.length ? '## Gevonden, maar niet gebruikt\n' + mdTabel(afvalRijen) : ''].filter(Boolean).join('\n\n')};
+/* Vaste groepen en onderwerpen die niet zijn ingevuld, horen er wel bij: als "nog te beoordelen". */
+Object.entries(K.vasteRijen).forEach(([id, [sleutel, namen]]) => { if (!T[id]) return; const l = T[id].list = T[id].list || [], leeg = Object.fromEntries(Object.keys(K.lijsten[id]).map(k => [k, ''])); namen.forEach(n => { if (!l.some(r => r[sleutel] === n)) l.push({...leeg, [sleutel]:n}); }); const plek = r => namen.includes(r[sleutel]) ? namen.indexOf(r[sleutel]) : namen.length; l.sort((a, b) => plek(a) - plek(b)); });
+if (T.consultatie) (T.consultatie.list || []).forEach((r, i) => { r.nr = i + 1; });
 if (aandacht.length) T.formulier = {...T.formulier, antwoord:'## Controleer dit eerst\n' + aandacht.map(a => '- ' + a).join('\n')};
 if (T.bundelen) T.extra = {...T.extra, genoemd:(T.extra || {}).genoemd || [...new Set(T.bundelen.list.flatMap(e => e.items.map(i => i.th)))]};
 const S = {v:1, voorbeeld:false, gemaakt:true, edited:true, dirty:false, id:'d' + Date.now().toString(36) + 'agent', d:{...d}, t:T};

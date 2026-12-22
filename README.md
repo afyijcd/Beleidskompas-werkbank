@@ -90,18 +90,34 @@ Na het aanmaken zie je het **overzicht**: de plaat van het Beleidskompas met de 
 | Nr | Hulpmiddel | Wat je ermee doet |
 |---|---|---|
 | 1 | Startscan | Ja/nee/weet niet beantwoorden. Je ziet welke eisen en toetsen kunnen spelen, wie kan helpen en wanneer je uiterlijk moet beginnen. |
+| 2 | Actorenkaart | Alle groepen van het Beleidskompas langslopen: wie heeft belang, wie heeft kennis, wie ontbreekt. |
 | 3 | Sessievoorbereiding | Draaiboek met tijden en vragen, een uitnodiging en wie er nog ontbreekt. |
+| 4 | Sessieverslag | Aantekeningen in punten knippen en indelen. Verslag en actielijst volgen; gevolgen gaan door naar nr. 16. Zet geen opname om in tekst. |
+| 5 | Oefengesprek | Je vragen testen op sturend, gesloten of dubbel. Je AI-tool speelt de gesprekspartner. Telt niet als participatie. |
 | 6 | Rapporten vergelijken | Sleep een stapel documenten erin. De werkbank zoekt passages bij je vragen en pakt alles als zip in voor je AI-tool. |
+| 7 | Kennisscan met bronnen | Per kennisvraag: wat is bekend, uit welke bron, en waar zit het gat. Met vindplaatsen; de werkbank zoekt niet zelf. |
 | 8 | Probleemsparring en doelenboom | Probleemboom bouwen; de tool wijst op verkapte oplossingen en vage hoeveelheden. Daarna de doelenboom. |
 | 9 | Claimcheck | Elke zin wordt een bewering die jij beoordeelt: bron, aanname of keuze. |
+| 10 | Doelen aanscherpen | Doelen op drie niveaus, met indicator, nulmeting, streefwaarde en jaar. |
+| 11 | Gedragsvoorzet | De vier gedragsvragen per doelgroep, als agenda voor de gedragsdeskundige. |
 | 12 | Opties verbreden | Minstens zes opties naast elkaar, inclusief niets doen en schrappen, met vier toetsvragen. |
+| 13 | Vragen voor de jurist | Vragen per onderwerp van rechtmatigheid. Het oordeel is aan de jurist, niet aan AI. |
+| 14 | Uitvoeringslessen | Knelpunten uit eerdere uitvoeringstoetsen en evaluaties verzamelen en vertalen naar je voorstel. |
 | 15 | Extra deskundige | Pas na de deskundigen vraag je de AI wat niemand noemde. |
 | 16 | Expertinbreng bundelen | Formulieren van deskundigen samenvoegen: wie noemt wat, waar botst het, agenda voor de denksessie. |
 | 17 | Doenvermogencheck | De route van een burger in handelingen: waar haken mensen af? Voorbereiding, niet de toets zelf. |
+| 18 | Regeldrukvoorzet | Verplichtingen uit je tekst halen en de kosten uitrekenen met jouw getallen. Invoer voor de toets, niet de toets zelf. |
 | 19 | Eén bron, veel formats | Dossier één keer vullen, daarna concepten (zoals beslisnota) met zichtbare gaten. |
 | 20 | Consistentiecheck | Bedragen, percentages en jaartallen in meerdere stukken naast elkaar. |
 | 21 | Tegenspraak vooraf | De lastige vragen van zes lezers beantwoorden voordat zij ze stellen. |
+| 22 | Begrijpelijke taal | Oude en nieuwe tekst naast elkaar: elke wijziging zichtbaar, en een melding als een cijfer verandert. |
+| 23 | Monitorplan | Per doel: indicator, nulmeting, databron, meetmoment en eigenaar. |
+| 24 | Consultatie-analyse | Reacties nummeren, kopieën herkennen en op argument ordenen. Haal eerst persoonsgegevens weg. |
 | 25 | Adviezen verwerken | Een advies in punten knippen; per punt kiezen wat je ermee doet. |
+| 26 | Kompascoach | Wegwijzer: welke invulkaart, welke eis, wie bel je. Geen chat. |
+| 27 | Dossiergeheugen | Logboek van besluiten en afspraken, met zoeken door het hele dossier. |
+
+De nummers komen uit de analyse "AI in het Beleidskompas" van 10 december 2026. Nr. 28 (het formulier achteraf door AI laten invullen) en nr. 29 (AI cijfers laten bedenken) zijn daar afgeraden en dus geen hulpmiddel.
 
 Daarnaast: het **Beleidskompasformulier** (de vragen van het Beleidskompas, met links naar de hulpmiddelen per vraag) en **Alle gegevens** van het dossier.
 
@@ -219,7 +235,7 @@ Pas de bestanden in `src/` aan, niet het bestand in `dist/`.
 |---|---|
 | `src/page.html` | opmaak en geraamte van de pagina |
 | `src/core.js` | basis: opslag, navigatie, Word-export, Beleidskompas-plaat |
-| `src/tools1.js` t/m `tools3.js`, `bronnen.js` | de hulpmiddelen |
+| `src/tools1.js` t/m `tools4.js`, `bronnen.js` | de hulpmiddelen |
 | `src/form.js` | Beleidskompasformulier |
 | `src/dossier.js`, `src/start.js` | dossiers, mappen en startschermen |
 | `src/autosave.js` | automatisch opslaan in de map van het dossier |
