@@ -92,8 +92,9 @@ def bouw(inv):
     delen = [rap.get('antwoord'), '## Stukken', tabel([['Nr', 'Stuk', 'Jaar', 'Vindplaats']] + [[s['nr'], s['titel'], s.get('jaar'), pathlib.Path(s['bestand']).name if s.get('bestand') else s.get('url')] for s in stukken]),
         '## Bronnen', tabel([['Nr', 'Bron', 'Soort', 'Gelezen', 'Beperking', 'Gecontroleerd']] + [[b['nr'], f"{b['auteurs']} ({b['jaar']}). {b['titel']}. {b['uitgave']}. {link(b)}", SOORT[b['soort']], GELEZEN[b['gelezen']], b['beperking'], b['controle']['datum'] + ': ' + b['controle']['intrekking']] for b in bronnen])]
     if weg: delen += ['## Gevonden, maar niet gebruikt\n' + tabel([['Bron', 'Waarom niet gebruikt']] + [[a['titel'] + (' ' + a['url'] if a.get('url') else ''), a['reden']] for a in weg])]
+    # maak_dossier zet ook 'pad' (eigen stuk in de dossiermap); hier niet, want dit script maakt geen map
     t['rapporten'] = {**rap, 'vragen': vragen, 'cel': cel, 'antwoord': '\n\n'.join(filter(None, delen)),
-        'list': [{'titel': f"[{x['nr']}] {x['titel']}", 'jaar': str(x.get('jaar') or ''), 'tekst': x['kern'] + ('\n' + link(x) if link(x) else '')} for x in alles]}
+        'list': [{'titel': f"[{x['nr']}] {x['titel']}", 'jaar': str(x.get('jaar') or ''), 'url': link(x), 'tekst': x['kern'] + ('\n' + link(x) if link(x) else '')} for x in alles]}
     if inv.get('aandacht'): t['formulier'] = {**t.get('formulier', {}), 'antwoord': '## Controleer dit eerst\n' + '\n'.join('- ' + a for a in inv['aandacht'])}
     if t.get('bundelen'): t['extra'] = {'genoemd': list(dict.fromkeys(i['th'] for e in t['bundelen'].get('list', []) for i in e.get('items', []))), **t.get('extra', {})}
     return {'v': 1, 'voorbeeld': False, 'gemaakt': True, 'edited': True, 'dirty': False, 'id': f'd{int(time.time() * 1000):x}agent', 'd': inv['d'], 't': t}
