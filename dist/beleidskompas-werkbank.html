@@ -100,7 +100,7 @@ footer ul{list-style:none;margin:6px 0 0;padding:0}
 .linkknop{font:inherit;text-align:left;background:none;border:0;padding:0;cursor:pointer;color:#1f6698;text-decoration:underline}
 .bewaard,.bronregel{overflow-wrap:anywhere}
 .weektotaal{position:sticky;top:0;z-index:1;background:var(--cream);border-left:5px solid var(--orange);padding:8px 12px}
-.bewaard:empty{display:none} .versies{margin-top:6px} #padvraag{margin-top:8px;font-weight:400}
+.bewaard:empty{display:none} .versies{margin-top:6px}
 .stand{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:.8rem;color:var(--muted);margin-bottom:12px;overflow-wrap:anywhere}
 .stand.goed{color:var(--good)} .stand.mis{padding:7px 10px;color:var(--ink);background:var(--warn-soft);border-left:5px solid #ffb612;font-size:.86rem}
 .mapregel{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:.88rem;overflow-wrap:anywhere}
@@ -880,7 +880,7 @@ function boot(){
   });
   document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'new-naam') ACTIONS.create(); });
   go(location.hash, false);
-  if (canPickFolder()) laadMap().then(async h => { if (h){ await raadPad(); herteken(); } if (S.mapAchter || S.wordAchter) planAuto(); });
+  if (canPickFolder()) laadMap().then(h => { if (h) herteken(); if (S.mapAchter || S.wordAchter) planAuto(); });
 }
 
 /* ---------- 1. Startscan ---------- */
@@ -3678,8 +3678,7 @@ async function zetVasteMap(map){
   if (MAP && !await zelfdeMap(MAP, map))
     for (const a of [S, ...loadArch()])
       if (a.id && a.map && a.plek === MAP.name && !DOSSIERMAPPEN[a.id] && !OUDERMAPPEN[a.id]){ OUDERMAPPEN[a.id] = MAP; await onthoud('ouder:' + a.id, MAP); }
-  if (!MAP || !await zelfdeMap(MAP, map)) vergeetPad(map.name);
-  MAP = map; await onthoud(MAPSLEUTEL, map); await raadPad();
+  MAP = map; await onthoud(MAPSLEUTEL, map);
 }
 /* Opnieuw tekenen zonder wat al is getypt in het formulier voor een nieuw dossier kwijt te raken. */
 function herteken(){
@@ -3806,8 +3805,6 @@ async function verhuisDossier(oud, gekozen){
     await kopieerMap(oud, dir, tel);
     if (S !== dossier) throw new Error('ander dossier geopend');
     S.map = dir.name; S.plek = gekozen.name;
-    if (!MAP || !await zelfdeMap(MAP, gekozen)) vergeetPad(S.plek);
-    vergeetPad([S.plek, S.map].join('/'));
     await zetWerkbestand(dir);
   } catch(e){
     Object.assign(dossier, vorige);
@@ -3902,53 +3899,10 @@ const padTekst = pad => [S.plek, S.map, ...pad.split('/')].filter(Boolean).join(
 function meldBewaard(html, cls = 'good'){ $$('#main .bewaard').forEach(el => { el.innerHTML = flags([[cls, html]]); el.dataset.voor = plekVan(current.id); }); }
 
 /* ---------- een bewaard document openen ----------
-   Een pagina mag een bestand niet zelf in Word openen en krijgt het volledige pad van een gekozen map niet te zien.
-   Met dat pad (eenmalig geplakt, of afgeleid als dit bestand zelf in de vaste map staat) kan de link ms-word: het echte
-   bestand openen. Microsoft beschrijft die link alleen voor webadressen; op een schijf werkt hij niet in elke versie van
-   Word. Daarom staat er altijd "Open een kopie" naast. Paden blijven in deze browser en gaan niet mee in het werkbestand. */
-const PADEN = 'bkwerkbank.paden';
-const loadPaden = () => { try { return JSON.parse(localStorage.getItem(PADEN)) || {}; } catch(e) { return {}; } };
-let paden = loadPaden();
-const savePaden = () => { try { localStorage.setItem(PADEN, JSON.stringify(paden)); } catch(e) { /* geldt dan tot je de pagina sluit */ } };
-const vergeetPad = naam => { delete paden[naam]; savePaden(); };
-const padCode = delen => delen.map(encodeURIComponent).join('/');
-/* Windows-pad, netwerkpad of file-adres -> [begin, mappen]; null als het geen volledig pad is */
-function leesPad(v){
-  let s = String(v || '').trim().replace(/^["'“”]+|["'“”]+$/g, '');
-  if (/^file:/i.test(s)){ try { const u = new URL(s); s = (u.host ? '//' + u.host : '') + decodeURIComponent(u.pathname).replace(/^\/(?=[a-z]:)/i, ''); } catch(e) { return null; } }
-  s = s.replace(/\\/g, '/').replace(/\/+$/, '');
-  const m = s.match(/^([a-z]:)\/(.*)$/i) || s.match(/^\/\/([^/]+)\/(.*)$/);
-  if (m) return [m[1].endsWith(':') ? `file:///${m[1]}/` : `file://${m[1]}/`, m[2].split('/').filter(Boolean)];
-  return s.startsWith('/') && s.length > 1 ? ['file:///', s.split('/').filter(Boolean)] : null;
-}
-/* Onthoudt het pad als het bij de map van dit dossier hoort. Een pad naar een bestand in de map mag ook. */
-function zetPad(v){
-  const p = leesPad(v); if (!p) return false;
-  const [begin, delen] = p, laag = delen.map(x => x.toLowerCase()), i = laag.lastIndexOf(String(S.map || '').toLowerCase()), plek = String(S.plek || '').toLowerCase();
-  if (S.map && i >= 0){
-    paden[[S.plek, S.map].filter(Boolean).join('/')] = begin + padCode(delen.slice(0, i + 1));
-    if (plek && laag[i - 1] === plek) paden[S.plek] = begin + padCode(delen.slice(0, i));
-  } else if (plek && laag[laag.length - 1] === plek) paden[S.plek] = begin + padCode(delen);
-  else return false;
-  savePaden(); return true;
-}
-/* Staat dit HTML-bestand in de vaste map, dan is het pad bekend. */
-async function raadPad(){
-  if (!MAP || paden[MAP.name] || location.protocol !== 'file:') return;
-  const p = leesPad(location.href.split(/[?#]/)[0]); if (!p) return;
-  const [begin, delen] = p, bestand = delen.pop();
-  if (delen[delen.length - 1] !== MAP.name || !await toegang(false, MAP)) return;
-  try { await MAP.getFileHandle(bestand); paden[MAP.name] = begin + padCode(delen); savePaden(); } catch(e) { /* een andere map met dezelfde naam */ }
-}
-function wordAdres(pad){
-  const eigen = paden[[S.plek, S.map].filter(Boolean).join('/')], basis = eigen || (S.plek && S.map && paden[S.plek] ? paden[S.plek] + '/' + padCode([S.map]) : '');
-  return basis ? 'ms-word:ofe|u|' + basis + '/' + padCode(pad.split('/')) : '';
-}
-function docLink(pad, tekst = padTekst(pad)){
-  const u = wordAdres(pad);
-  return u ? `<a href="${esc(u)}" data-doc="${esc(pad)}">${esc(tekst)}</a>` : `<button type="button" class="linkknop" data-act="openDoc" data-doc="${esc(pad)}">${esc(tekst)}</button>`;
-}
-const docRegel = pad => `<strong>${docLink(pad)}</strong><br>Klik op de naam om het bestand te openen en te bewerken in Word. Lukt dat niet: <button type="button" class="linkknop" data-act="openKopie" data-doc="${esc(pad)}">open een kopie</button> (wijzigingen in een kopie komen niet in de map).`;
+   Een pagina kan een bestand niet zelf in Word openen en kent het pad van een gekozen map niet. Wel kan ze het
+   verkennervenster openen in de map waar het document staat; daar opent de gebruiker het echte bestand. */
+const docLink = (pad, tekst = padTekst(pad)) => `<button type="button" class="linkknop" data-act="openDocMap" data-doc="${esc(pad)}">${esc(tekst)}</button>`;
+const docRegel = pad => `<strong>${docLink(pad)}</strong><br>Klik op de naam: de map van het document gaat open. Klik daar <strong>rechts</strong> op het bestand en kies <strong>Openen</strong>; wat je in Word opslaat, blijft in die map.`;
 /* Bij een eindproduct staan de bewaarde versies altijd onder de knop. */
 function versieRegel(id, behalve){
   const lijst = isProduct(id) && inMap() ? versies(plekVan(id)).filter(k => k !== behalve) : [];
@@ -4086,29 +4040,23 @@ function openUitMap(i){
 
 Object.assign(ACTIONS, {
   docx(){ wordKnop(); },
-  /* Eerste keer: vraag het pad van de map, daarna is elke naam een gewone link naar het echte bestand. */
-  openDoc(b){
-    $$('#padvraag').forEach(el => el.remove());
-    const vak = document.createElement('div'); vak.id = 'padvraag'; vak.className = 'item';
-    vak.innerHTML = `<label for="in-pad"><strong>Eenmalig: waar staat deze map op je computer?</strong></label>
-      <span class="help">De browser vertelt de werkbank dat niet. Zoek in Verkenner de map <strong>${esc([S.plek, S.map].filter(Boolean).join(' › '))}</strong>, klik er rechts op, kies <strong>Als pad kopiëren</strong> en plak het hier. Het pad blijft in deze browser.</span>
-      <input id="in-pad" placeholder="C:\\Users\\…\\${esc(S.map || 'map')}"><div class="btns"><button type="button" class="btn small primary" data-act="padKlaar" data-doc="${esc(b.dataset.doc)}">Open in Word</button><button type="button" class="btn small" data-act="openKopie" data-doc="${esc(b.dataset.doc)}">Open een kopie</button></div>`;
-    (b.closest('strong') || b).insertAdjacentElement('afterend', vak); $('#in-pad').focus();
-  },
-  padKlaar(b){
-    if (!zetPad($('#in-pad').value)) return toast(`Dit pad hoort niet bij dit dossier. Het moet de map “${S.map}” bevatten, bijvoorbeeld C:\\Users\\naam\\Documents\\${[S.plek, S.map].filter(Boolean).join('\\')}.`, 10000);
-    const pad = b.dataset.doc; $('#padvraag').remove();
-    $$('#main [data-act="openDoc"]').forEach(el => el.outerHTML = docLink(el.dataset.doc, el.textContent));
-    const link = $$('#main a[data-doc]').find(a => a.dataset.doc === pad); if (link) link.click();
-  },
-  async openKopie(b){
+  async openDocMap(b){
     const delen = b.dataset.doc.split('/'), naam = delen.pop();
-    let bytes = null;
-    try { if (await toegang(true)){ let dir = await zoekDossierMap(); for (const x of delen) dir = dir && await dir.getDirectoryHandle(x); bytes = dir && await leesBestand(dir, naam); } } catch(e) { /* dan de melding hieronder */ }
-    if (!bytes) return toast(`“${naam}” staat niet (meer) in de map van dit dossier.`, 8000);
-    if (await saveFile(naam, new Blob([bytes], {type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}))) toast('De kopie staat in je downloads (Ctrl+J). Wil je wijzigingen in het dossier houden, bewaar haar dan met Opslaan als in de map.', 12000);
+    if (!await toegang(true)) return toast('Zonder toegang tot de map kan de werkbank haar niet openen.', 8000);
+    let dir = null;
+    try { dir = await zoekDossierMap(); for (const x of delen) dir = dir && await dir.getDirectoryHandle(x); } catch(e) { dir = null; }
+    if (!dir) return toast('De map van dit document is niet meer te vinden.', 8000);
+    toast(`Klik in de map rechts op “${naam}” en kies Openen.`, 15000);
+    let gekozen;
+    try { [gekozen] = await window.showOpenFilePicker({startIn:dir}); }
+    catch(e){
+      if (e.name === 'AbortError') return toast(''); /* venster gesloten, bijvoorbeeld nadat het bestand in Word is geopend */
+      return toast(e.name === 'SecurityError' && navigator.userActivation && !navigator.userActivation.isActive ? 'Toegang is gegeven. Klik nog een keer om de map te openen.' : `Je werkplek laat de map hier niet openen. Je vindt het document in Verkenner: ${padTekst(b.dataset.doc)}`, 12000);
+    }
+    /* Dubbelklikken geeft het bestand aan de werkbank in plaats van aan Word; dan rest een kopie. */
+    const f = await gekozen.getFile();
+    if (await saveFile(f.name, f)) toast('Met dubbelklikken krijg je een kopie in je downloads; wijzigingen daarin komen niet in de map. Klik rechts en kies Openen voor het echte bestand.', 15000);
   },
-  toch(){ saveFile(downloadNaam(current.id), makeDocx(toolDoc(current.id))); },
   async kiesVasteMap(){
     const gekozen = await kiesMap();
     if (gekozen === false) return toast('Je werkplek laat geen map kiezen. Je dossiers blijven in deze browser; bewaar ze met Download als zip.', 9000);
