@@ -93,9 +93,9 @@ Controleer vóór het plakken of er geen persoonsgegevens of vertrouwelijke info
 
 ### Of laat een agent het hele dossier voorbereiden
 
-Met de skill **beleidskompas-agent** in Claude upload je een aanleiding (zoals een Kamermotie) en je stukken. De agent leest ze, zoekt gecontroleerde wetenschappelijke bronnen en levert een zip met alle Word-documenten en een `werkbestand.json` dat je in de werkbank opent. Bij elke regel staat waar die vandaan komt: jouw stuk, een bron, een aanname of een keuze. Wat ontbreekt, is geel.
+Met de skill **beleidskompas-agent** in je AI-tool upload je een aanleiding (zoals een Kamermotie) en je stukken. De agent leest ze, zoekt gecontroleerde wetenschappelijke bronnen en levert een zip met alle Word-documenten en een `werkbestand.json` dat je in de werkbank opent. Bij elke regel staat waar die vandaan komt: jouw stuk, een bron, een aanname of een keuze. Wat ontbreekt, is geel.
 
-Let op: hierbij gaan je stukken **wel** naar Claude. Deel alleen wat daar mag. De werkbank zelf blijft zonder AI werken. Een ingevuld voorbeeld met openbare stukken staat in [`agent/voorbeeld`](agent/voorbeeld/invulling.json).
+Let op: hierbij gaan je stukken **wel** naar de AI-tool. Gebruik een tool die je organisatie heeft goedgekeurd en deel alleen wat daar mag. De werkbank zelf blijft zonder AI werken. De skill werkt ook in ChatGPT, Microsoft 365 Copilot, Gemini en Mistral: zie [uploaden per tool](docs/skill-per-tool.md). Een ingevuld voorbeeld met openbare stukken staat in [`agent/voorbeeld`](agent/voorbeeld/invulling.json).
 
 ## 6. Opslaan als Word
 
@@ -182,6 +182,8 @@ Pas de bestanden in `src/` aan, niet het bestand in `dist/`.
 | `src/example.js` | verzonnen voorbeelddossier en opstarten |
 | `agent/maak_dossier.mjs` | controleert de invulling van de agent en maakt er een dossier van, met de code uit `dist/` |
 | `.claude/skills/beleidskompas-agent/` | de instructie voor de agent |
+| `agent/maak_werkbestand.py` | reserve zonder Node: controleert en maakt alleen `werkbestand.json` |
+| `agent/maak_pakket.py` | maakt de uploadbare pakketten in `dist/skill/` (draait mee met `build.py`) |
 | `vendor/` | pdf.js, gebundeld (`npm ci && npm run bundle`) |
 
 ### Testen
@@ -195,6 +197,7 @@ python3 tests/test_links.py       # Node nodig
 python3 tests/test_download.py
 python3 tests/test_werkplek.py
 python3 tests/test_agent.py       # Node nodig
+python3 tests/test_pakket.py      # Node nodig
 ```
 
 ### Software van derden

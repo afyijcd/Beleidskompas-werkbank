@@ -15,13 +15,15 @@ const hier = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
 const optie = naam => { const i = args.indexOf(naam); return i < 0 ? null : args.splice(i, 2)[1]; };
 const vlag = naam => { const i = args.indexOf(naam); return i >= 0 && !!args.splice(i, 1); };
-const werkbankPad = optie('--werkbank') || path.join(hier, '../dist/beleidskompas-werkbank.html');
+/* In de repository staat de werkbank in dist/; in het uploadpakket staat alleen de code ernaast. */
+const werkbankPad = optie('--werkbank') || [path.join(hier, 'werkbank.js'), path.join(hier, '../dist/beleidskompas-werkbank.html'), path.join(hier, 'beleidskompas-werkbank.html')].find(p => fs.existsSync(p));
 const alleenKeuzes = vlag('--keuzes'), alleenControle = vlag('--controle');
 
 /* ---------- de werkbank laden zonder browser ---------- */
 function laadWerkbank(pad){
+  if (!pad) throw new Error('De werkbank is niet gevonden. Geef het pad op met --werkbank.');
   const html = fs.readFileSync(pad, 'utf8');
-  const code = [...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map(m => m[1]).find(s => s.includes('const TOOLS = {}'));
+  const code = pad.endsWith('.js') ? html : [...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map(m => m[1]).find(s => s.includes('const TOOLS = {}'));
   if (!code) throw new Error('Geen werkbank gevonden in ' + pad);
   const zonderStart = code.replace(/\nboot\(\);\s*$/, '\n');
   if (zonderStart === code) throw new Error('De startregel van de werkbank is veranderd; pas maak_dossier.mjs aan.');

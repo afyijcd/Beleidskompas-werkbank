@@ -1,6 +1,6 @@
 ---
 name: beleidskompas-agent
-description: Vult de Beleidskompas-werkbank in vanuit een aanleiding (zoals een Kamermotie) en eigen stukken, zoekt goede wetenschappelijke bronnen en zet werkbestand en Word-documenten klaar.
+description: Vult de Beleidskompas-werkbank in vanuit een aanleiding (zoals een Kamermotie) en eigen stukken, zoekt goede wetenschappelijke bronnen en zet werkbestand en Word-documenten klaar. Gebruik deze skill als iemand een motie, toezegging of beleidsvraag wil uitwerken volgens het Beleidskompas.
 ---
 
 # Beleidskompas-agent
@@ -21,13 +21,17 @@ Ontbreekt de aanleiding? Vraag er één keer om. Zijn er geen andere stukken, ga
 
 ## Stap 1. Klaarzetten
 
-Zeg in je eerste bericht in één zin dat de geüploade stukken door Claude worden gelezen, en dus de eigen omgeving verlaten, en dat de gebruiker alleen stukken moet delen waarvoor dat mag. Staat er een rubricering, "vertrouwelijk" of een lijst persoonsgegevens in een stuk, stop dan met dat stuk en vraag of het gebruikt mag worden. Ga met de rest door.
+Zeg in je eerste bericht in één zin dat de geüploade stukken door deze AI-tool worden gelezen, en dus de eigen omgeving verlaten, en dat de gebruiker alleen stukken moet delen waarvoor dat mag. Staat er een rubricering, "vertrouwelijk" of een lijst persoonsgegevens in een stuk, stop dan met dat stuk en vraag of het gebruikt mag worden. Ga met de rest door.
 
-Zoek het bouwprogramma `maak_dossier.mjs`, in deze volgorde:
-- de repository `afyijcd/Beleidskompas-werkbank`: map `agent/` op de hoofdtak, anders op de tak `agent`;
-- `/mnt/project-files/werkbank-agent/` in het project, met de werkbank ernaast (`--werkbank <pad naar het html-bestand>`).
+Kijk wat je in deze omgeving kunt en zeg het als iets niet kan:
+- **Internet doorzoeken en pagina's openen.** Kan dat niet, sla stap 3 en 4 over, laat `bronnen` leeg en schrijf in `aandacht` dat er geen bronnen zijn gezocht. Noem nooit bronnen uit je geheugen.
+- **Code draaien.** Gebruik het eerste bouwprogramma dat werkt:
+  1. met Node: `scripts/maak_dossier.js` in de map van deze skill. Dit maakt alles: Word-documenten, werkbestand en zip;
+  2. geen Node, wel Python: `scripts/maak_werkbestand.py`. Dit controleert en maakt alleen `werkbestand.json`; de Word-documenten maakt de gebruiker met één klik in de werkbank;
+  3. ontbreekt de map `scripts`, zoek dan `agent/maak_dossier.mjs` in de repository `afyijcd/Beleidskompas-werkbank` (hoofdtak, anders tak `agent`) of in `/mnt/project-files/werkbank-agent/`;
+  4. niets hiervan: volg "Zonder bouwprogramma" onderaan.
 
-`node maak_dossier.mjs --keuzes` toont alle velden en toegestane keuzes. Gebruik die uitvoer, niet je geheugen. Is er geen bouwprogramma of geen Node, volg dan "Zonder bouwprogramma" onderaan.
+Alle velden en toegestane keuzes staan in `references/keuzes.json`; `node scripts/maak_dossier.js --keuzes` toont hetzelfde. Gebruik die lijst, niet je geheugen.
 
 ## Stap 2. Stukken lezen
 
@@ -84,7 +88,7 @@ Maak buiten de repository een werkmap en schrijf `invulling.json`:
 }
 ```
 
-**`d`: het dossier** (basis van formulier, beslisnota, memorie van toelichting, consultatieformulier). Vul alle velden uit `--keuzes` waarvoor je iets hebt. Eén punt per regel; `oorzaken`, `gevolgenProbleem` en `doelSpecifiek` altijd één per regel.
+**`d`: het dossier** (basis van formulier, beslisnota, memorie van toelichting, consultatieformulier). Vul alle velden uit `keuzes.json` waarvoor je iets hebt. Eén punt per regel; `oorzaken`, `gevolgenProbleem` en `doelSpecifiek` altijd één per regel.
 - `probleem`: één zin, zonder oplossing erin. Neem de oplossing uit de motie niet over als probleem.
 - `doelSpecifiek`: met indicator, streefwaarde en jaartal. Is er geen beleidsdoel vastgesteld, stel dan een indicator voor en markeer de waarde als `[ONTBREEKT: …]`.
 - `finRijk` en `finSectoren`: alleen bedragen uit een stuk of bron.
@@ -112,20 +116,24 @@ Schrijf in gewoon Nederlands, taalniveau B1 waar het kan, met korte zinnen. Lees
 ## Stap 6. Controleren en maken
 
 ```bash
-node maak_dossier.mjs --controle invulling.json
-node maak_dossier.mjs invulling.json <uitvoermap>
+node scripts/maak_dossier.js --controle invulling.json
+node scripts/maak_dossier.js invulling.json <uitvoermap>
 ```
+
+Zonder Node: `python3 scripts/maak_werkbestand.py invulling.json werkbestand.json`.
 
 Los elke FOUT op in de inhoud. Maak een fout nooit weg door een label of controle te zetten die niet klopt. Bekijk elke LET OP. Open daarna minstens het formulier, de beslisnota en "00 Lees eerst" en kijk of ze goed lezen.
 
 ## Stap 7. Opleveren
 
-Geef de zip en `werkbestand.json`. In een project: zet ze in een eigen map onder `/mnt/project-files/dossiers/` en voeg ze bij je bericht. Schrijf kort:
+Geef de zip en `werkbestand.json`. Bied ze aan als download. Bestaat de map `/mnt/project-files/`, zet ze dan in een eigen map onder `/mnt/project-files/dossiers/` en voeg ze bij je bericht. Schrijf kort:
 - het belangrijkste inzicht, zoals "de motie is al afgedaan";
 - drie tot vijf punten om eerst te controleren of te kiezen;
 - hoeveel stukken en bronnen zijn gebruikt, welke je niet helemaal las, en wat nog leeg is.
 
-Zo opent de gebruiker het dossier: zip uitpakken in de map beleidskompas, de werkbank openen in Edge of Chrome, **Open bestaand dossier**, en de uitgepakte map of `werkbestand.json` kiezen. Zeg erbij dat het een concept is.
+Is er alleen een werkbestand, zeg dan: open het in de werkbank en kies **Opslaan als Word** voor alle documenten.
+
+Zo opent de gebruiker het dossier: zip uitpakken in de map beleidskompas, de werkbank openen (`beleidskompas-werkbank.html`) in Edge of Chrome, **Open bestaand dossier**, en de uitgepakte map of `werkbestand.json` kiezen. Zeg erbij dat het een concept is.
 
 Komen er later stukken bij, pas dan `invulling.json` aan en maak een nieuwe uitvoermap. Heeft de gebruiker intussen zelf in de werkbank gewerkt, vraag dan eerst om het laatste `werkbestand.json` en neem die wijzigingen over.
 

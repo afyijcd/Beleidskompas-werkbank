@@ -29,3 +29,9 @@ if uit.exists() and uit.read_text(encoding="utf-8") != page:
         weg.unlink()
 uit.write_text(page, encoding="utf-8")
 print(len(page), "tekens ->", uit.relative_to(root))
+# de uploadpakketten van de skill bevatten code uit deze build
+import subprocess, sys
+if shutil.which("node"):
+    subprocess.run([sys.executable, str(root / "agent/maak_pakket.py")], check=True)
+else:
+    print("let op: geen Node, dus dist/skill/ is niet bijgewerkt")
