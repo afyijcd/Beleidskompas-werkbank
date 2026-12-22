@@ -43,8 +43,8 @@
    "uitgave": "CE Delft, publicatie 25.240230.079, in opdracht van Stichting OPEN",
    "url": "https://cedelft.eu/wp-content/uploads/sites/2/2025/11/CE_Delft_240230_Inzamelsystemen_voor_lege_vapes_Def.pdf",
    "gelezen": "deels",
-   "kern": "Schat 20 tot 40 miljoen vapes per jaar en een groot illegaal aandeel. 73% van de ondervraagde jongeren gooit vapes bij het restafval of in een gewone prullenbak. Statiegeld op legale vapes werkt weinig; een innameplicht met inleverbakken is praktisch haalbaar.",
-   "beperking": "Ongeveer 90 respondenten van 15 tot 25 jaar, wat mensen zeggen en niet wat ze doen. Opdrachtgever is de producentenorganisatie. Een verbod viel buiten het onderzoek.",
+   "kern": "Noemt een schatting van Stichting OPEN van 20 tot 40 miljoen vapes per jaar, vermoedelijk alleen illegale, en een groot illegaal aandeel. 73% van de ondervraagde jongeren gooit vapes bij het restafval of in een gewone prullenbak. Statiegeld op legale vapes werkt weinig; een innameplicht met inleverbakken is praktisch haalbaar.",
+   "beperking": "Ongeveer 90 respondenten van 15 tot 25 jaar, wat mensen zeggen en niet wat ze doen. Opdrachtgever is de producentenorganisatie. De 20 tot 40 miljoen is een mededeling van Stichting OPEN, geen telling. Een verbod viel buiten het onderzoek.",
    "controle": {
     "via": "https://cedelft.eu/wp-content/uploads/sites/2/2025/11/CE_Delft_240230_Inzamelsystemen_voor_lege_vapes_Def.pdf",
     "datum": "2026-12-22",
@@ -123,6 +123,114 @@
     "klopt": true,
     "intrekking": "geen intrekking gevonden in Crossref"
    }
+  },
+  {
+   "nr": "B7",
+   "soort": "kennisinstelling",
+   "titel": "E-Waste in het huishoudelijk restafval, jaar 2025",
+   "auteurs": "Leenaars, Y.",
+   "jaar": 2026,
+   "uitgave": "Eureco, versie 5 februari 2026, in opdracht van Stichting OPEN",
+   "url": "https://www.stichting-open.org/wp-content/uploads/2026/06/St.OPEN-E-Waste-in-huish.-restafval-2025.pdf",
+   "gelezen": "deels",
+   "kern": "Sorteeranalyses van huishoudelijk restafval. Opgeschaald naar Nederland: 10,6 miljoen vapes in 2024 en 5,3 miljoen in 2025, waarvan 3,4 miljoen wegwerpvapes. Voor 2023 is er alleen een indicatie van 2,5 miljoen wegwerpvapes.",
+   "beperking": "Schatting uit 351 monsters met samen 499 vapes. Korte reeks: vapes worden pas sinds 2024 structureel gemeten. Het rapport geeft geen oorzaak voor de daling en geen onzekerheidsmarge voor vapes. Alleen huishoudelijk restafval. Opdrachtgever is de producentenorganisatie.",
+   "controle": {
+    "via": "https://www.stichting-open.org/wp-content/uploads/2026/06/St.OPEN-E-Waste-in-huish.-restafval-2025.pdf",
+    "datum": "2026-12-22",
+    "klopt": true,
+    "intrekking": "n.v.t. (rapport)"
+   }
+  },
+  {
+   "nr": "B8",
+   "soort": "beleid",
+   "titel": "Uitvoeringsbesluit over een nationaal verbod in België op wegwerp-e-sigaretten",
+   "auteurs": "Europese Commissie",
+   "jaar": 2024,
+   "uitgave": "C(2024) 1673, 18 maart 2024 (titel vertaald)",
+   "url": "https://health.ec.europa.eu/document/download/2c0e24a7-8ea5-4464-9bf6-eecc2f45c42b_en?filename=tobacco_c_2024_1673_en.pdf",
+   "gelezen": "deels",
+   "kern": "De Commissie keurt het nationale verbod goed op grond van artikel 24, derde lid, van de Tabaksproductenrichtlijn, vanwege de volksgezondheid. Het gaat om wegwerpvapes met nicotine.",
+   "beperking": "Officieel besluit, geen onderzoek. Geldt alleen voor België en rust op de situatie daar.",
+   "controle": {
+    "via": "https://health.ec.europa.eu/document/download/2c0e24a7-8ea5-4464-9bf6-eecc2f45c42b_en?filename=tobacco_c_2024_1673_en.pdf",
+    "datum": "2026-12-22",
+    "klopt": true,
+    "intrekking": "n.v.t. (besluit)"
+   }
+  },
+  {
+   "nr": "B9",
+   "soort": "beleid",
+   "titel": "Uitvoeringsbesluit over een nationaal verbod in Frankrijk op bepaalde e-sigaretten",
+   "auteurs": "Europese Commissie",
+   "jaar": 2024,
+   "uitgave": "C(2024) 6680, 25 september 2024 (titel vertaald)",
+   "url": "https://health.ec.europa.eu/document/download/7dfc1451-89e8-41bc-84b7-6ad9ada9027d_en?filename=tobacco_c_2024_6680_en.pdf",
+   "gelezen": "deels",
+   "kern": "De Commissie keurt het nationale verbod goed op grond van artikel 24, derde lid, van de Tabaksproductenrichtlijn, vanwege de volksgezondheid. Voor wegwerpvapes goedgekeurd, voor enkele andere onderdelen afgewezen.",
+   "beperking": "Officieel besluit, geen onderzoek. Geldt alleen voor Frankrijk en rust op de situatie daar.",
+   "controle": {
+    "via": "https://health.ec.europa.eu/document/download/7dfc1451-89e8-41bc-84b7-6ad9ada9027d_en?filename=tobacco_c_2024_6680_en.pdf",
+    "datum": "2026-12-22",
+    "klopt": true,
+    "intrekking": "n.v.t. (besluit)"
+   }
+  },
+  {
+   "nr": "B10",
+   "soort": "beleid",
+   "titel": "Uitvoeringsbesluit over een nationaal verbod in Ierland op bepaalde e-sigaretten",
+   "auteurs": "Europese Commissie",
+   "jaar": 2026,
+   "uitgave": "C(2026) 3859, 4 juni 2026 (titel vertaald)",
+   "url": "https://health.ec.europa.eu/document/download/4864bc36-14fe-4a82-8f50-24e54975b8bf_en?filename=tobacco_c2026-3859_en.pdf",
+   "gelezen": "deels",
+   "kern": "De Commissie keurt het nationale verbod goed op grond van artikel 24, derde lid, van de Tabaksproductenrichtlijn, vanwege de volksgezondheid. Het gaat om wegwerpvapes en vergelijkbare apparaten voor eenmalig gebruik.",
+   "beperking": "Officieel besluit, geen onderzoek. Geldt alleen voor Ierland en rust op de situatie daar.",
+   "controle": {
+    "via": "https://health.ec.europa.eu/document/download/4864bc36-14fe-4a82-8f50-24e54975b8bf_en?filename=tobacco_c2026-3859_en.pdf",
+    "datum": "2026-12-22",
+    "klopt": true,
+    "intrekking": "n.v.t. (besluit)"
+   }
+  },
+  {
+   "nr": "B11",
+   "soort": "beleid",
+   "titel": "Uitvoeringsbesluit over een nationaal verbod in Oostenrijk op wegwerp-e-sigaretten",
+   "auteurs": "Europese Commissie",
+   "jaar": 2026,
+   "uitgave": "C(2026) 4395, 22 juni 2026 (titel vertaald)",
+   "url": "https://health.ec.europa.eu/document/download/713f727d-da07-446d-8242-c4d4e0979a69_en?filename=tobacco_c2026-4395_en.pdf",
+   "gelezen": "deels",
+   "kern": "De Commissie keurt het nationale verbod goed op grond van artikel 24, derde lid, van de Tabaksproductenrichtlijn, vanwege de volksgezondheid. Het gaat om wegwerpvapes met nicotine. Het besluit is van na de Kamerbrief van 11 juni 2026.",
+   "beperking": "Officieel besluit, geen onderzoek. Geldt alleen voor Oostenrijk en rust op de situatie daar.",
+   "controle": {
+    "via": "https://health.ec.europa.eu/document/download/713f727d-da07-446d-8242-c4d4e0979a69_en?filename=tobacco_c2026-4395_en.pdf",
+    "datum": "2026-12-22",
+    "klopt": true,
+    "intrekking": "n.v.t. (besluit)"
+   }
+  },
+  {
+   "nr": "B12",
+   "soort": "beleid",
+   "titel": "Uitvoeringsbesluit over een nationaal verbod in Polen op wegwerp-e-sigaretten",
+   "auteurs": "Europese Commissie",
+   "jaar": 2026,
+   "uitgave": "C(2026) 6536, 14 september 2026 (titel vertaald)",
+   "url": "https://health.ec.europa.eu/document/download/58b60d9c-9d72-4418-abd3-b7839bfea9b5_en?filename=tobacco_c_2026-6536_en.pdf",
+   "gelezen": "deels",
+   "kern": "De Commissie keurt het nationale verbod goed op grond van artikel 24, derde lid, van de Tabaksproductenrichtlijn, vanwege de volksgezondheid. Het gaat om wegwerpvapes met nicotine. Het besluit is van na de Kamerbrief van 11 juni 2026.",
+   "beperking": "Officieel besluit, geen onderzoek. Geldt alleen voor Polen en rust op de situatie daar.",
+   "controle": {
+    "via": "https://health.ec.europa.eu/document/download/58b60d9c-9d72-4418-abd3-b7839bfea9b5_en?filename=tobacco_c_2026-6536_en.pdf",
+    "datum": "2026-12-22",
+    "klopt": true,
+    "intrekking": "n.v.t. (besluit)"
+   }
   }
  ],
  "afgevallen": [
@@ -135,11 +243,19 @@
    "titel": "Lithium-Ion Batteries as Ignition Sources in Waste Treatment Processes (Processes, 2021)",
    "url": "https://doi.org/10.3390/pr9010049",
    "reden": "Peer-reviewed, maar de kans op brand rust op een aanname die de auteurs zelf niet kunnen onderbouwen."
+  },
+  {
+   "titel": "Taskforce Batterijbranden, Jaaroverzicht 2024",
+   "url": "https://verenigingafvalbedrijven.nl/userfiles/files/Taskforce%20Batterijbranden%20-%20Jaaroverzicht%202024.pdf",
+   "reden": "Belangenorganisatie. Wel het nalezen waard: noemt 20 tot 40 miljoen alleen voor illegale vapes, en telt afvalbranden uit nieuwsberichten, vaak zonder oorzaak."
   }
  ],
  "aandacht": [
   "De motie is al afgedaan met de Kamerbrief van 11 juni 2026 [B1]. Ga na of dit traject over iets anders moet gaan, zoals de innameplicht die in de brief is aangekondigd.",
-  "Een nationaal verbod is volgens het kabinet in beginsel in strijd met de Europese Tabaksproductenrichtlijn [B1]. Laat je wetgevingsjurist dit bevestigen.",
+  "Een nationaal verbod is volgens het kabinet in beginsel in strijd met de Europese Tabaksproductenrichtlijn [B1]. De Europese Commissie keurde nationale verboden wel goed in België, Frankrijk, Ierland, Oostenrijk en Polen, vanwege de volksgezondheid [B8; B9; B10; B11; B12]. De besluiten over Oostenrijk en Polen zijn van na de Kamerbrief. Laat je wetgevingsjurist nagaan wat dit voor Nederland betekent, ook omdat dit dossier vooral op afval en branden rust.",
+  "De motie zegt dat er steeds meer vapes in het restafval zitten [S1]. Dat klopt niet voor het laatste meetjaar: het aantal halveerde in 2025 [B7, p. 17]. De probleemstelling noemt geen groei en is daarom niet aangepast. Kijk of het probleem nog groot genoeg is voor deze aanpak.",
+  "De cijfers over aantallen sluiten niet op elkaar aan: 20 tot 40 miljoen verkochte illegale vapes [B2, p. 12] tegenover 5,3 miljoen vapes in het huishoudelijk restafval [B7, p. 17]. Waar de rest blijft, is niet bekend.",
+  "De score −− voor recht bij het nationale verbod volgt het standpunt van het kabinet [B1]. Beoordeel die score opnieuw met de besluiten van de Commissie [B8; B9; B10; B11; B12].",
   "De voorkeursoptie is een voorstel van de agent, geen besluit [keuze].",
   "Alle cijfers over weggooigedrag komen uit één klein onderzoek onder ongeveer 90 jongeren [B2].",
   "De Kamerbrief noemt een CE Delft-onderzoek in opdracht van IenW. Het hier gebruikte CE Delft-rapport is een ander onderzoek, voor Stichting OPEN [B1; B2].",
@@ -149,16 +265,16 @@
   "naam": "Wegwerpvapes in het afval",
   "aanleidingType": "Kamermotie",
   "aanleiding": "De Kamer vraagt de regering te onderzoeken of wegwerp-e-sigaretten verboden kunnen worden, en de Kamer over de uitkomsten te informeren [S1]\nHet kabinet heeft hierop gereageerd met de Kamerbrief van 11 juni 2026 [B1]",
-  "weten": "Een nationaal verbod is volgens het kabinet in beginsel in strijd met de Tabaksproductenrichtlijn; het kabinet pleit voor een Europees verbod [B1]\nHet kabinet wil verkooppunten verplichten gebruikte vapes in te nemen; dit moet nog worden uitgewerkt [B1]\nHet Rijk houdt niet bij hoeveel afvalbranden er zijn [S2]",
+  "weten": "Een nationaal verbod is volgens het kabinet in beginsel in strijd met de Tabaksproductenrichtlijn; het kabinet pleit voor een Europees verbod [B1]\nHet kabinet wil verkooppunten verplichten gebruikte vapes in te nemen; dit moet nog worden uitgewerkt [B1]\nHet Rijk houdt niet bij hoeveel afvalbranden er zijn [S2]\nDe Europese Commissie keurde nationale verboden wel goed in België, Frankrijk, Ierland, Oostenrijk en Polen, vanwege de volksgezondheid [B8; B9; B10; B11; B12]\nHet aantal vapes in het huishoudelijk restafval halveerde: van 10,6 miljoen in 2024 naar 5,3 miljoen in 2025, volgens een schatting uit sorteeranalyses [B7, p. 17]",
   "belanghebbenden": "Vapegebruikers, vooral jongeren [B2]\nAfvalinzamelaars en afvalverwerkers en hun werknemers [S1; S2]\nVerkooppunten van vapes en producenten, verenigd in Stichting OPEN [B2]\nGemeenten, die verantwoordelijk zijn voor de inzameling van huishoudelijk afval [S2]\nToezichthouders: de ILT voor batterijen [S2] en de NVWA voor verkoop [aanname]",
   "kennisdragers": "Taskforce Batterijbranden, met onder meer Stichting OPEN, Vereniging Afvalbedrijven en NVRD [S2]\nRIVM over het gebruik van vapes door jongeren [B1]\nCE Delft over inzamelsystemen [B2]\nTrimbos-instituut over inzamelen zonder vapen normaal te maken [B2]",
   "betrekken": "Voorstel: eerst een gesprek met inzamelaars, verkooppunten en gemeenten, daarna gesprekken met jongeren [keuze]",
   "probleem": "Lege wegwerpvapes komen in het restafval terecht, waardoor brandgevaar ontstaat en grondstoffen verloren gaan [S1; B2]",
   "oorzaken": "Gebruikers gooien vapes bij het restafval omdat inleveren te ver of te veel moeite is [B2]\nVapes kunnen alleen bij specifieke afvalpunten worden ingeleverd [B1]\nEen groot deel van de vapes wordt illegaal verkocht en valt buiten de inzameling door producenten [B1; B2]\nDe ingebouwde batterij kan ontbranden als zij wordt geplet of versnipperd [B5]",
   "gevolgenProbleem": "Branden in vuilniswagens en bij afvalverwerkers [S1; B1]\nGevaar voor werknemers in de afvalbranche [S1]\nKoper en lithium gaan verloren bij verbranding [S1; B1]",
-  "omvang": "Naar schatting 20 tot 40 miljoen vapes per jaar in Nederland [B2, p. 12]\n73% van de ondervraagde jongeren gooit de vape bij het restafval of in een gewone prullenbak; ongeveer 6% levert in bij een bak voor batterijen of elektronica [B2, p. 14]\nHoeveel afvalbranden door vapes ontstaan, is niet bekend: het Rijk houdt afvalbranden niet bij [S2]\n[ONTBREEKT: aantal branden met een vape als oorzaak, na te vragen bij de Taskforce Batterijbranden]",
+  "omvang": "In 2025 belandden naar schatting 5,3 miljoen vapes in het huishoudelijk restafval, waarvan 3,4 miljoen wegwerpvapes; dat is ongeveer de helft van 2024 [B7, p. 17]\nStichting OPEN schat de verkoop van, vermoedelijk alleen illegale, vapes op 20 tot 40 miljoen per jaar; dit is geen telling [B2, p. 12]\n73% van de ondervraagde jongeren gooit de vape bij het restafval of in een gewone prullenbak; ongeveer 6% levert in bij een bak voor batterijen of elektronica [B2, p. 14]\nHoeveel afvalbranden door vapes ontstaan, is niet bekend: het Rijk houdt afvalbranden niet bij [S2]\n[ONTBREEKT: aantal branden met een vape als oorzaak, na te vragen bij de Taskforce Batterijbranden]",
   "huidigBeleid": "Verkoop in supermarkten, horeca en op afstand is verboden, net als andere smaken dan tabak [B1]\nVoor batterijen geldt producentenverantwoordelijkheid; het inzameldoel voor draagbare batterijen is 63% uiterlijk eind 2027 en 73% uiterlijk eind 2030 [S2]\nNa het smaakjesverbod is een vijfde van de vapende jongeren gestopt en gebruikt twee vijfde minder, volgens het RIVM [B1]\nToch gebruikt 87% van de vapers een verboden vape of een vape uit een verboden kanaal [B1]",
-  "nuloptie": "Zonder nieuw beleid blijft het inleveren waarschijnlijk laag, omdat afstand en gemak de belangrijkste drempels zijn [B2, p. 35]\nEen Europees verbod kan het probleem later verkleinen, maar daar is geen datum voor [B1]",
+  "nuloptie": "Zonder nieuw beleid blijft het inleveren waarschijnlijk laag, omdat afstand en gemak de belangrijkste drempels zijn [B2, p. 35]\nEen Europees verbod kan het probleem later verkleinen, maar daar is geen datum voor [B1]\nHet aantal vapes in het restafval daalde in 2025 al zonder innameplicht; de oorzaak is niet bekend en ook niet of de daling doorzet [B7, p. 17]",
   "publiekBelang": "De schade komt terecht bij werknemers, inzamelaars en gemeenten, niet bij wie de vape weggooit of verkoopt [aanname]\nDe veiligheid van werknemers en zuinig omgaan met grondstoffen zijn de redenen die de Kamer noemt [S1]",
   "doelStrategisch": "Lege vapes komen veilig bij een inleverpunt terecht in plaats van in het restafval [keuze]",
   "doelSpecifiek": "Aandeel vapes dat bij een inleverpunt komt: van ongeveer 6% nu [B2, p. 14] naar [ONTBREEKT: streefwaarde en jaar, te kiezen met Stichting OPEN]\nAantal branden bij inzameling en verwerking door vapes: [ONTBREEKT: nulmeting en streefwaarde]",
@@ -182,8 +298,8 @@
   "toezicht": "Zonder aanpak van de illegale markt blijft elk inzamelsysteem beperkt [B2, p. 5-6]\n[ONTBREEKT: welke toezichthouder de innameplicht controleert]",
   "maatschappelijk": "Minder brandgevaar voor werknemers en minder verlies van grondstoffen [S1]\nEen onbedoeld gevolg kan zijn dat vapen gewoner lijkt [B2]",
   "risicos": "Het grootste deel van de vapes is illegaal en wordt mogelijk niet ingeleverd [B2]\nOpslag van gebruikte batterijen in winkels geeft daar een nieuw brandrisico [aanname]\nBij een verbod zeggen sommige jongvolwassenen over te stappen op illegale vapes of sigaretten; dit is Brits onderzoek met 22 deelnemers [B4]",
-  "evaluatie": "Jaarlijks meten hoeveel vapes in het restafval zitten en hoeveel er worden ingeleverd [keuze]\nStart met een nulmeting, want cijfers over branden ontbreken nu [S2]",
-  "hogerRecht": "Een nationaal verbod op wegwerpvapes is volgens het kabinet in beginsel in strijd met de Tabaksproductenrichtlijn; de uitzondering in artikel 24, derde lid, acht het voor Nederland niet houdbaar [B1]\nDe Europese Batterijverordening regelt de inzameldoelen voor batterijen [S2]",
+  "evaluatie": "Jaarlijks meten hoeveel vapes in het restafval zitten en hoeveel er worden ingeleverd [keuze]\nGebruik voor het restafval de jaarlijkse sorteeranalyse als nulmeting [B7]\nStart voor branden met een nulmeting, want die cijfers ontbreken nu [S2]",
+  "hogerRecht": "Een nationaal verbod op wegwerpvapes is volgens het kabinet in beginsel in strijd met de Tabaksproductenrichtlijn; de uitzondering in artikel 24, derde lid, acht het voor Nederland niet houdbaar [B1]\nDe Europese Commissie keurde nationale verboden wel goed in België, Frankrijk, Ierland, Oostenrijk en Polen, vanwege de volksgezondheid [B8; B9; B10; B11; B12]\nDe Europese Batterijverordening regelt de inzameldoelen voor batterijen [S2]",
   "nationaal": "De innameplicht raakt de Tabaks- en rookwarenwet en de regels voor producentenverantwoordelijkheid [aanname]\n[ONTBREEKT: wettelijke grondslag, na te vragen bij de wetgevingsjurist]",
   "inwerking": "Naar verwachting mogen vapes vanaf 1 juli 2027 of 1 januari 2028 alleen nog in speciaalzaken worden verkocht; dit is een verwachting van het kabinet, geen vaste datum [B1]"
  },
@@ -231,11 +347,11 @@
    ]
   },
   "rapporten": {
-   "vragen": "Hoe groot is het probleem?\nWat werkt om vapes uit het restafval te houden?\nWat zijn de neveneffecten van een verbod?",
+   "vragen": "Hoe groot is het probleem?\nWat werkt om vapes uit het restafval te houden?\nWat zijn de neveneffecten van een verbod?\nMag een nationaal verbod van Europa?",
    "cel": {
     "0_S1": "Noemt steeds grotere hoeveelheden in het restafval en steeds vaker branden, zonder cijfers.",
     "0_S2": "Het Rijk houdt geen aantallen afvalbranden bij en bevestigt het cijfer van 38% van de sector niet.",
-    "0_B2": "20 tot 40 miljoen vapes per jaar (p. 12); 73% gaat bij restafval of prullenbak (p. 14).",
+    "0_B2": "Schatting van Stichting OPEN: 20 tot 40 miljoen vapes per jaar, vermoedelijk alleen illegale (p. 12); 73% gaat bij restafval of prullenbak (p. 14).",
     "0_B5": "Lithium-ionbatterijen veroorzaken 80 tot 90% van de incidenten bij 11 Japanse installaties.",
     "0_B6": "De batterij is herlaadbaar en kan bij doorboren 495 graden worden.",
     "1_B1": "Statiegeld en herbruikbaar als standaard worden niet opgevolgd; een innameplicht wordt uitgewerkt.",
@@ -243,7 +359,14 @@
     "1_B5": "Gescheiden inzamelen en niet vermalen zijn de belangrijkste maatregelen.",
     "2_B1": "Weinig effect verwacht, omdat jongeren vooral illegale vapes gebruiken.",
     "2_B3": "Na de aankondiging minder wegwerpvapes, maar het aantal vapers bleef ongeveer gelijk.",
-    "2_B4": "Voornemens lopen uiteen: herlaadbaar, stoppen, illegaal kopen of sigaretten."
+    "2_B4": "Voornemens lopen uiteen: herlaadbaar, stoppen, illegaal kopen of sigaretten.",
+    "0_B7": "10,6 miljoen vapes in het restafval in 2024 en 5,3 miljoen in 2025 (p. 17). Spreekt “steeds grotere hoeveelheden” uit de motie tegen.",
+    "3_B1": "In beginsel niet; het kabinet acht de uitzondering voor Nederland niet houdbaar.",
+    "3_B8": "Ja, voor België, vanwege de volksgezondheid en de situatie in dat land.",
+    "3_B9": "Ja, voor Frankrijk, vanwege de volksgezondheid en de situatie in dat land.",
+    "3_B10": "Ja, voor Ierland, vanwege de volksgezondheid en de situatie in dat land.",
+    "3_B11": "Ja, voor Oostenrijk, vanwege de volksgezondheid en de situatie in dat land.",
+    "3_B12": "Ja, voor Polen, vanwege de volksgezondheid en de situatie in dat land."
    }
   },
   "probleem": {
@@ -260,9 +383,9 @@
   "claimcheck": {
    "items": [
     {
-     "t": "E-sigaretten zitten in steeds grotere hoeveelheden in het restafval.",
-     "k": "aanname",
-     "bron": "Overweging in de motie, zonder cijfers [S1]. Navragen bij Rijkswaterstaat (sorteeranalyses)."
+     "t": "In 2025 belandden naar schatting 5,3 miljoen vapes in het huishoudelijk restafval, ongeveer de helft van 2024.",
+     "k": "bron",
+     "bron": "[B7, p. 17], schatting uit sorteeranalyses. Vervangt “steeds grotere hoeveelheden” uit de motie [S1]."
     },
     {
      "t": "E-sigaretten veroorzaken steeds vaker afvalbranden.",
@@ -270,9 +393,9 @@
      "bron": "Het Rijk houdt dit niet bij [S2]. Navragen bij de Taskforce Batterijbranden."
     },
     {
-     "t": "Er komen naar schatting 20 tot 40 miljoen vapes per jaar op de markt.",
+     "t": "Stichting OPEN schat de verkoop van illegale vapes op 20 tot 40 miljoen per jaar.",
      "k": "bron",
-     "bron": "[B2, p. 12]"
+     "bron": "[B2, p. 12], mededeling van Stichting OPEN, geen telling. Dat het alleen om illegale vapes gaat, is de meest waarschijnlijke lezing; navragen."
     },
     {
      "t": "73% van de jongeren gooit vapes bij het restafval of in een prullenbak.",
@@ -290,9 +413,9 @@
      "bron": "[B6]"
     },
     {
-     "t": "Een nationaal verbod is in beginsel in strijd met Europees recht.",
+     "t": "Volgens het kabinet is een nationaal verbod in beginsel in strijd met de Tabaksproductenrichtlijn. Vijf andere lidstaten kregen wel toestemming.",
      "k": "bron",
-     "bron": "[B1], standpunt van het kabinet"
+     "bron": "[B1], standpunt van het kabinet. Besluiten van de Commissie: [B8; B9; B10; B11; B12]"
     },
     {
      "t": "87% van de vapers gebruikt een verboden vape of een verboden kanaal.",
@@ -379,7 +502,7 @@
     {
      "naam": "Europees verbod",
      "soort": "Anders of combinatie",
-     "theorie": "Een verbod in de hele EU haalt het product van de markt en voorkomt strijd met de richtlijn [B1]",
+     "theorie": "Een verbod in de hele EU haalt het product van de markt en maakt een nationale uitzondering op de richtlijn onnodig [B1]",
      "aanname": "Er is steun bij andere lidstaten.",
      "recht": "1",
      "effect": "1"
@@ -506,11 +629,15 @@
      "tekst": "Het Rijk houdt niet bij hoeveel afvalbranden er zijn. Het inzameldoel voor draagbare batterijen is 63% uiterlijk eind 2027 en 73% uiterlijk eind 2030."
     },
     {
+     "naam": "Sorteeranalyses (B7)",
+     "tekst": "In 2024 zaten er naar schatting 10,6 miljoen vapes in het huishoudelijk restafval en in 2025 5,3 miljoen."
+    },
+    {
      "naam": "Dossier",
-     "tekst": "Van de ondervraagde jongeren gooit 73% de vape bij het restafval. Ongeveer 6% levert in. Naar schatting komen er 20 tot 40 miljoen vapes per jaar op de markt."
+     "tekst": "Van de ondervraagde jongeren gooit 73% de vape bij het restafval. Ongeveer 6% levert in. In 2025 belandden naar schatting 5,3 miljoen vapes in het huishoudelijk restafval, ongeveer de helft van 2024. De illegale verkoop wordt geschat op 20 tot 40 miljoen vapes per jaar."
     }
    ],
-   "antwoord": "Let op: 73% komt twee keer voor met een andere betekenis. Het is het inzameldoel voor batterijen in 2030 en ook het deel van de jongeren dat vapes bij het restafval gooit."
+   "antwoord": "Let op: 73% komt twee keer voor met een andere betekenis. Het is het inzameldoel voor batterijen in 2030 en ook het deel van de jongeren dat vapes bij het restafval gooit. De motie spreekt van steeds grotere hoeveelheden in het restafval, maar de sorteeranalyses laten in 2025 een halvering zien [S1; B7]."
   },
   "tegenspraak": {
    "a": {
@@ -520,7 +647,7 @@
     },
     "fez1": {
      "s": "deels",
-     "t": "Via sorteeranalyses, maar een nulmeting ontbreekt."
+     "t": "Voor het restafval is er een jaarlijkse sorteeranalyse [B7]. Voor branden ontbreekt een nulmeting."
     },
     "fez2": {
      "s": "nee",
@@ -556,7 +683,7 @@
     },
     "jur1": {
      "s": "deels",
-     "t": "Een verbod botst volgens het kabinet met de Tabaksproductenrichtlijn [B1]. Voor de innameplicht nog uitzoeken."
+     "t": "Een verbod botst volgens het kabinet met de Tabaksproductenrichtlijn [B1]. Vijf andere lidstaten kregen wel toestemming [B8; B9; B10; B11; B12]. Voor de innameplicht nog uitzoeken."
     },
     "jur2": {
      "s": "nee",
@@ -568,7 +695,7 @@
     },
     "kamer1": {
      "s": "nee",
-     "t": "Eerst een nulmeting en een streefwaarde."
+     "t": "Eerst een nulmeting van branden en een streefwaarde."
     },
     "kamer2": {
      "s": "deels",
