@@ -200,7 +200,7 @@ const leeg = Object.entries(K.velden).filter(([k]) => !tekst(Sd[k])).map(([, l])
 const blokken = [['h1', 'Lees eerst: herkomst en bronnen'],
   ['p', 'Dit dossier is ingevuld door een AI-agent en is een concept. Controleer het voordat je het gebruikt of deelt.'],
   ['h2', 'Zo lees je de labels'], ['ul', ['[S1, p. 2]: komt uit jouw stuk 1, bladzijde 2.', '[B1]: komt uit bron 1, gevonden op internet.', '[aanname]: inschatting van de agent, zonder bron.', '[keuze]: een voorstel waarover jij of de politiek beslist.', 'Geel gemarkeerd: dit ontbreekt nog.']],
-  ['note', 'Haal de labels weg voordat je een stuk openbaar maakt, bijvoorbeeld bij internetconsultatie.'],
+  ['note', 'In het formulier, de beslisnota, de memorie van toelichting, Beleidskeuzes uitgelegd en het consultatieformulier staan de labels niet. Je ziet ze in de werkbank, in het dossieroverzicht en in de werkdocumenten per stap.'],
   ...(aandacht.length ? [['h2', 'Controleer dit eerst'], ['ul', aandacht]] : []),
   ['h2', 'Jouw stukken'], ['table', stukRijen, [8, 47, 10, 35]],
   ['h2', 'Bronnen van internet'], ...(bronnen.length ? [['table', bronRijen, [6, 40, 13, 11, 18, 12]]] : [['p', 'Geen bronnen gebruikt.']]),

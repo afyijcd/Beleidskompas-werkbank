@@ -97,10 +97,10 @@ footer ul{list-style:none;margin:6px 0 0;padding:0}
 .cols.even{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media (max-width:1080px){.cols.even{grid-template-columns:minmax(0,1fr)}}
 .panel p{margin:0}
-.linkknop{font:inherit;background:none;border:0;padding:0;cursor:pointer;color:#1f6698;text-decoration:underline}
+.linkknop{font:inherit;text-align:left;background:none;border:0;padding:0;cursor:pointer;color:#1f6698;text-decoration:underline}
 .bewaard,.bronregel{overflow-wrap:anywhere}
 .weektotaal{position:sticky;top:0;z-index:1;background:var(--cream);border-left:5px solid var(--orange);padding:8px 12px}
-.bewaard:empty{display:none}
+.bewaard:empty{display:none} .versies{margin-top:6px} #padvraag{margin-top:8px;font-weight:400}
 .stand{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:.8rem;color:var(--muted);margin-bottom:12px;overflow-wrap:anywhere}
 .stand.goed{color:var(--good)} .stand.mis{padding:7px 10px;color:var(--ink);background:var(--warn-soft);border-left:5px solid #ffb612;font-size:.86rem}
 .mapregel{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:.88rem;overflow-wrap:anywhere}
@@ -788,6 +788,7 @@ function update(){
   if (current.id === 'dossier') return;
   if (!def) return;
   def.update && def.update();
+  toonVersies();
   const out = $('#prompt-out');
   if (out){
     out.value = def.prompt();
@@ -877,7 +878,7 @@ function boot(){
   });
   document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'new-naam') ACTIONS.create(); });
   go(location.hash, false);
-  if (canPickFolder()) laadMap().then(h => { if (h) herteken(); if (S.mapAchter || S.wordAchter) planAuto(); });
+  if (canPickFolder()) laadMap().then(async h => { if (h){ await raadPad(); herteken(); } if (S.mapAchter || S.wordAchter) planAuto(); });
 }
 
 /* ---------- 1. Startscan ---------- */
@@ -1713,7 +1714,7 @@ TOOLS.bron = {
   view(){
     return `<div class="cols"><div class="stack"><section class="panel">${fld('Welk product?','t.bron.format',{type:'select',options:Object.entries(FORMATS).map(([k,f]) => [k, f.naam])})}<div id="out-hint"></div></section>
         <section class="panel"><h2>Vul aan</h2><div id="out-fields" class="stack"></div></section></div>
-      <section class="panel"><h2>Concept</h2>${exportButtons()}<div class="stack" id="out-doc"></div></section></div>`;
+      <section class="panel"><h2>Concept</h2>${exportButtons()}${SCHOONUITLEG}<div class="stack" id="out-doc"></div></section></div>`;
   },
   update(){
     const f = fmt(), key = get('t.bron.format'), box = $('#out-fields');
@@ -2483,7 +2484,7 @@ TOOLS.formulier = {
     const field = (v, [k, sub]) => `<div class="field">${sub ? `<label for="fm-${k}">${sub}</label>` : ''}<textarea id="fm-${k}" data-k="d.${k}" rows="3"${sub ? '' : ` aria-label="${esc(v.v)}"`}></textarea><div class="onder"><button class="btn small" data-act="nvt" data-f="${k}">Zet n.v.t.</button></div></div>`;
     return `<div class="varianten" role="group" aria-label="Versie van het formulier">${Object.entries(FORM).map(([k, f]) => `<button class="tab" data-act="variant" data-v="${k}" aria-pressed="${k === key}">${f.kort}</button>`).join('')}</div>
     <section class="panel formkop"><p style="margin:0">${F.uitleg}</p><div id="out-progress"></div>
-      ${exportButtons('<button class="btn" data-act="autofill">Vul lege vakken uit de hulpmiddelen</button>' + ext(F.bron, 'Officieel formulier'))}</section>
+      ${exportButtons('<button class="btn" data-act="autofill">Vul lege vakken uit de hulpmiddelen</button>' + ext(F.bron, 'Officieel formulier'))}${SCHOONUITLEG}</section>
     ${F.secties.map(s => `<section class="blok" id="sec-${s.id}"><div class="blokkop"><span class="stapnr">${blokInhoud(s.nr ? String(s.nr) : 'mensen')}</span><h2>${esc(s.titel)}</h2><span class="teller" data-sec="${s.id}"></span></div><div class="blokinhoud">
       <p class="lees">${ext(s.link, 'Uitleg op kcbr.nl')} <span aria-hidden="true">·</span> Hulpmiddelen: ${s.tools.map(t => `<a href="#${t}">${esc(TOOLS[t].kort)}</a>`).join(', ')}</p>
       ${s.vragen.map(v => `${v.kopje ? `<h3>${esc(v.kopje)}</h3>` : ''}<div class="vraag"><p class="vraagtekst">${v.l ? `<span class="letter">${v.l}</span>` : ''}<span>${esc(v.v)}</span></p>${v.f.map(f => field(v, f)).join('')}</div>`).join('')}
@@ -2608,12 +2609,29 @@ const kop = () => ['p', `Dossier: ${S.d.naam || 'zonder naam'}${S.d.team ? ' · 
 function answerBlocks(id){ const a = String(get(`t.${id}.antwoord`) || '').trim(); return a ? [['h2','Antwoord van de AI-tool (nog te controleren)'], ...mdToBlocks(a)] : []; }
 /* Formulieren zijn eindproducten: daar komt geen AI-antwoord in, en de consultatieversie krijgt geen werkregel. */
 const isForm = key => key === 'werk' || key === 'consultatie';
+/* ---------- eindproducten: schone tekst en gedateerde versies ----------
+   De producten van "Eén bron, veel formats" gaan de deur uit. Herkomstlabels horen daar niet in; in de werkbank en het
+   dossieroverzicht blijven ze staan. Gele gaten blijven ook in het document: die moeten opvallen. */
+const HERKOMST = '\\[(?:[SB]\\d+|bron \\d+|aannames?|keuze)(?:(?:[,;:]| blz| p| en | [SB]\\d)[^\\[\\]\\n]*)?\\]';
+const SCHOON = [new RegExp('[ \\t]*\\((?:zie |bron(?:nen)?: ?)?' + HERKOMST + '(?:[,;]? ?' + HERKOMST + ')*\\)', 'gi'), new RegExp('[ \\t]*' + HERKOMST, 'gi'),
+  /[ \t]*\((?:zie |bron(?:nen)?: ?)?(?:https?:\/\/|www\.|doi:|10\.\d{4,9}\/)[^\s()]*(?:\([^\s()]*\)[^\s()]*)*\)/gi, /[ \t]*\(bron(?:nen)?:[^()\n]*\)/gi];
+const schoneRegel = r => /^\s*bron(nen)?:\s/i.test(r) ? '' : SCHOON.reduce((t, re) => t.replace(re, ''), r).replace(/^[ \t]+(?=\S)/, m => /^\s/.test(r) ? m : '');
+/* Een regel die alleen uit een verwijzing bestond, verdwijnt helemaal. */
+const schoneTekst = s => String(s ?? '').split('\n').map(r => [r, schoneRegel(r)]).filter(([r, n]) => n.trim() || !r.trim()).map(x => x[1]).join('\n');
+const schoon = blocks => blocks.map(([k, v, extra]) => [k, k === 'table' ? v.map(r => r.map(schoneTekst)) : k === 'ul' ? v.map(schoneTekst).filter(x => x.trim()) : schoneTekst(v), extra]);
+const SCHOONUITLEG = '<span class="help">Verwijzingen zoals [S1, p. 2] en labels als [aanname] en [keuze] zie je alleen hier. In het Word-document staan ze niet; gele gaten wel.</span>';
+const isProduct = id => id === 'bron' || id === 'formulier';
+/* JJJJMMDD-HH-MM, plaatselijke tijd */
+function stempel(t = new Date()){ const n = x => String(x).padStart(2, '0'); return `${t.getFullYear()}${n(t.getMonth() + 1)}${n(t.getDate())}-${n(t.getHours())}-${n(t.getMinutes())}`; };
+const metStempel = (pad, st) => st ? pad.replace(/\.docx$/, ` ${st}.docx`) : pad;
+
 function toolDoc(id){
   const [title, ...rest] = TOOLS[id].report();
   const publiek = (id === 'formulier' && get('t.formulier.variant') === 'ic') || (id === 'bron' && get('t.bron.format') === 'consultatie');
   const form = id === 'formulier' || (id === 'bron' && isForm(get('t.bron.format')));
   const line = publiek ? (S.voorbeeld ? [['p', 'VERZONNEN VOORBEELD']] : []) : [kop()];
-  return [title, ...line, ...rest, ...(form ? [] : answerBlocks(id))];
+  const uit = [title, ...line, ...rest, ...(form ? [] : answerBlocks(id))];
+  return isProduct(id) ? schoon(uit) : uit;
 }
 
 /* Reken op een kopie, zodat opslaan niets aan het dossier verandert. */
@@ -2624,24 +2642,27 @@ function onCopy(fn){
 }
 function dossierDocs(){
   return onCopy(() => { const docs = MAPPEN.flatMap(([map, items]) => items.map(([naam, src]) => {
-    let blocks, filled;
+    let blocks, filled; const product = src.startsWith('f:');
     if (src.startsWith('f:')){
       const key = src.slice(2), format = FORMATS[key];
       filled = format.velden.some(v => S.d[v]);
       blocks = format.blocks();
       if (key !== 'consultatie') blocks.splice(1, 0, kop()); else if (S.voorbeeld) blocks.splice(1, 0, ['p', 'VERZONNEN VOORBEELD']);
       if (!isForm(key) && get('t.bron.format') === key) blocks.push(...answerBlocks('bron'));
+      blocks = schoon(blocks);
     } else {
       filled = FILLED[src]() || answerBlocks(src).length > 0;
       blocks = filled ? toolDoc(src) : [['h1', naam], kop(), ['p', `[ONTBREEKT: nog niet ingevuld. Vul hulpmiddel ${TOOLS[src].nr} in de werkbank in en sla opnieuw op]`]];
     }
-    return {map, naam, blocks, filled, gaten:(blocksToText(blocks).match(/\[ONTBREEKT/g) || []).length};
+    return {map, naam, product, blocks, filled, gaten:(blocksToText(blocks).match(/\[ONTBREEKT/g) || []).length};
   }));
     const notes = answerBlocks('formulier');
     if (notes.length) docs.push({map:'06 Voorkeursoptie', naam:'AI-opmerkingen bij het formulier', blocks:[['h1','AI-opmerkingen bij het formulier'], kop(), ...notes], filled:true, gaten:0});
     return docs;
   });
 }
+/* De eindproducten: hiervan wordt nooit een versie overschreven. */
+const PRODUCTPADEN = MAPPEN.flatMap(([map, items]) => items.filter(x => x[1].startsWith('f:')).map(([naam]) => map ? `${map}/${naam}.docx` : `00 ${naam}.docx`));
 const docStatus = d => !d.filled ? 'nog leeg' : d.gaten ? `ingevuld, ${d.gaten} ${d.gaten === 1 ? 'gat' : 'gaten'}` : 'ingevuld';
 function overviewDoc(docs){
   return [['h1', 'Dossieroverzicht: ' + (S.d.naam || 'zonder naam')], kop(),
@@ -2654,11 +2675,13 @@ function overviewDoc(docs){
 let skipEmpty = false, lastSaved = '';
 /* Windows-veilige naam: geen verboden tekens, geen punt of spatie aan het eind, geen gereserveerde namen (CON, NUL, COM1 …). */
 const veilig = s => { const n = String(s).replace(/[\\/:*?"<>|#%&{}\[\]\x00-\x1f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60).replace(/[. ]+$/, '').replace(/^\.+/, '') || 'Dossier'; return /^(con|prn|aux|nul|com[0-9¹²³]|lpt[0-9¹²³])(\..*)?$/i.test(n) ? n + ' dossier' : n; };
-function folderFiles(metPad = true){
+const docPad = d => d.map ? `${d.map}/${d.naam}.docx` : `00 ${d.naam}.docx`;
+/* st: tijdstempel voor de eindproducten; zonder stempel houden alle documenten hun vaste naam. */
+function folderFiles(metPad = true, st = ''){
   const docs = dossierDocs().filter(d => d.filled || !skipEmpty);
   const bron = bronnen().filter(x => x.file).map(x => [BRONMAP + bestandsNaam(x.r, x.i), x.file.bytes]);
   const files = [['00 Dossieroverzicht.docx', docxBytes(overviewDoc(docs), '', metPad)], ...bron,
-    ...docs.map(d => [d.map ? `${d.map}/${d.naam}.docx` : `00 ${d.naam}.docx`, docxBytes(d.blocks, d.map ? '../' : '', metPad)])];
+    ...docs.map(d => [d.product ? metStempel(docPad(d), st) : docPad(d), docxBytes(d.blocks, d.map ? '../' : '', metPad)])];
   /* Zo herkent de werkbank na uitpakken welke bestanden niet in Word zijn aangepast. */
   const geschreven = Object.fromEntries(files.map(([pad, data]) => [pad, vingerafdruk(data)]));
   return [...files, ['werkbestand.json', new TextEncoder().encode(werkbestandTekst({...S, geschreven}))]];
@@ -2673,19 +2696,20 @@ async function writeFolder(){
   let aantal = 0;
   const gelukt = await inDeMap(async dir => {
     await laadBestanden();
-    const files = folderFiles().filter(f => f[0] !== 'werkbestand.json');
-    for (const [pad, data] of files){ toast(`Bezig met opslaan: ${aantal + 1} van ${files.length}`, 600000); await zetBestand(dir, pad, data); aantal++; }
+    const st = stempel(), vast = new Map(PRODUCTPADEN.map(p => [metStempel(p, st), p]));
+    const files = folderFiles(true, st).filter(f => f[0] !== 'werkbestand.json');
+    for (const [pad, data] of files){ toast(`Bezig met opslaan: ${aantal + 1} van ${files.length}`, 600000); if (!vast.has(pad)) await zetBestand(dir, pad, data); else if (!await zelfdeVersie(dir, vast.get(pad), data)) await zetVersie(dir, pad, data); aantal++; }
     S.wordAchter = false;
     toast('Dossier opgeslagen in je map');
   });
   if (gelukt){ lastSaved = `Opgeslagen: ${aantal + 1} bestanden in ${[S.plek, S.map].filter(Boolean).join(' › ')}.`; render(); }
 }
 async function zipFolder(){
-  const root = veilig(S.d.naam || 'Dossier');
+  const root = veilig(S.d.naam || 'Dossier'), st = stempel();
   await laadBestanden();
   /* Stukken die alleen in de dossiermap staan, zitten niet in deze zip; daar dan ook geen link naar. */
-  const bytes = zipBytes(folderFiles(false).map(([p, data]) => [root + '/' + p, data]));
-  if (await saveFile(`${slug()}-dossier.zip`, new Blob([bytes], {type:'application/zip'}))){
+  const bytes = zipBytes(folderFiles(false, st).map(([p, data]) => [root + '/' + p, data]));
+  if (await saveFile(`${slug()}-dossier-${st}.zip`, new Blob([bytes], {type:'application/zip'}))){
     lastSaved = `Zip gemaakt met de map “${root}”. Pak hem uit om de mappen te krijgen (in Windows: rechtsklik, Alles uitpakken).`;
     persist(true); render();
   }
@@ -2694,19 +2718,21 @@ async function zipFolder(){
 function renderOpslaan(){
   const docs = dossierDocs(), shown = docs.filter(d => d.filled || !skipEmpty);
   const root = veilig(S.d.naam || 'Dossier'), pick = canPickFolder();
-  const file = (name, status, cls) => `<li><span>${esc(name)}</span>${status ? ` <span class="tag ${cls}">${status}</span>` : ''}</li>`;
-  const tree = `<ul class="tree"><li><strong>${esc(root)}/</strong><ul>${file('00 Dossieroverzicht.docx')}${shown.filter(x => !x.map).map(x => file('00 ' + x.naam + '.docx', docStatus(x), !x.filled ? '' : x.gaten ? 'warn' : 'good')).join('')}
-    ${MAPPEN.filter(m => m[0]).map(([map]) => { const d = shown.filter(x => x.map === map); const n = map.startsWith('02') ? reports().filter(r => r.bestand).length : 0; return d.length || n ? `<li><strong>${esc(map)}/</strong><ul>${d.map(x => file(x.naam + '.docx', docStatus(x), !x.filled ? '' : x.gaten ? 'warn' : 'good')).join('')}${n ? file('Bronnen/', n === 1 ? '1 document' : n + ' documenten', '') : ''}</ul></li>` : ''; }).join('')}
+  /* Wat al in de map staat, is een link naar de laatste versie. */
+  const doc = d => file(docPad(d).split('/').pop(), docStatus(d), !d.filled ? '' : d.gaten ? 'warn' : 'good', inMap() && versies(docPad(d))[0]);
+  const file = (name, status, cls, pad) => `<li><span>${pad ? docLink(pad, pad.split('/').pop()) : esc(name)}</span>${status ? ` <span class="tag ${cls}">${status}</span>` : ''}</li>`;
+  const tree = `<ul class="tree"><li><strong>${esc(root)}/</strong><ul>${file('00 Dossieroverzicht.docx', '', '', inMap() && versies('00 Dossieroverzicht.docx')[0])}${shown.filter(x => !x.map).map(doc).join('')}
+    ${MAPPEN.filter(m => m[0]).map(([map]) => { const d = shown.filter(x => x.map === map); const n = map.startsWith('02') ? reports().filter(r => r.bestand).length : 0; return d.length || n ? `<li><strong>${esc(map)}/</strong><ul>${d.map(doc).join('')}${n ? file('Bronnen/', n === 1 ? '1 document' : n + ' documenten', '') : ''}</ul></li>` : ''; }).join('')}
     ${file('werkbestand.json', 'om later verder te werken', '')}</ul></li></ul>`;
   return `<style>.tree,.tree ul{list-style:none;margin:0;padding-left:0}.tree ul{padding-left:18px;border-left:1px solid var(--line);margin-left:4px}.tree li{padding:2px 0;overflow-wrap:anywhere}</style>
   <div class="toolhead"><h1>Sla je dossier op als Word</h1><p>Elke stap van het Beleidskompas wordt een map met Word-documenten. Wat nog ontbreekt, is in Word geel gemarkeerd.</p></div>
   <div class="cols"><section class="panel"><h2>Opslaan</h2>
-    ${pick ? `<div class="btns"><button class="btn primary" data-act="writeFolder">${doelMap() ? 'Bewaar in de map van dit dossier' : 'Kies een plek en bewaar'}</button></div><span class="help">Het dossier heeft daar een eigen map. Heb je een bestand in Word aangepast, dan blijft het staan en komt de nieuwe versie ernaast.</span>${dossierMapRegel()}` : ''}
+    ${pick ? `<div class="btns"><button class="btn primary" data-act="writeFolder">${doelMap() ? 'Bewaar in de map van dit dossier' : 'Kies een plek en bewaar'}</button></div><span class="help">Het dossier heeft daar een eigen map. Het formulier, de beslisnota en de andere eindproducten krijgen datum en tijd in de naam; een eerdere versie blijft altijd staan. Heb je een ander bestand in Word aangepast, dan blijft het staan en komt de nieuwe versie ernaast.</span>${dossierMapRegel()}` : ''}
     <div class="btns"><button class="btn${pick ? '' : ' primary'}" data-act="zipFolder">Download als zip</button></div>
     <span class="help">${pick ? 'Lukt een map kiezen niet op je werkplek, gebruik dan de zip.' : 'De zip bevat de mappenstructuur. Pak hem uit in je map beleidskompas. Rechtstreeks in die map opslaan kan met het losse HTML-bestand in Edge of Chrome.'}</span>
     <label style="display:flex;gap:8px"><input type="checkbox" data-act="toggleSkip"${skipEmpty ? ' checked' : ''}> <span>Lege documenten overslaan</span></label>
     ${lastSaved ? flags([['good', esc(lastSaved)]]) : ''}
-    <span class="help">${pick ? 'Daarna houdt de werkbank deze documenten vanzelf bij, behalve wat je in Word hebt aangepast. ' : ''}Wijzigingen die je in Word maakt, komen niet terug in de werkbank.</span></section>
+    <span class="help">${pick ? 'Daarna houdt de werkbank de werkdocumenten vanzelf bij, behalve wat je in Word hebt aangepast. Van een eindproduct maak je zelf een nieuwe versie. ' : ''}Wijzigingen die je in Word maakt, komen niet terug in de werkbank.</span></section>
   <section class="panel"><h2>Dit komt erin</h2>${tree}</section></div>`;
 }
 
@@ -2917,7 +2943,8 @@ async function zetVasteMap(map){
   if (MAP && !await zelfdeMap(MAP, map))
     for (const a of [S, ...loadArch()])
       if (a.id && a.map && a.plek === MAP.name && !DOSSIERMAPPEN[a.id] && !OUDERMAPPEN[a.id]){ OUDERMAPPEN[a.id] = MAP; await onthoud('ouder:' + a.id, MAP); }
-  MAP = map; await onthoud(MAPSLEUTEL, map);
+  if (!MAP || !await zelfdeMap(MAP, map)) vergeetPad(map.name);
+  MAP = map; await onthoud(MAPSLEUTEL, map); await raadPad();
 }
 /* Opnieuw tekenen zonder wat al is getypt in het formulier voor een nieuw dossier kwijt te raken. */
 function herteken(){
@@ -3044,6 +3071,8 @@ async function verhuisDossier(oud, gekozen){
     await kopieerMap(oud, dir, tel);
     if (S !== dossier) throw new Error('ander dossier geopend');
     S.map = dir.name; S.plek = gekozen.name;
+    if (!MAP || !await zelfdeMap(MAP, gekozen)) vergeetPad(S.plek);
+    vergeetPad([S.plek, S.map].join('/'));
     await zetWerkbestand(dir);
   } catch(e){
     Object.assign(dossier, vorige);
@@ -3092,6 +3121,31 @@ async function zetBestand(root, pad, bytes){
   }
   throw new Error('geen vrije naam');
 }
+/* Een eindproduct krijgt altijd een eigen bestand: wat er staat, blijft staan. */
+async function zetVersie(root, pad, bytes){
+  const delen = pad.split('/'), stam = delen.pop().slice(0, -5), dir = await onderMap(root, delen.join('/')), nu = vingerafdruk(bytes);
+  for (let n = 1; n <= 30; n++){
+    const naam = (n > 1 ? `${stam} ${n}` : stam) + '.docx', oud = await leesBestand(dir, naam);
+    if (oud && vingerafdruk(oud) !== nu) continue;
+    if (!oud) await schrijfBestand(dir, naam, bytes);
+    const sleutel = [...delen, naam].join('/');
+    S.geschreven = {...S.geschreven, [sleutel]:nu};
+    return sleutel;
+  }
+  throw new Error('geen vrije naam');
+}
+/* Bewaarde versies van een document, nieuwste eerst. */
+function versies(pad){
+  const stam = pad.slice(0, -5), kaal = k => k.slice(stam.length, -5);
+  return Object.keys(S.geschreven || {}).filter(k => k.startsWith(stam) && k.endsWith('.docx') && /^( \d{8}-\d\d-\d\d)?( \d{1,2})?$/.test(kaal(k))).sort((a, b) => kaal(b).localeCompare(kaal(a), 'nl', {numeric:true}));
+}
+/* Is er sinds de laatste versie niets veranderd, dan maakt "Opslaan als Word" er geen nieuwe bij. */
+async function zelfdeVersie(root, pad, bytes){
+  const laatste = versies(pad)[0];
+  if (!laatste || S.geschreven[laatste] !== vingerafdruk(bytes)) return false;
+  const delen = laatste.split('/'), naam = delen.pop();
+  return !!await leesBestand(await onderMap(root, delen.join('/')), naam);
+}
 /* Heeft iemand anders het werkbestand in de map bijgewerkt, dan blijft die versie ernaast staan. */
 async function zetWerkbestand(dir){
   const oud = await leesWerkbestand(dir);
@@ -3110,7 +3164,62 @@ function plekVan(id){
   return veilig(TOOLS[id].titel) + '.docx';
 }
 const padTekst = pad => [S.plek, S.map, ...pad.split('/')].filter(Boolean).join(' › ');
-function meldBewaard(html, cls = 'good'){ $$('#main .bewaard').forEach(el => el.innerHTML = flags([[cls, html]])); }
+function meldBewaard(html, cls = 'good'){ $$('#main .bewaard').forEach(el => { el.innerHTML = flags([[cls, html]]); el.dataset.voor = plekVan(current.id); }); }
+
+/* ---------- een bewaard document openen ----------
+   Een pagina mag een bestand niet zelf in Word openen en krijgt het volledige pad van een gekozen map niet te zien.
+   Met dat pad (eenmalig geplakt, of afgeleid als dit bestand zelf in de vaste map staat) kan de link ms-word: het echte
+   bestand openen. Microsoft beschrijft die link alleen voor webadressen; op een schijf werkt hij niet in elke versie van
+   Word. Daarom staat er altijd "Open een kopie" naast. Paden blijven in deze browser en gaan niet mee in het werkbestand. */
+const PADEN = 'bkwerkbank.paden';
+const loadPaden = () => { try { return JSON.parse(localStorage.getItem(PADEN)) || {}; } catch(e) { return {}; } };
+let paden = loadPaden();
+const savePaden = () => { try { localStorage.setItem(PADEN, JSON.stringify(paden)); } catch(e) { /* geldt dan tot je de pagina sluit */ } };
+const vergeetPad = naam => { delete paden[naam]; savePaden(); };
+const padCode = delen => delen.map(encodeURIComponent).join('/');
+/* Windows-pad, netwerkpad of file-adres -> [begin, mappen]; null als het geen volledig pad is */
+function leesPad(v){
+  let s = String(v || '').trim().replace(/^["'“”]+|["'“”]+$/g, '');
+  if (/^file:/i.test(s)){ try { const u = new URL(s); s = (u.host ? '//' + u.host : '') + decodeURIComponent(u.pathname).replace(/^\/(?=[a-z]:)/i, ''); } catch(e) { return null; } }
+  s = s.replace(/\\/g, '/').replace(/\/+$/, '');
+  const m = s.match(/^([a-z]:)\/(.*)$/i) || s.match(/^\/\/([^/]+)\/(.*)$/);
+  if (m) return [m[1].endsWith(':') ? `file:///${m[1]}/` : `file://${m[1]}/`, m[2].split('/').filter(Boolean)];
+  return s.startsWith('/') && s.length > 1 ? ['file:///', s.split('/').filter(Boolean)] : null;
+}
+/* Onthoudt het pad als het bij de map van dit dossier hoort. Een pad naar een bestand in de map mag ook. */
+function zetPad(v){
+  const p = leesPad(v); if (!p) return false;
+  const [begin, delen] = p, laag = delen.map(x => x.toLowerCase()), i = laag.lastIndexOf(String(S.map || '').toLowerCase()), plek = String(S.plek || '').toLowerCase();
+  if (S.map && i >= 0){
+    paden[[S.plek, S.map].filter(Boolean).join('/')] = begin + padCode(delen.slice(0, i + 1));
+    if (plek && laag[i - 1] === plek) paden[S.plek] = begin + padCode(delen.slice(0, i));
+  } else if (plek && laag[laag.length - 1] === plek) paden[S.plek] = begin + padCode(delen);
+  else return false;
+  savePaden(); return true;
+}
+/* Staat dit HTML-bestand in de vaste map, dan is het pad bekend. */
+async function raadPad(){
+  if (!MAP || paden[MAP.name] || location.protocol !== 'file:') return;
+  const p = leesPad(location.href.split(/[?#]/)[0]); if (!p) return;
+  const [begin, delen] = p, bestand = delen.pop();
+  if (delen[delen.length - 1] !== MAP.name || !await toegang(false, MAP)) return;
+  try { await MAP.getFileHandle(bestand); paden[MAP.name] = begin + padCode(delen); savePaden(); } catch(e) { /* een andere map met dezelfde naam */ }
+}
+function wordAdres(pad){
+  const eigen = paden[[S.plek, S.map].filter(Boolean).join('/')], basis = eigen || (S.plek && S.map && paden[S.plek] ? paden[S.plek] + '/' + padCode([S.map]) : '');
+  return basis ? 'ms-word:ofe|u|' + basis + '/' + padCode(pad.split('/')) : '';
+}
+function docLink(pad, tekst = padTekst(pad)){
+  const u = wordAdres(pad);
+  return u ? `<a href="${esc(u)}" data-doc="${esc(pad)}">${esc(tekst)}</a>` : `<button type="button" class="linkknop" data-act="openDoc" data-doc="${esc(pad)}">${esc(tekst)}</button>`;
+}
+const docRegel = pad => `<strong>${docLink(pad)}</strong><br>Klik op de naam om het bestand te openen en te bewerken in Word. Lukt dat niet: <button type="button" class="linkknop" data-act="openKopie" data-doc="${esc(pad)}">open een kopie</button> (wijzigingen in een kopie komen niet in de map).`;
+/* Bij een eindproduct staan de bewaarde versies altijd onder de knop. */
+function versieRegel(id, behalve){
+  const lijst = isProduct(id) && inMap() ? versies(plekVan(id)).filter(k => k !== behalve) : [];
+  return lijst.length ? `<div class="versies help">${behalve ? 'Eerdere versies' : 'Bewaarde versies'}: ${lijst.slice(0, 6).map(k => docLink(k, k.split('/').pop())).join(' · ')}${lijst.length > 6 ? ` · en nog ${lijst.length - 6} in de map` : ''}</div>` : '';
+}
+function toonVersies(){ if (isProduct(current.id)) $$('#main .bewaard').forEach(el => { if (!$('.flags', el) || el.dataset.voor !== plekVan(current.id)) el.innerHTML = versieRegel(current.id); }); }
 
 /* Eén plek voor alles wat naar de map gaat; geeft true als het gelukt is. */
 async function inDeMap(werk){
@@ -3135,9 +3244,11 @@ async function inDeMap(werk){
 /* Gemeten: het Word-bestand maken kost in de browser enkele milliseconden. Duurt het daarna lang, dan houdt de browser
    of de werkplek de download vast voor een controle (SmartScreen, virusscanner, downloadbeleid). Dat ligt buiten de pagina,
    dus de werkbank zegt eerlijk hoe snel zij klaar was en wijst de snelle wegen. */
+const downloadNaam = (id, st = stempel()) => isProduct(id) ? `${slug()}-${metStempel(plekVan(id).split('/').pop().replace(/^00 /, ''), st)}` : `${slug()}-${id}.docx`;
 async function wordKnop(){
   const begin = performance.now();
-  const id = current.id, bytes = docxBytes(toolDoc(id), inMap() ? (plekVan(id).includes('/') ? '../' : '') : undefined), naam = `${slug()}-${id}.docx`;
+  const id = current.id, product = isProduct(id), vast = plekVan(id), st = stempel();
+  const bytes = docxBytes(toolDoc(id), inMap() ? (vast.includes('/') ? '../' : '') : undefined), naam = downloadNaam(id, st);
   const blob = () => new Blob([bytes], {type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
   if (!inMap()){
     const ok = await saveFile(naam, blob());
@@ -3153,9 +3264,10 @@ async function wordKnop(){
   await inDeMap(async dir => {
     /* De klok loopt alleen tijdens het schrijven, niet tijdens de toestemmingsvraag. */
     const begin = performance.now();
-    pad = await zetBestand(dir, plekVan(id), bytes);
+    pad = product ? await zetVersie(dir, metStempel(vast, st), bytes) : await zetBestand(dir, vast, bytes);
     const sec = (performance.now() - begin) / 1000, traag = sec > 5;
-    meldBewaard(`Opgeslagen (${sec < 0.1 ? 'minder dan 0,1' : sec.toLocaleString('nl-NL', {maximumFractionDigits:1})} sec): <strong>${esc(padTekst(pad))}</strong>${traag ? '<br>Zo lang wachten komt waarschijnlijk doordat je computer elk nieuw bestand controleert. Kopieer voor Word gaat daar niet doorheen.' : ''}`, traag ? '' : 'good');
+    meldBewaard(`Opgeslagen (${sec < 0.1 ? 'minder dan 0,1' : sec.toLocaleString('nl-NL', {maximumFractionDigits:1})} sec): ${docRegel(pad)}${traag ? '<br>Zo lang wachten komt waarschijnlijk doordat je computer elk nieuw bestand controleert. Kopieer voor Word gaat daar niet doorheen.' : ''}`, traag ? '' : 'good');
+    $$('#main .bewaard').forEach(el => el.insertAdjacentHTML('beforeend', versieRegel(id, pad)));
     toast('Opgeslagen in je map');
   });
   if (!pad) meldBewaard('Niet in de map opgeslagen. <button class="btn small" data-act="toch">Download in plaats daarvan</button>', 'bad');
@@ -3239,7 +3351,29 @@ function openUitMap(i){
 
 Object.assign(ACTIONS, {
   docx(){ wordKnop(); },
-  toch(){ saveFile(`${slug()}-${current.id}.docx`, makeDocx(toolDoc(current.id))); },
+  /* Eerste keer: vraag het pad van de map, daarna is elke naam een gewone link naar het echte bestand. */
+  openDoc(b){
+    $$('#padvraag').forEach(el => el.remove());
+    const vak = document.createElement('div'); vak.id = 'padvraag'; vak.className = 'item';
+    vak.innerHTML = `<label for="in-pad"><strong>Eenmalig: waar staat deze map op je computer?</strong></label>
+      <span class="help">De browser vertelt de werkbank dat niet. Zoek in Verkenner de map <strong>${esc([S.plek, S.map].filter(Boolean).join(' › '))}</strong>, klik er rechts op, kies <strong>Als pad kopiëren</strong> en plak het hier. Het pad blijft in deze browser.</span>
+      <input id="in-pad" placeholder="C:\\Users\\…\\${esc(S.map || 'map')}"><div class="btns"><button type="button" class="btn small primary" data-act="padKlaar" data-doc="${esc(b.dataset.doc)}">Open in Word</button><button type="button" class="btn small" data-act="openKopie" data-doc="${esc(b.dataset.doc)}">Open een kopie</button></div>`;
+    (b.closest('strong') || b).insertAdjacentElement('afterend', vak); $('#in-pad').focus();
+  },
+  padKlaar(b){
+    if (!zetPad($('#in-pad').value)) return toast(`Dit pad hoort niet bij dit dossier. Het moet de map “${S.map}” bevatten, bijvoorbeeld C:\\Users\\naam\\Documents\\${[S.plek, S.map].filter(Boolean).join('\\')}.`, 10000);
+    const pad = b.dataset.doc; $('#padvraag').remove();
+    $$('#main [data-act="openDoc"]').forEach(el => el.outerHTML = docLink(el.dataset.doc, el.textContent));
+    const link = $$('#main a[data-doc]').find(a => a.dataset.doc === pad); if (link) link.click();
+  },
+  async openKopie(b){
+    const delen = b.dataset.doc.split('/'), naam = delen.pop();
+    let bytes = null;
+    try { if (await toegang(true)){ let dir = await zoekDossierMap(); for (const x of delen) dir = dir && await dir.getDirectoryHandle(x); bytes = dir && await leesBestand(dir, naam); } } catch(e) { /* dan de melding hieronder */ }
+    if (!bytes) return toast(`“${naam}” staat niet (meer) in de map van dit dossier.`, 8000);
+    if (await saveFile(naam, new Blob([bytes], {type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}))) toast('De kopie staat in je downloads (Ctrl+J). Wil je wijzigingen in het dossier houden, bewaar haar dan met Opslaan als in de map.', 12000);
+  },
+  toch(){ saveFile(downloadNaam(current.id), makeDocx(toolDoc(current.id))); },
   async kiesVasteMap(){
     const gekozen = await kiesMap();
     if (gekozen === false) return toast('Je werkplek laat geen map kiezen. Je dossiers blijven in deze browser; bewaar ze met Download als zip.', 9000);
@@ -3345,7 +3479,7 @@ async function werkWordBij(dir, d){
   if (S !== d) return 0;
   let aantal = 0;
   for (const [pad, bytes] of folderFiles()){
-    if (!pad.endsWith('.docx') || pad.startsWith(BRONMAP)) continue;
+    if (!pad.endsWith('.docx') || pad.startsWith(BRONMAP) || PRODUCTPADEN.includes(pad)) continue; /* een versie van een eindproduct blijft zoals ze is */
     const nu = vingerafdruk(bytes), delen = pad.split('/'), vol = delen.pop(), stam = vol.slice(0, -5);
     for (let n = 1; n <= 30; n++){
       const naam = (n > 1 ? `${stam} ${n}` : stam) + '.docx', sleutel = [...delen, naam].join('/');

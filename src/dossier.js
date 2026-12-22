@@ -82,12 +82,29 @@ const kop = () => ['p', `Dossier: ${S.d.naam || 'zonder naam'}${S.d.team ? ' · 
 function answerBlocks(id){ const a = String(get(`t.${id}.antwoord`) || '').trim(); return a ? [['h2','Antwoord van de AI-tool (nog te controleren)'], ...mdToBlocks(a)] : []; }
 /* Formulieren zijn eindproducten: daar komt geen AI-antwoord in, en de consultatieversie krijgt geen werkregel. */
 const isForm = key => key === 'werk' || key === 'consultatie';
+/* ---------- eindproducten: schone tekst en gedateerde versies ----------
+   De producten van "Eén bron, veel formats" gaan de deur uit. Herkomstlabels horen daar niet in; in de werkbank en het
+   dossieroverzicht blijven ze staan. Gele gaten blijven ook in het document: die moeten opvallen. */
+const HERKOMST = '\\[(?:[SB]\\d+|bron \\d+|aannames?|keuze)(?:(?:[,;:]| blz| p| en | [SB]\\d)[^\\[\\]\\n]*)?\\]';
+const SCHOON = [new RegExp('[ \\t]*\\((?:zie |bron(?:nen)?: ?)?' + HERKOMST + '(?:[,;]? ?' + HERKOMST + ')*\\)', 'gi'), new RegExp('[ \\t]*' + HERKOMST, 'gi'),
+  /[ \t]*\((?:zie |bron(?:nen)?: ?)?(?:https?:\/\/|www\.|doi:|10\.\d{4,9}\/)[^\s()]*(?:\([^\s()]*\)[^\s()]*)*\)/gi, /[ \t]*\(bron(?:nen)?:[^()\n]*\)/gi];
+const schoneRegel = r => /^\s*bron(nen)?:\s/i.test(r) ? '' : SCHOON.reduce((t, re) => t.replace(re, ''), r).replace(/^[ \t]+(?=\S)/, m => /^\s/.test(r) ? m : '');
+/* Een regel die alleen uit een verwijzing bestond, verdwijnt helemaal. */
+const schoneTekst = s => String(s ?? '').split('\n').map(r => [r, schoneRegel(r)]).filter(([r, n]) => n.trim() || !r.trim()).map(x => x[1]).join('\n');
+const schoon = blocks => blocks.map(([k, v, extra]) => [k, k === 'table' ? v.map(r => r.map(schoneTekst)) : k === 'ul' ? v.map(schoneTekst).filter(x => x.trim()) : schoneTekst(v), extra]);
+const SCHOONUITLEG = '<span class="help">Verwijzingen zoals [S1, p. 2] en labels als [aanname] en [keuze] zie je alleen hier. In het Word-document staan ze niet; gele gaten wel.</span>';
+const isProduct = id => id === 'bron' || id === 'formulier';
+/* JJJJMMDD-HH-MM, plaatselijke tijd */
+function stempel(t = new Date()){ const n = x => String(x).padStart(2, '0'); return `${t.getFullYear()}${n(t.getMonth() + 1)}${n(t.getDate())}-${n(t.getHours())}-${n(t.getMinutes())}`; };
+const metStempel = (pad, st) => st ? pad.replace(/\.docx$/, ` ${st}.docx`) : pad;
+
 function toolDoc(id){
   const [title, ...rest] = TOOLS[id].report();
   const publiek = (id === 'formulier' && get('t.formulier.variant') === 'ic') || (id === 'bron' && get('t.bron.format') === 'consultatie');
   const form = id === 'formulier' || (id === 'bron' && isForm(get('t.bron.format')));
   const line = publiek ? (S.voorbeeld ? [['p', 'VERZONNEN VOORBEELD']] : []) : [kop()];
-  return [title, ...line, ...rest, ...(form ? [] : answerBlocks(id))];
+  const uit = [title, ...line, ...rest, ...(form ? [] : answerBlocks(id))];
+  return isProduct(id) ? schoon(uit) : uit;
 }
 
 /* Reken op een kopie, zodat opslaan niets aan het dossier verandert. */
@@ -98,24 +115,27 @@ function onCopy(fn){
 }
 function dossierDocs(){
   return onCopy(() => { const docs = MAPPEN.flatMap(([map, items]) => items.map(([naam, src]) => {
-    let blocks, filled;
+    let blocks, filled; const product = src.startsWith('f:');
     if (src.startsWith('f:')){
       const key = src.slice(2), format = FORMATS[key];
       filled = format.velden.some(v => S.d[v]);
       blocks = format.blocks();
       if (key !== 'consultatie') blocks.splice(1, 0, kop()); else if (S.voorbeeld) blocks.splice(1, 0, ['p', 'VERZONNEN VOORBEELD']);
       if (!isForm(key) && get('t.bron.format') === key) blocks.push(...answerBlocks('bron'));
+      blocks = schoon(blocks);
     } else {
       filled = FILLED[src]() || answerBlocks(src).length > 0;
       blocks = filled ? toolDoc(src) : [['h1', naam], kop(), ['p', `[ONTBREEKT: nog niet ingevuld. Vul hulpmiddel ${TOOLS[src].nr} in de werkbank in en sla opnieuw op]`]];
     }
-    return {map, naam, blocks, filled, gaten:(blocksToText(blocks).match(/\[ONTBREEKT/g) || []).length};
+    return {map, naam, product, blocks, filled, gaten:(blocksToText(blocks).match(/\[ONTBREEKT/g) || []).length};
   }));
     const notes = answerBlocks('formulier');
     if (notes.length) docs.push({map:'06 Voorkeursoptie', naam:'AI-opmerkingen bij het formulier', blocks:[['h1','AI-opmerkingen bij het formulier'], kop(), ...notes], filled:true, gaten:0});
     return docs;
   });
 }
+/* De eindproducten: hiervan wordt nooit een versie overschreven. */
+const PRODUCTPADEN = MAPPEN.flatMap(([map, items]) => items.filter(x => x[1].startsWith('f:')).map(([naam]) => map ? `${map}/${naam}.docx` : `00 ${naam}.docx`));
 const docStatus = d => !d.filled ? 'nog leeg' : d.gaten ? `ingevuld, ${d.gaten} ${d.gaten === 1 ? 'gat' : 'gaten'}` : 'ingevuld';
 function overviewDoc(docs){
   return [['h1', 'Dossieroverzicht: ' + (S.d.naam || 'zonder naam')], kop(),
@@ -128,11 +148,13 @@ function overviewDoc(docs){
 let skipEmpty = false, lastSaved = '';
 /* Windows-veilige naam: geen verboden tekens, geen punt of spatie aan het eind, geen gereserveerde namen (CON, NUL, COM1 …). */
 const veilig = s => { const n = String(s).replace(/[\\/:*?"<>|#%&{}\[\]\x00-\x1f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60).replace(/[. ]+$/, '').replace(/^\.+/, '') || 'Dossier'; return /^(con|prn|aux|nul|com[0-9¹²³]|lpt[0-9¹²³])(\..*)?$/i.test(n) ? n + ' dossier' : n; };
-function folderFiles(metPad = true){
+const docPad = d => d.map ? `${d.map}/${d.naam}.docx` : `00 ${d.naam}.docx`;
+/* st: tijdstempel voor de eindproducten; zonder stempel houden alle documenten hun vaste naam. */
+function folderFiles(metPad = true, st = ''){
   const docs = dossierDocs().filter(d => d.filled || !skipEmpty);
   const bron = bronnen().filter(x => x.file).map(x => [BRONMAP + bestandsNaam(x.r, x.i), x.file.bytes]);
   const files = [['00 Dossieroverzicht.docx', docxBytes(overviewDoc(docs), '', metPad)], ...bron,
-    ...docs.map(d => [d.map ? `${d.map}/${d.naam}.docx` : `00 ${d.naam}.docx`, docxBytes(d.blocks, d.map ? '../' : '', metPad)])];
+    ...docs.map(d => [d.product ? metStempel(docPad(d), st) : docPad(d), docxBytes(d.blocks, d.map ? '../' : '', metPad)])];
   /* Zo herkent de werkbank na uitpakken welke bestanden niet in Word zijn aangepast. */
   const geschreven = Object.fromEntries(files.map(([pad, data]) => [pad, vingerafdruk(data)]));
   return [...files, ['werkbestand.json', new TextEncoder().encode(werkbestandTekst({...S, geschreven}))]];
@@ -147,19 +169,20 @@ async function writeFolder(){
   let aantal = 0;
   const gelukt = await inDeMap(async dir => {
     await laadBestanden();
-    const files = folderFiles().filter(f => f[0] !== 'werkbestand.json');
-    for (const [pad, data] of files){ toast(`Bezig met opslaan: ${aantal + 1} van ${files.length}`, 600000); await zetBestand(dir, pad, data); aantal++; }
+    const st = stempel(), vast = new Map(PRODUCTPADEN.map(p => [metStempel(p, st), p]));
+    const files = folderFiles(true, st).filter(f => f[0] !== 'werkbestand.json');
+    for (const [pad, data] of files){ toast(`Bezig met opslaan: ${aantal + 1} van ${files.length}`, 600000); if (!vast.has(pad)) await zetBestand(dir, pad, data); else if (!await zelfdeVersie(dir, vast.get(pad), data)) await zetVersie(dir, pad, data); aantal++; }
     S.wordAchter = false;
     toast('Dossier opgeslagen in je map');
   });
   if (gelukt){ lastSaved = `Opgeslagen: ${aantal + 1} bestanden in ${[S.plek, S.map].filter(Boolean).join(' › ')}.`; render(); }
 }
 async function zipFolder(){
-  const root = veilig(S.d.naam || 'Dossier');
+  const root = veilig(S.d.naam || 'Dossier'), st = stempel();
   await laadBestanden();
   /* Stukken die alleen in de dossiermap staan, zitten niet in deze zip; daar dan ook geen link naar. */
-  const bytes = zipBytes(folderFiles(false).map(([p, data]) => [root + '/' + p, data]));
-  if (await saveFile(`${slug()}-dossier.zip`, new Blob([bytes], {type:'application/zip'}))){
+  const bytes = zipBytes(folderFiles(false, st).map(([p, data]) => [root + '/' + p, data]));
+  if (await saveFile(`${slug()}-dossier-${st}.zip`, new Blob([bytes], {type:'application/zip'}))){
     lastSaved = `Zip gemaakt met de map “${root}”. Pak hem uit om de mappen te krijgen (in Windows: rechtsklik, Alles uitpakken).`;
     persist(true); render();
   }
@@ -168,19 +191,21 @@ async function zipFolder(){
 function renderOpslaan(){
   const docs = dossierDocs(), shown = docs.filter(d => d.filled || !skipEmpty);
   const root = veilig(S.d.naam || 'Dossier'), pick = canPickFolder();
-  const file = (name, status, cls) => `<li><span>${esc(name)}</span>${status ? ` <span class="tag ${cls}">${status}</span>` : ''}</li>`;
-  const tree = `<ul class="tree"><li><strong>${esc(root)}/</strong><ul>${file('00 Dossieroverzicht.docx')}${shown.filter(x => !x.map).map(x => file('00 ' + x.naam + '.docx', docStatus(x), !x.filled ? '' : x.gaten ? 'warn' : 'good')).join('')}
-    ${MAPPEN.filter(m => m[0]).map(([map]) => { const d = shown.filter(x => x.map === map); const n = map.startsWith('02') ? reports().filter(r => r.bestand).length : 0; return d.length || n ? `<li><strong>${esc(map)}/</strong><ul>${d.map(x => file(x.naam + '.docx', docStatus(x), !x.filled ? '' : x.gaten ? 'warn' : 'good')).join('')}${n ? file('Bronnen/', n === 1 ? '1 document' : n + ' documenten', '') : ''}</ul></li>` : ''; }).join('')}
+  /* Wat al in de map staat, is een link naar de laatste versie. */
+  const doc = d => file(docPad(d).split('/').pop(), docStatus(d), !d.filled ? '' : d.gaten ? 'warn' : 'good', inMap() && versies(docPad(d))[0]);
+  const file = (name, status, cls, pad) => `<li><span>${pad ? docLink(pad, pad.split('/').pop()) : esc(name)}</span>${status ? ` <span class="tag ${cls}">${status}</span>` : ''}</li>`;
+  const tree = `<ul class="tree"><li><strong>${esc(root)}/</strong><ul>${file('00 Dossieroverzicht.docx', '', '', inMap() && versies('00 Dossieroverzicht.docx')[0])}${shown.filter(x => !x.map).map(doc).join('')}
+    ${MAPPEN.filter(m => m[0]).map(([map]) => { const d = shown.filter(x => x.map === map); const n = map.startsWith('02') ? reports().filter(r => r.bestand).length : 0; return d.length || n ? `<li><strong>${esc(map)}/</strong><ul>${d.map(doc).join('')}${n ? file('Bronnen/', n === 1 ? '1 document' : n + ' documenten', '') : ''}</ul></li>` : ''; }).join('')}
     ${file('werkbestand.json', 'om later verder te werken', '')}</ul></li></ul>`;
   return `<style>.tree,.tree ul{list-style:none;margin:0;padding-left:0}.tree ul{padding-left:18px;border-left:1px solid var(--line);margin-left:4px}.tree li{padding:2px 0;overflow-wrap:anywhere}</style>
   <div class="toolhead"><h1>Sla je dossier op als Word</h1><p>Elke stap van het Beleidskompas wordt een map met Word-documenten. Wat nog ontbreekt, is in Word geel gemarkeerd.</p></div>
   <div class="cols"><section class="panel"><h2>Opslaan</h2>
-    ${pick ? `<div class="btns"><button class="btn primary" data-act="writeFolder">${doelMap() ? 'Bewaar in de map van dit dossier' : 'Kies een plek en bewaar'}</button></div><span class="help">Het dossier heeft daar een eigen map. Heb je een bestand in Word aangepast, dan blijft het staan en komt de nieuwe versie ernaast.</span>${dossierMapRegel()}` : ''}
+    ${pick ? `<div class="btns"><button class="btn primary" data-act="writeFolder">${doelMap() ? 'Bewaar in de map van dit dossier' : 'Kies een plek en bewaar'}</button></div><span class="help">Het dossier heeft daar een eigen map. Het formulier, de beslisnota en de andere eindproducten krijgen datum en tijd in de naam; een eerdere versie blijft altijd staan. Heb je een ander bestand in Word aangepast, dan blijft het staan en komt de nieuwe versie ernaast.</span>${dossierMapRegel()}` : ''}
     <div class="btns"><button class="btn${pick ? '' : ' primary'}" data-act="zipFolder">Download als zip</button></div>
     <span class="help">${pick ? 'Lukt een map kiezen niet op je werkplek, gebruik dan de zip.' : 'De zip bevat de mappenstructuur. Pak hem uit in je map beleidskompas. Rechtstreeks in die map opslaan kan met het losse HTML-bestand in Edge of Chrome.'}</span>
     <label style="display:flex;gap:8px"><input type="checkbox" data-act="toggleSkip"${skipEmpty ? ' checked' : ''}> <span>Lege documenten overslaan</span></label>
     ${lastSaved ? flags([['good', esc(lastSaved)]]) : ''}
-    <span class="help">${pick ? 'Daarna houdt de werkbank deze documenten vanzelf bij, behalve wat je in Word hebt aangepast. ' : ''}Wijzigingen die je in Word maakt, komen niet terug in de werkbank.</span></section>
+    <span class="help">${pick ? 'Daarna houdt de werkbank de werkdocumenten vanzelf bij, behalve wat je in Word hebt aangepast. Van een eindproduct maak je zelf een nieuwe versie. ' : ''}Wijzigingen die je in Word maakt, komen niet terug in de werkbank.</span></section>
   <section class="panel"><h2>Dit komt erin</h2>${tree}</section></div>`;
 }
 

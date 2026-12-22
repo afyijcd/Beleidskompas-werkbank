@@ -66,7 +66,7 @@ async function werkWordBij(dir, d){
   if (S !== d) return 0;
   let aantal = 0;
   for (const [pad, bytes] of folderFiles()){
-    if (!pad.endsWith('.docx') || pad.startsWith(BRONMAP)) continue;
+    if (!pad.endsWith('.docx') || pad.startsWith(BRONMAP) || PRODUCTPADEN.includes(pad)) continue; /* een versie van een eindproduct blijft zoals ze is */
     const nu = vingerafdruk(bytes), delen = pad.split('/'), vol = delen.pop(), stam = vol.slice(0, -5);
     for (let n = 1; n <= 30; n++){
       const naam = (n > 1 ? `${stam} ${n}` : stam) + '.docx', sleutel = [...delen, naam].join('/');

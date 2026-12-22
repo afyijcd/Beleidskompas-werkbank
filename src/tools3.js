@@ -33,7 +33,7 @@ TOOLS.bron = {
   view(){
     return `<div class="cols"><div class="stack"><section class="panel">${fld('Welk product?','t.bron.format',{type:'select',options:Object.entries(FORMATS).map(([k,f]) => [k, f.naam])})}<div id="out-hint"></div></section>
         <section class="panel"><h2>Vul aan</h2><div id="out-fields" class="stack"></div></section></div>
-      <section class="panel"><h2>Concept</h2>${exportButtons()}<div class="stack" id="out-doc"></div></section></div>`;
+      <section class="panel"><h2>Concept</h2>${exportButtons()}${SCHOONUITLEG}<div class="stack" id="out-doc"></div></section></div>`;
   },
   update(){
     const f = fmt(), key = get('t.bron.format'), box = $('#out-fields');

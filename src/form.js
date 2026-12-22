@@ -196,7 +196,7 @@ TOOLS.formulier = {
     const field = (v, [k, sub]) => `<div class="field">${sub ? `<label for="fm-${k}">${sub}</label>` : ''}<textarea id="fm-${k}" data-k="d.${k}" rows="3"${sub ? '' : ` aria-label="${esc(v.v)}"`}></textarea><div class="onder"><button class="btn small" data-act="nvt" data-f="${k}">Zet n.v.t.</button></div></div>`;
     return `<div class="varianten" role="group" aria-label="Versie van het formulier">${Object.entries(FORM).map(([k, f]) => `<button class="tab" data-act="variant" data-v="${k}" aria-pressed="${k === key}">${f.kort}</button>`).join('')}</div>
     <section class="panel formkop"><p style="margin:0">${F.uitleg}</p><div id="out-progress"></div>
-      ${exportButtons('<button class="btn" data-act="autofill">Vul lege vakken uit de hulpmiddelen</button>' + ext(F.bron, 'Officieel formulier'))}</section>
+      ${exportButtons('<button class="btn" data-act="autofill">Vul lege vakken uit de hulpmiddelen</button>' + ext(F.bron, 'Officieel formulier'))}${SCHOONUITLEG}</section>
     ${F.secties.map(s => `<section class="blok" id="sec-${s.id}"><div class="blokkop"><span class="stapnr">${blokInhoud(s.nr ? String(s.nr) : 'mensen')}</span><h2>${esc(s.titel)}</h2><span class="teller" data-sec="${s.id}"></span></div><div class="blokinhoud">
       <p class="lees">${ext(s.link, 'Uitleg op kcbr.nl')} <span aria-hidden="true">·</span> Hulpmiddelen: ${s.tools.map(t => `<a href="#${t}">${esc(TOOLS[t].kort)}</a>`).join(', ')}</p>
       ${s.vragen.map(v => `${v.kopje ? `<h3>${esc(v.kopje)}</h3>` : ''}<div class="vraag"><p class="vraagtekst">${v.l ? `<span class="letter">${v.l}</span>` : ''}<span>${esc(v.v)}</span></p>${v.f.map(f => field(v, f)).join('')}</div>`).join('')}
