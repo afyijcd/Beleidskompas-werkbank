@@ -53,6 +53,14 @@ Noteer per regel: ✅ werkt, ❌ werkt niet (met foutmelding of schermafdruk), o
 | 21 | Typ iets in de startscan en wacht vijf seconden. | Bovenaan staat "Automatisch opgeslagen" met map en tijd. In Verkenner heeft `werkbestand.json` die tijd. | |
 | 22 | Bewaar een Word-document, laat het open staan in Word, typ iets in de werkbank en wacht een halve minuut. | Het geopende document verandert niet en er komt geen kopie bij. Word geeft geen foutmelding. | |
 
+## Eindproducten openen en versies
+
+| # | Stap | Verwacht | Uitkomst |
+|---|---|---|---|
+| 23 | Ga naar **19. Eén bron, veel formats**, kies Beslisnota en klik **Bewaar Word in je map**. Klik op de naam van het document, plak het pad van de map en klik **Open in Word**. | De browser vraagt eventueel of Word mag openen. Word opent het bestand uit de map (kijk bij Bestand > Info naar de locatie). Noteer je Word-versie als het niet lukt. | |
+| 24 | Pas iets aan, sla op en sluit Word. Klik na een minuut weer **Bewaar Word in je map**. | Er staat een tweede bestand met een nieuwe datum en tijd. Je aangepaste versie is niet veranderd. | |
+| 25 | Klik **open een kopie**. | Er komt een kopie in Downloads. | |
+
 ## Terugmelden
 
 Stuur de ingevulde tabel terug, met de browserversie uit stap 1 en de schermafdrukken bij ❌. De tijden uit stap 8, 9 en 11 laten zien of trage downloads aan de werkplek liggen.

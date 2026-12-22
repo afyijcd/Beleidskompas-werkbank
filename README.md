@@ -58,7 +58,7 @@ De oude map blijft staan en wordt niet meer bijgewerkt. Kijk of de nieuwe klopt 
 Heeft je dossier een map, dan slaat de werkbank vanzelf op. Bovenaan staat waar en hoe laat dat voor het laatst is gebeurd.
 
 - **Je invoer** (`werkbestand.json`) gaat enkele seconden na het typen naar de map.
-- **Word-documenten die je al eerder hebt bewaard** worden na ongeveer 20 seconden rust bijgewerkt. Heb je een document in Word aangepast, staat het open of heb je het weggegooid, dan blijft de werkbank ervan af.
+- **Werkdocumenten in Word die je al eerder hebt bewaard** (dus niet de eindproducten) worden na ongeveer 20 seconden rust bijgewerkt. Heb je een document in Word aangepast, staat het open of heb je het weggegooid, dan blijft de werkbank ervan af.
 - **Een nieuw Word-document** maak je zelf, met **Bewaar Word in je map** of **Opslaan als Word**.
 - Heeft iemand anders het dossier in de map bijgewerkt, dan stopt het automatisch opslaan en kies jij wat er gebeurt. Er wordt niets overschreven.
 - Na een herstart van de browser kan die opnieuw om toestemming vragen. Dan staat bovenaan een knop. Tot die tijd staat je werk in de browser.
@@ -97,9 +97,10 @@ Daarnaast: het **Beleidskompasformulier** (de vragen van het Beleidskompas, met 
 
 ### Bronnen die je kunt aanklikken
 
-Verwijs in je tekst naar een bron met `[bron 2]` of `[bron 2, p. 5]` (het nummer uit **Rapporten vergelijken**), of met de labels van de agent, zoals `[S1]` en `[B3, p. 4]`. Onder het vak staat dan een link; in Word is de verwijzing zelf een link. Ook webadressen, DOI's en Kamerstuknummers (`32 011, nr. 138`) worden links.
+Verwijs in je tekst naar een bron met `[bron 2]` of `[bron 2, p. 5]` (het nummer uit **Rapporten vergelijken**), of met de labels van de agent, zoals `[S1]` en `[B3, p. 4]`. Onder het vak staat dan een link; in de werkdocumenten in Word is de verwijzing zelf een link. Ook webadressen, DOI's en Kamerstuknummers (`32 011, nr. 138`) worden links.
 
 - Vul bij **Rapporten vergelijken** het webadres of de DOI van een bron in.
+- In de **eindproducten** (het formulier, het consultatieformulier, de beslisnota, Beleidskeuzes uitgelegd en de memorie van toelichting) staan bronverwijzingen, `[aanname]` en `[keuze]` niet. Je ziet ze in de werkbank, in het dossieroverzicht en in de werkdocumenten per stap. Gele gaten blijven wel staan, en ook een webadres of Kamerstuknummer dat deel is van een zin.
 - Heeft een eigen stuk geen webadres, dan opent de link het bestand zelf. In Word werkt dat zolang het document in de dossiermap staat (pak een zip eerst uit).
 
 ## 5. Werken met je eigen AI-tool
@@ -114,7 +115,7 @@ Controleer vóór het plakken of er geen persoonsgegevens of vertrouwelijke info
 
 ### Of laat een agent het hele dossier voorbereiden
 
-Met de skill **beleidskompas-agent** in je AI-tool upload je een aanleiding (zoals een Kamermotie) en je stukken. De agent leest ze, zoekt gecontroleerde wetenschappelijke bronnen en levert een zip met alle Word-documenten en een `werkbestand.json` dat je in de werkbank opent. Bij elke regel staat waar die vandaan komt: jouw stuk, een bron, een aanname of een keuze. Wat ontbreekt, is geel.
+Met de skill **beleidskompas-agent** in je AI-tool upload je een aanleiding (zoals een Kamermotie) en je stukken. De agent leest ze, zoekt gecontroleerde wetenschappelijke bronnen en levert een zip met alle Word-documenten en een `werkbestand.json` dat je in de werkbank opent. Bij elke regel staat waar die vandaan komt: jouw stuk, een bron, een aanname of een keuze. Wat ontbreekt, is geel. In de eindproducten staan die labels niet.
 
 Let op: hierbij gaan je stukken **wel** naar de AI-tool. Gebruik een tool die je organisatie heeft goedgekeurd en deel alleen wat daar mag. De werkbank zelf blijft zonder AI werken. De skill werkt ook in ChatGPT, Microsoft 365 Copilot, Gemini en Mistral: zie [uploaden per tool](docs/skill-per-tool.md). Een ingevuld voorbeeld met openbare stukken staat in [`agent/voorbeeld`](agent/voorbeeld/invulling.json).
 
@@ -124,9 +125,16 @@ Kies in het menu **Opslaan als Word** (of op het overzicht **Sla op als Word-map
 
 - **Bewaar in de map van dit dossier** zet alle Word-documenten in de dossiermap, één map per vraag. Rechts zie je wat erin komt.
 - Wat nog ontbreekt, staat in Word **geel** gemarkeerd.
-- Heb je een document al in Word aangepast? Dan blijft jouw versie staan en komt de nieuwe versie ernaast. Wijzigingen in Word komen niet terug in de werkbank.
+- **Eindproducten** krijgen datum en tijd in de naam, zoals `Beslisnota 20261222-14-05.docx`. Elke keer dat je bewaart, komt er een versie bij; een eerdere wordt nooit overschreven of bijgewerkt. Is er niets veranderd, dan maakt Opslaan als Word geen nieuwe versie.
+- Heb je een ander document al in Word aangepast? Dan blijft jouw versie staan en komt de nieuwe versie ernaast. Wijzigingen in Word komen niet terug in de werkbank.
 - **Download als zip** gebruik je als je werkplek geen map laat kiezen.
 - Per hulpmiddel kun je ook direct één document bewaren met **Bewaar Word in je map**, of **Kopieer voor Word** en plakken met Ctrl+V.
+
+### Een document openen vanuit de werkbank
+
+Klik na het bewaren op de naam van het document. De eerste keer vraagt de werkbank waar de map op je computer staat, want de browser vertelt dat niet: klik in Verkenner rechts op de map, kies **Als pad kopiëren** en plak het. Daarna opent elke naam het echte bestand in Word en komen je wijzigingen in de map. Het pad blijft in je browser.
+
+Dit gebruikt een Word-link die Microsoft alleen voor webadressen beschrijft; op een schijf werkt hij niet in elke versie van Word. Lukt het niet, kies dan **open een kopie**. Wat je in een kopie wijzigt, komt niet vanzelf in de map.
 
 Duurt het opslaan of downloaden lang? Dan controleert de beveiliging van je werkplek het bestand. De werkbank zelf is binnen een fractie van een seconde klaar. Wacht even, of gebruik Kopieer voor Word.
 
@@ -178,6 +186,7 @@ Consultatie, uitvoeringstoets en toetsing lopen tegelijk. Zonder regeling, uitvo
 | “Overzetten is niet gelukt” | Je dossier staat nog op de oude plek. Sluit Word en probeer het opnieuw, of kies een andere map. |
 | De map van het dossier is verplaatst of weg | Kies opnieuw een map; de werkbank maakt de mappen weer aan. |
 | Je dossier is weg na het wissen van de browsergeschiedenis | Open het via **Open bestaand dossier** uit je map of uit `werkbestand.json`. |
+| Een klik op een document opent Word niet | Kies **open een kopie**, of open het bestand vanuit Verkenner. |
 | Downloaden duurt lang | Dat is de scan van je werkplek. Wacht even of gebruik Kopieer voor Word. |
 
 De werkbank is getest met een nagebootste verkenner en nagebootste werkplekbeperkingen, nog niet op een echte Windows-rijkswerkplek. Help je mee testen? Gebruik [de testchecklist](docs/testchecklist-werkplek.md) en stuur je bevindingen via Feedback.
@@ -220,6 +229,7 @@ python3 tests/test_dossier.py
 python3 tests/test_planning.py
 python3 tests/test_links.py       # Node nodig
 python3 tests/test_download.py
+python3 tests/test_versies.py
 python3 tests/test_werkplek.py
 python3 tests/test_agent.py       # Node nodig
 python3 tests/test_pakket.py      # Node nodig
