@@ -744,6 +744,97 @@
      "wie": "gemeenten",
      "belang": "Verantwoordelijk voor de inzameling van huishoudelijk afval [S2]",
      "hoe": "Eerste gesprek [keuze]"
+    },
+    {
+     "groep": "Maatschappelijk middenveld",
+     "rol": "indirect",
+     "wie": "organisaties voor milieu en voor gezondheid",
+     "belang": "Minder afval, zonder dat vapen gewoner wordt [aanname]",
+     "hoe": "Uitnodigen als het voorstel concreet is [keuze]"
+    },
+    {
+     "groep": "Andere ministeries",
+     "rol": "direct",
+     "wie": "VWS en IenW",
+     "belang": "VWS gaat over tabak, IenW over afval en batterijen [aanname]",
+     "hoe": "Vanaf het begin samen optrekken [keuze]"
+    },
+    {
+     "groep": "Uitvoeringsorganisaties",
+     "rol": "direct",
+     "wie": "Stichting OPEN, afvalinzamelaars",
+     "belang": "Moeten het inzamelen regelen en betalen [aanname]",
+     "hoe": "Eerste gesprek [keuze]"
+    },
+    {
+     "groep": "Caribisch Nederland",
+     "rol": "",
+     "wie": "",
+     "belang": "[ONTBREEKT: geldt de maatregel daar ook? Na te vragen bij de wetgevingsjurist]",
+     "hoe": ""
+    },
+    {
+     "groep": "Rechtspraak",
+     "rol": "nvt",
+     "wie": "",
+     "belang": "Geen extra zaken van betekenis verwacht [aanname]",
+     "hoe": ""
+    },
+    {
+     "groep": "ICT-dienstverleners",
+     "rol": "nvt",
+     "wie": "",
+     "belang": "Er is nog geen nieuw systeem voorzien [aanname]",
+     "hoe": ""
+    },
+    {
+     "groep": "Internationale gremia",
+     "rol": "kennis",
+     "wie": "Europese Commissie en de lidstaten met een verbod",
+     "belang": "De Commissie beoordeelde de nationale verboden van vijf lidstaten [B8; B9; B10; B11; B12]",
+     "hoe": "Navragen hoe het daar werkt [keuze]"
+    },
+    {
+     "groep": "(Wetgevings)juristen",
+     "rol": "kennis",
+     "wie": "wetgevingsjurist van het eigen departement",
+     "belang": "Grondslag van de innameplicht en ruimte in het EU-recht [aanname]",
+     "hoe": "Vragenlijst uit nr. 13 voorleggen [keuze]"
+    },
+    {
+     "groep": "FEZ-collega’s",
+     "rol": "kennis",
+     "wie": "",
+     "belang": "Kosten van toezicht en voorlichting zijn nog niet bekend [aanname]",
+     "hoe": "Raming vragen bij de uitgewerkte optie [keuze]"
+    },
+    {
+     "groep": "CIO-office",
+     "rol": "nvt",
+     "wie": "",
+     "belang": "Pas nodig als er een nieuw systeem komt [aanname]",
+     "hoe": ""
+    },
+    {
+     "groep": "Gedragsdeskundigen",
+     "rol": "kennis",
+     "wie": "",
+     "belang": "Weten of gemak en afstand echt de doorslag geven [aanname]",
+     "hoe": "Vragen uit nr. 11 voorleggen [keuze]"
+    },
+    {
+     "groep": "Kennisdirectie",
+     "rol": "kennis",
+     "wie": "",
+     "belang": "Hulp bij de nulmeting van branden [aanname]",
+     "hoe": "Kennisvragen uit nr. 7 delen [keuze]"
+    },
+    {
+     "groep": "Communicatieafdeling",
+     "rol": "kennis",
+     "wie": "",
+     "belang": "Uitleg over inleveren zonder vapen aantrekkelijk te maken [aanname]",
+     "hoe": "Betrekken bij de keuze voor voorlichting [keuze]"
     }
    ]
   },
@@ -759,6 +850,30 @@
      "vraag": "Waarom leveren gebruikers lege vapes niet in?",
      "stand": "bekend",
      "bekend": "Afstand en gemak zijn de belangrijkste drempels [B2, p. 35]"
+    },
+    {
+     "vraag": "Hoeveel vapes komen in het huishoudelijk restafval terecht?",
+     "stand": "deels",
+     "bekend": "Naar schatting 5,3 miljoen in 2025; alleen huishoudelijk restafval [B7, p. 17]",
+     "waar": "Sorteeranalyse van volgend jaar"
+    },
+    {
+     "vraag": "Leveren mensen meer in als er inleverbakken zijn?",
+     "stand": "deels",
+     "bekend": "63% van de ondervraagde jongeren zegt van wel; dat is wat mensen zeggen, niet wat ze doen [B2, p. 30-31]",
+     "waar": "Proef in enkele gemeenten"
+    },
+    {
+     "vraag": "Wat gebeurt er na een verbod?",
+     "stand": "deels",
+     "bekend": "Brits onderzoek gaat over de periode vóór het verbod [B3; B4]",
+     "waar": "Onderzoek van na de invoering in het Verenigd Koninkrijk, België en Frankrijk"
+    },
+    {
+     "vraag": "Waarom daalde het aantal vapes in het restafval in 2025?",
+     "stand": "gat",
+     "bekend": "Het rapport noemt geen oorzaak [B7]",
+     "waar": "Opsteller van de sorteeranalyse en Stichting OPEN"
     }
    ]
   },
@@ -768,6 +883,34 @@
      "onderwerp": "Unierechtelijke verplichtingen",
      "speelt": "ja",
      "vraag": "Welke ruimte laat de Tabaksproductenrichtlijn voor een innameplicht, en verschilt dat van de ruimte voor een nationaal verbod [B1]?"
+    },
+    {
+     "onderwerp": "Grondwet en hoger recht",
+     "speelt": "misschien",
+     "vraag": "Raakt een innameplicht het eigendomsrecht of de vrijheid van ondernemerschap van verkooppunten? [aanname]",
+     "antwoord": "",
+     "wie": ""
+    },
+    {
+     "onderwerp": "Algemene rechtsbeginselen",
+     "speelt": "misschien",
+     "vraag": "Is het evenredig dat een winkel ook vapes moet innemen die elders of illegaal zijn gekocht? [aanname]",
+     "antwoord": "",
+     "wie": ""
+    },
+    {
+     "onderwerp": "Algemene nationale wetgeving",
+     "speelt": "ja",
+     "vraag": "Mag een winkel een verboden smaakvape innemen en bewaren, gezien het voorgenomen verbod op voorraad? [B1]",
+     "antwoord": "",
+     "wie": ""
+    },
+    {
+     "onderwerp": "Ontwerpen van wet- en regelgeving",
+     "speelt": "ja",
+     "vraag": "Past de innameplicht in een bestaande regeling, en biedt de wet daarvoor een grondslag? [aanname]",
+     "antwoord": "",
+     "wie": ""
     }
    ]
   },
@@ -779,6 +922,232 @@
      "nul": "ongeveer 6% [B2, p. 14]",
      "streef": "",
      "bron": "[ONTBREEKT: databron, na te vragen bij Stichting OPEN]"
+    },
+    {
+     "doel": "Minder vapes in het restafval",
+     "indicator": "aantal vapes in het huishoudelijk restafval",
+     "nul": "5,3 miljoen in 2025, schatting [B7, p. 17]",
+     "streef": "",
+     "bron": "Jaarlijkse sorteeranalyse [B7]",
+     "moment": "Elk jaar [keuze]",
+     "wie": ""
+    },
+    {
+     "doel": "Minder branden door vapes",
+     "indicator": "aantal branden met een vape als oorzaak",
+     "nul": "[ONTBREEKT: nulmeting]",
+     "streef": "",
+     "bron": "Het Rijk houdt dit nu niet bij [S2]",
+     "moment": "Beginnen met een nulmeting voor de start [keuze]",
+     "wie": ""
+    }
+   ]
+  },
+  "doelen": {
+   "list": [
+    {
+     "niveau": "strategisch",
+     "doel": "Lege vapes komen veilig bij een inleverpunt terecht in plaats van in het restafval [keuze]",
+     "indicator": "Aantal vapes in het huishoudelijk restafval",
+     "nul": "5,3 miljoen in 2025, schatting [B7, p. 17]",
+     "streef": "[ONTBREEKT: streefwaarde, politieke keuze]",
+     "jaar": "",
+     "bw": ""
+    },
+    {
+     "niveau": "specifiek",
+     "doel": "Een groter deel van de vapes wordt ingeleverd [keuze]",
+     "indicator": "Percentage gebruikers dat inlevert bij een bak voor batterijen of elektronica",
+     "nul": "ongeveer 6% [B2, p. 14]",
+     "streef": "[ONTBREEKT: streefwaarde en jaar, te kiezen met Stichting OPEN]",
+     "jaar": "",
+     "bw": ""
+    },
+    {
+     "niveau": "specifiek",
+     "doel": "Minder branden door vapes bij inzameling en verwerking [keuze]",
+     "indicator": "Aantal branden met een vape als oorzaak",
+     "nul": "[ONTBREEKT: nulmeting, het Rijk houdt dit niet bij]",
+     "streef": "[ONTBREEKT: streefwaarde]",
+     "jaar": "",
+     "bw": ""
+    },
+    {
+     "niveau": "gedrag",
+     "doel": "Gebruikers bewaren de lege vape en leveren hem in [keuze]",
+     "indicator": "Percentage dat de vape bij het restafval of in een prullenbak gooit",
+     "nul": "73% [B2, p. 14]",
+     "streef": "[ONTBREEKT: streefwaarde]",
+     "jaar": "",
+     "bw": ""
+    }
+   ]
+  },
+  "gedrag": {
+   "list": [
+    {
+     "groep": "Vapende jongeren en jongvolwassenen",
+     "gewenst": "De lege vape bewaren en inleveren [keuze]",
+     "huidig": "De meesten gooien hem bij het restafval; ongeveer 14% bewaart hem en weet niet waar hij heen moet [B2, p. 14]",
+     "rem": "Afstand (47%) en gemak (21%) [B2, p. 35]",
+     "duw": "Een bak op plekken waar zij al komen [B2]",
+     "weet": "Durft wie illegaal koopt, in te leveren bij een winkel? [aanname]"
+    },
+    {
+     "groep": "Verkooppunten van vapes",
+     "gewenst": "Elke vape innemen, ook als die ergens anders is gekocht [keuze]",
+     "huidig": "[ONTBREEKT: hoeveel verkooppunten nu al innemen]",
+     "rem": "Extra werk en brandrisico in de winkel [aanname]",
+     "duw": "Een veilige bak en vaste ophaalmomenten [aanname]",
+     "weet": "Wat hebben kleine winkels nodig om dit vol te houden? [aanname]"
+    }
+   ]
+  },
+  "uitvoeringslessen": {
+   "list": [
+    {
+     "bron": "CE Delft, inzamelsystemen voor lege vapes [B2]",
+     "jaar": "2025",
+     "instrument": "Statiegeld op legale vapes",
+     "onderwerp": "effecten",
+     "knelpunt": "Een groot deel van de vapes is illegaal en valt buiten het systeem [B2]",
+     "les": "Kies een systeem waarbij ook illegaal gekochte vapes welkom zijn [B2]"
+    },
+    {
+     "bron": "CE Delft, inzamelsystemen voor lege vapes [B2]",
+     "jaar": "2025",
+     "instrument": "Inleverbakken",
+     "onderwerp": "kosten",
+     "knelpunt": "Ongeveer € 100 per inleverlocatie per jaar is mogelijk te weinig [B2, p. 20]",
+     "les": "Reken de kosten per locatie door voordat de plicht ingaat [aanname]"
+    },
+    {
+     "bron": "Onderzoek bij afvalinstallaties in Japan [B5]",
+     "jaar": "2024",
+     "instrument": "Gescheiden inzameling van batterijen",
+     "onderwerp": "toerusting",
+     "knelpunt": "Batterijen ontbranden vooral bij pletten en versnipperen [B5]",
+     "les": "Regel ook wat er na het inleveren gebeurt: apart houden en niet pletten [B5]"
+    }
+   ]
+  },
+  "regeldruk": {
+   "list": [
+    {
+     "plicht": "Lege vapes innemen, ook als die elders zijn gekocht [keuze]",
+     "voor": "mkb",
+     "wijziging": "nieuw",
+     "handeling": "Vape aannemen en in de bak doen",
+     "aantal": "",
+     "keer": "",
+     "minuten": "",
+     "tarief": "",
+     "extra": "",
+     "duur": "jaarlijks",
+     "bron": "[ONTBREEKT: aantal en tijd, navragen bij winkels]"
+    },
+    {
+     "plicht": "Ingeleverde vapes brandveilig bewaren [aanname]",
+     "voor": "mkb",
+     "wijziging": "nieuw",
+     "handeling": "Bak plaatsen, controleren en legen",
+     "aantal": "",
+     "keer": "",
+     "minuten": "",
+     "tarief": "",
+     "extra": "",
+     "duur": "jaarlijks",
+     "bron": "[ONTBREEKT: aantal en tijd, navragen bij winkels]"
+    },
+    {
+     "plicht": "Ingeleverde vapes afgeven aan de inzamelaar [aanname]",
+     "voor": "mkb",
+     "wijziging": "nieuw",
+     "handeling": "Ophalen aanvragen en meegeven",
+     "aantal": "",
+     "keer": "",
+     "minuten": "",
+     "tarief": "",
+     "extra": "",
+     "duur": "jaarlijks",
+     "bron": "[ONTBREEKT: aantal en tijd, navragen bij winkels]"
+    }
+   ]
+  },
+  "oefengesprek": {
+   "rol": "Burger",
+   "situatie": "Verzonnen persoon: Sam is 19, koopt vapes via een kennis en gooit ze weg in de prullenbak op straat.",
+   "list": [
+    {
+     "vraag": "Wat doet u met een vape als die leeg is?",
+     "les": "",
+     "beter": ""
+    },
+    {
+     "vraag": "Hoe weet u waar een lege vape heen moet?",
+     "les": "",
+     "beter": ""
+    },
+    {
+     "vraag": "Wat zou het voor u makkelijker maken om hem in te leveren?",
+     "les": "",
+     "beter": ""
+    },
+    {
+     "vraag": "Waar komt u in een gewone week langs?",
+     "les": "",
+     "beter": ""
+    },
+    {
+     "vraag": "Hoe zou u het vinden om een lege vape in een winkel af te geven?",
+     "les": "",
+     "beter": ""
+    },
+    {
+     "vraag": "Wat zou een reden zijn om het niet te doen?",
+     "les": "",
+     "beter": ""
+    }
+   ]
+  },
+  "taal": {
+   "oud": "In 2025 belandden naar schatting 5,3 miljoen vapes in het huishoudelijk restafval, waarvan 3,4 miljoen wegwerpvapes, hetgeen brandgevaar en verlies van grondstoffen met zich meebrengt. Teneinde het inleveren te bevorderen, wordt voorgesteld verkooppunten te verplichten elke vape in te nemen, ongeacht waar deze is aangeschaft. Dit betreft een voorlopig voorstel waarover nog geen besluit is genomen.",
+   "nieuw": "In 2025 kwamen naar schatting 5,3 miljoen vapes bij het gewone huisvuil terecht. Daarvan waren er 3,4 miljoen wegwerpvapes. Dat geeft kans op brand. Ook gaan er grondstoffen verloren. We willen dat mensen lege vapes vaker inleveren. Daarom stellen we een plicht voor winkels en andere verkooppunten voor. Zij moeten elke vape innemen, ook als die ergens anders is gekocht. Dit is een voorlopig voorstel. Er is nog geen besluit genomen.",
+   "antwoord": "Dit is een samenvatting van omvang, probleem en voorkeursoptie uit dit dossier, bedoeld voor publieksinformatie [B7, p. 17] [S1] [keuze]."
+  },
+  "geheugen": {
+   "list": [
+    {
+     "datum": "2023-10-26",
+     "soort": "afspraak",
+     "wat": "De Kamer vraagt te onderzoeken of wegwerp-e-sigaretten verboden kunnen worden, en wil de uitkomsten horen",
+     "waarom": "Afvalbranden, veiligheid van werknemers en verlies van grondstoffen",
+     "wie": "Tweede Kamer",
+     "bron": "[S1]"
+    },
+    {
+     "datum": "2026-06-11",
+     "soort": "besluit",
+     "wat": "Geen nationaal verbod, wel inzet voor een Europees verbod en uitwerken van een innameplicht",
+     "waarom": "Een nationaal verbod is volgens het kabinet in beginsel in strijd met de Tabaksproductenrichtlijn",
+     "wie": "Kabinet",
+     "bron": "[B1]"
+    },
+    {
+     "datum": "",
+     "soort": "aanname",
+     "wat": "Ook wie illegaal koopt, levert in bij een winkel",
+     "waarom": "De voorkeursoptie werkt anders maar voor een klein deel van de vapes",
+     "wie": "Agent",
+     "bron": "[aanname]"
+    },
+    {
+     "datum": "",
+     "soort": "vraag",
+     "wat": "Hoeveel branden ontstaan door vapes?",
+     "waarom": "Zonder nulmeting is het effect op branden niet te laten zien",
+     "wie": "Taskforce Batterijbranden",
+     "bron": "Het Rijk houdt dit niet bij [S2]"
     }
    ]
   }

@@ -42,7 +42,15 @@ const K = JSON.parse(wb.doe(`JSON.stringify({
   kanaal:KANAAL, misgaat:Object.fromEntries(GEVOLG_MIS), dv:DV.map(d => d[1]), claim:CLAIM_CAT.map(c => c[0]),
   tegenspraak:Object.fromEntries(ROLLEN.flatMap(([id, naam, qs]) => qs.map((q, i) => [id + i, naam + ': ' + q]))), stand:ANTW.map(a => a[0]), hulpmiddelen:ORDER,
   lijsten:Object.fromEntries(Object.entries(RIJEN).map(([id, l]) => [id, Object.fromEntries(l.map(([k, , s, o]) => [k, s === 's' ? o.map(x => x[0]) : {n:'getal', d:'datum'}[s] || 'tekst']))])),
+  stappen:Object.fromEntries(ORDER.map(id => [id, [TOOLS[id].nr, TOOLS[id].titel]])), rollen:LOS.oefengesprek.rol,
   vasteRijen:VAST, los:Object.fromEntries(Object.entries(LOS).map(([id, o]) => [id, Object.keys(o)]))})`));
+/* Stappen die leeg mogen blijven zonder eigen uitleg. Elke andere stap is ingevuld of staat met reden in "overgeslagen". */
+K.magLeeg = {
+  verslag:'Er is geen verslag van een gesprek aangeleverd. Een gesprek verzint de agent niet.',
+  consultatie:'Er zijn geen reacties op een consultatie aangeleverd.',
+  adviezen:'Er zijn geen adviezen aangeleverd.',
+  coach:'Dit is een wegwijzer om zelf in te zoeken. Er valt niets in te vullen.'
+};
 if (alleenKeuzes){ console.log(JSON.stringify(K, null, 1)); process.exit(0); }
 
 /* ---------- controle ---------- */
@@ -53,7 +61,7 @@ const invoerPad = args[0];
 if (!invoerPad){ console.error('Gebruik: node maak_dossier.mjs invulling.json uitvoermap'); process.exit(2); }
 const inv = JSON.parse(fs.readFileSync(invoerPad, 'utf8'));
 const basis = path.dirname(path.resolve(invoerPad));
-const {stukken = [], bronnen = [], afgevallen = [], aandacht = [], d = {}, t = {}} = inv;
+const {stukken = [], bronnen = [], afgevallen = [], aandacht = [], overgeslagen = {}, d = {}, t = {}} = inv;
 const tekst = v => typeof v === 'string' ? v.trim() : '';
 const nummers = new Set([...stukken, ...bronnen].map(x => x.nr)), gebruikt = new Set();
 if (nummers.size !== stukken.length + bronnen.length) fouten.push('Een nummer van een stuk of bron komt dubbel voor.');
@@ -176,7 +184,33 @@ Object.entries(K.lijsten).forEach(([id, velden]) => {
     if (id === 'regeldruk' && ['aantal', 'keer', 'minuten', 'tarief', 'extra'].some(k => String(r[k] ?? '') !== '') && !uitStuk(r.bron)) fouten.push(`${w}: getallen zonder [S..] of [B..] in bron.`);
   });
 });
+/* Oefengesprek: vragen klaarzetten mag, een gespeeld gesprek als uitkomst opschrijven niet. */
+if (t.oefengesprek){
+  mag(t.oefengesprek.rol || '', ['', ...K.rollen], 't.oefengesprek.rol');
+  lijst(t.oefengesprek.list, 't.oefengesprek.list').forEach((r, i) => {
+    if (tekst(r.les)) fouten.push(`t.oefengesprek.list.${i}: laat les leeg; die vult de gebruiker in na het oefenen.`);
+    JSON.parse(wb.doe('JSON.stringify(vraagHints(__in))', r.beter || r.vraag || '')).forEach(h => letop.push(`t.oefengesprek.list.${i}: vraag is ${h}.`));
+  });
+}
+/* Begrijpelijke taal: dezelfde inhoud, dus ook dezelfde getallen. */
+if (t.taal && (tekst(t.taal.oud) || tekst(t.taal.nieuw))){
+  const getallen = v => new Set(tekst(v).match(/\d+(?:[.,]\d+)*/g) || []), a = getallen(t.taal.oud), b = getallen(t.taal.nieuw);
+  const anders = [...[...a].filter(x => !b.has(x)), ...[...b].filter(x => !a.has(x))];
+  if (!tekst(t.taal.oud) || !tekst(t.taal.nieuw)) fouten.push('t.taal: vul oud en nieuw allebei in.');
+  else if (anders.length) fouten.push(`t.taal: deze getallen staan maar in één van de twee teksten: ${anders.join(', ')}.`);
+  if (!labels(tekst(t.taal.antwoord), 't.taal.antwoord').length) fouten.push('t.taal.antwoord: schrijf welke tekst dit is, met herkomst.');
+}
 kent(t.taal, ['oud', 'nieuw', 'antwoord'], 't.taal'); kent(t.coach, ['stap', 'zoek', 'antwoord'], 't.coach');
+/* Elke genummerde stap is ingevuld, of er staat waarom niet. */
+const inhoud = v => typeof v === 'string' ? !!v.trim() : v && typeof v === 'object' ? Object.entries(v).some(([k, x]) => k !== 'antwoord' && inhoud(x)) : v !== undefined && v !== null;
+const vanzelf = ['rapporten', 'bron'], gevuldeStap = id => vanzelf.includes(id) || (K.lijsten[id] ? inhoud((t[id] || {}).list) : inhoud(t[id]));
+const legeStappen = K.hulpmiddelen.filter(id => !gevuldeStap(id)).sort((a, b) => K.stappen[a][0] - K.stappen[b][0]);
+Object.entries(overgeslagen).forEach(([id, reden]) => {
+  mag(id, K.hulpmiddelen, 'overgeslagen'); labels(tekst(reden), 'overgeslagen.' + id);
+  if (K.hulpmiddelen.includes(id) && gevuldeStap(id)) fouten.push(`overgeslagen.${id}: deze stap is wel ingevuld. Haal de reden weg.`);
+});
+const redenLeeg = id => tekst(overgeslagen[id]) || K.magLeeg[id] || '';
+legeStappen.filter(id => !redenLeeg(id)).forEach(id => fouten.push(`Nr. ${K.stappen[id].join(' ')} (t.${id}) is leeg. Vul de stap in, of zet de reden in "overgeslagen": {"${id}": "…"}.`));
 aandacht.forEach((a, i) => labels(tekst(a), 'aandacht.' + i));
 [...nummers].filter(n => !gebruikt.has(n)).forEach(n => letop.push(`${n} wordt nergens gebruikt.`));
 if (d.voorkeur && !/voorlopig/i.test(d.voorkeur)) letop.push('d.voorkeur: schrijf erbij dat dit een voorlopig voorstel is. De keuze is aan de gebruiker.');
@@ -207,7 +241,8 @@ T.rapporten = {...rap, vragen:rap.vragen || 'Wat is het probleem en hoe groot is
 /* Vaste groepen en onderwerpen die niet zijn ingevuld, horen er wel bij: als "nog te beoordelen". */
 Object.entries(K.vasteRijen).forEach(([id, [sleutel, namen]]) => { if (!T[id]) return; const l = T[id].list = T[id].list || [], leeg = Object.fromEntries(Object.keys(K.lijsten[id]).map(k => [k, ''])); namen.forEach(n => { if (!l.some(r => r[sleutel] === n)) l.push({...leeg, [sleutel]:n}); }); const plek = r => namen.includes(r[sleutel]) ? namen.indexOf(r[sleutel]) : namen.length; l.sort((a, b) => plek(a) - plek(b)); });
 if (T.consultatie) (T.consultatie.list || []).forEach((r, i) => { r.nr = i + 1; });
-if (aandacht.length) T.formulier = {...T.formulier, antwoord:'## Controleer dit eerst\n' + aandacht.map(a => '- ' + a).join('\n')};
+const formulierNota = [aandacht.length && '## Controleer dit eerst\n' + aandacht.map(a => '- ' + a).join('\n'), legeStappen.length && '## Stappen die leeg zijn gelaten\n' + legeStappen.map(id => `- Nr. ${K.stappen[id].join(' ')}: ${redenLeeg(id)}`).join('\n')].filter(Boolean).join('\n\n');
+if (formulierNota) T.formulier = {...T.formulier, antwoord:formulierNota};
 if (T.bundelen) T.extra = {...T.extra, genoemd:(T.extra || {}).genoemd || [...new Set(T.bundelen.list.flatMap(e => e.items.map(i => i.th)))]};
 const S = {v:1, voorbeeld:false, gemaakt:true, edited:true, dirty:false, id:'d' + Date.now().toString(36) + 'agent', d:{...d}, t:T};
 
@@ -223,11 +258,14 @@ const uit = wb.doe(`(() => {
 const Sd = JSON.parse(wb.doe('JSON.stringify(S.d)'));
 const perVak = Object.entries(K.velden).filter(([k]) => tekst(Sd[k]) && !['team', 'aanleidingType'].includes(k)).map(([k, l]) => { const x = new Set(labels(Sd[k], k)); return [l, [...x].filter(n => n[0] === 'S').join(', '), [...x].filter(n => n[0] === 'B').join(', '), x.has('aanname') ? 'ja' : '', x.has('keuze') ? 'ja' : '']; });
 const leeg = Object.entries(K.velden).filter(([k]) => !tekst(Sd[k])).map(([, l]) => l);
+const punten = id => { const l = ((t[id] || {}).list || (t[id] || {}).items || []), vast = K.vasteRijen[id]; if (vast) return `Ingevuld: ${vast[1].filter(n => l.some(r => r[vast[0]] === n)).length} van ${vast[1].length} vaste onderdelen`; return 'Ingevuld' + (Array.isArray(l) && l.length ? `: ${l.length} ${l.length === 1 ? 'punt' : 'punten'}` : ''); };
+const stapRijen = [['Nr.', 'Stap', 'Stand'], ...[...K.hulpmiddelen].sort((a, b) => K.stappen[a][0] - K.stappen[b][0]).map(id => [String(K.stappen[id][0]), K.stappen[id][1], id === 'bron' ? 'Vult zich vanzelf uit het dossier' : gevuldeStap(id) ? punten(id) : 'Leeg. ' + redenLeeg(id)])];
 const blokken = [['h1', 'Lees eerst: herkomst en bronnen'],
   ['p', 'Dit dossier is ingevuld door een AI-agent en is een concept. Controleer het voordat je het gebruikt of deelt.'],
   ['h2', 'Zo lees je de labels'], ['ul', ['[S1, p. 2]: komt uit jouw stuk 1, bladzijde 2.', '[B1]: komt uit bron 1, gevonden op internet.', '[aanname]: inschatting van de agent, zonder bron.', '[keuze]: een voorstel waarover jij of de politiek beslist.', 'Geel gemarkeerd: dit ontbreekt nog.']],
   ['note', 'In het formulier, de beslisnota, de memorie van toelichting, Beleidskeuzes uitgelegd en het consultatieformulier staan de labels niet. Je ziet ze in de werkbank, in het dossieroverzicht en in de werkdocumenten per stap.'],
   ...(aandacht.length ? [['h2', 'Controleer dit eerst'], ['ul', aandacht]] : []),
+  ['h2', 'Wat is per stap ingevuld?'], ['table', stapRijen, [8, 34, 58]],
   ['h2', 'Jouw stukken'], ['table', stukRijen, [8, 47, 10, 35]],
   ['h2', 'Bronnen van internet'], ...(bronnen.length ? [['table', bronRijen, [6, 40, 13, 11, 18, 12]]] : [['p', 'Geen bronnen gebruikt.']]),
   ...(afgevallen.length ? [['h2', 'Gevonden, maar niet gebruikt'], ['table', afvalRijen, [55, 45]]] : []),
@@ -245,4 +283,5 @@ fs.writeFileSync(doel + '.zip', vm.runInContext('zipBytes(__files)', wb.ctx));
 
 console.log(`\n${files.length} bestanden in ${doel}\nZip: ${doel}.zip\n`);
 for (const x of uit.docs) console.log(`${x.filled ? 'gevuld' : 'LEEG  '}  ${String(x.gaten).padStart(2)} gaten  ${x.map ? x.map + '/' : ''}${x.naam}`);
+console.log('\nLege stappen:' + (legeStappen.map(id => `\n- Nr. ${K.stappen[id].join(' ')}: ${redenLeeg(id)}`).join('') || ' geen'));
 console.log('\nLege vakken: ' + (leeg.join('; ') || 'geen'));

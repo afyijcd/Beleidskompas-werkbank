@@ -12,8 +12,8 @@ for naam, sub in (('beleidskompas-agent.zip', ''), ('beleidskompas-agent-map.zip
     r = run('python3', m / 'scripts/maak_werkbestand.py', inv, tmp / 'wb.json'); assert r.returncode == 0, r.stdout + r.stderr
     een, twee = json.loads((tmp / 'wb.json').read_text()), json.loads(next((tmp / 'uit').glob('*/werkbestand.json')).read_text())
     assert een['t'] == twee['t'], [k for k in twee['t'] if een['t'].get(k) != twee['t'][k]]; print(naam, 'Python: zelfde hulpmiddelen als Node')
-    slecht = json.loads(inv.read_text()); slecht['d']['probleem'] = 'Zonder herkomst.'; slecht['bronnen'][2]['doi'] = '10.1101/1'; (tmp / 's.json').write_text(json.dumps(slecht))
-    r = run('python3', m / 'scripts/maak_werkbestand.py', tmp / 's.json', tmp / 's2.json'); assert r.returncode and 'geen herkomst' in r.stdout and 'preprint' in r.stdout
+    slecht = json.loads(inv.read_text()); slecht['d']['probleem'] = 'Zonder herkomst.'; slecht['bronnen'][2]['doi'] = '10.1101/1'; slecht['t'].pop('gedrag'); (tmp / 's.json').write_text(json.dumps(slecht))
+    r = run('python3', m / 'scripts/maak_werkbestand.py', tmp / 's.json', tmp / 's2.json'); assert r.returncode and 'geen herkomst' in r.stdout and 'preprint' in r.stdout and 'Nr. 11 Gedragsvoorzet' in r.stdout
 fouten = []
 with sync_playwright() as p:
     b = p.chromium.launch(); pg = b.new_page(); pg.on('pageerror', lambda e: fouten.append(str(e))); pg.goto((root / 'dist/beleidskompas-werkbank.html').as_uri())

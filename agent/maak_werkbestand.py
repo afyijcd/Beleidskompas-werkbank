@@ -14,6 +14,17 @@ LABEL = re.compile(r'\[((?:[SB]\d+(?:, [^\];]+)?(?:; )?)+|aanname|keuze)\]')
 PREPRINT = re.compile(r'10\.(1101|64898|31234|21203|2139|48550|20944)/')
 fouten = []
 
+def inhoud(v):
+    if isinstance(v, str): return bool(v.strip())
+    if isinstance(v, dict): return any(k != 'antwoord' and inhoud(x) for k, x in v.items())
+    return any(map(inhoud, v)) if isinstance(v, list) else v is not None
+
+def lege_stappen(inv):
+    """[(id, naam, reden)] van elke genummerde stap die niet is ingevuld."""
+    t, over = inv.get('t', {}), inv.get('overgeslagen', {})
+    leeg = [i for i in K['hulpmiddelen'] if i not in ('rapporten', 'bron') and not inhoud(t.get(i, {}).get('list') if i in K['lijsten'] else t.get(i))]
+    return [(i, 'Nr. {} {}'.format(*K['stappen'][i]), str(over.get(i) or '').strip() or K['magLeeg'].get(i, '')) for i in sorted(leeg, key=lambda i: K['stappen'][i][0])]
+
 def controle(inv):
     d, t, stukken, bronnen = inv.get('d', {}), inv.get('t', {}), inv.get('stukken', []), inv.get('bronnen', [])
     nrs = [x.get('nr', '') for x in stukken + bronnen]
@@ -92,6 +103,21 @@ def controle(inv):
             if id == 'jurist' and r.get('antwoord') and not uit_stuk(r['antwoord']): fouten.append(w + '.antwoord: alleen wat een jurist echt heeft gezegd, met [S..].')
             if id == 'regeldruk' and any(str(r.get(k, '')) != '' for k in ('aantal', 'keer', 'minuten', 'tarief', 'extra')) and not uit_stuk(r.get('bron')): fouten.append(w + ': getallen zonder [S..] of [B..] in bron.')
 
+    oefen, taal = t.get('oefengesprek', {}), t.get('taal', {})
+    mag(oefen.get('rol') or '', [''] + K['rollen'], 't.oefengesprek.rol')
+    if any(r.get('les') for r in oefen.get('list', [])): fouten.append('t.oefengesprek: laat les leeg; die vult de gebruiker in na het oefenen.')
+    if taal.get('oud') or taal.get('nieuw'):
+        a, b = (set(re.findall(r'\d+(?:[.,]\d+)*', taal.get(k) or '')) for k in ('oud', 'nieuw'))
+        if not taal.get('oud') or not taal.get('nieuw'): fouten.append('t.taal: vul oud en nieuw allebei in.')
+        elif a != b: fouten.append('t.taal: deze getallen staan maar in één van de twee teksten: ' + ', '.join(sorted(a ^ b)) + '.')
+        if not labels(taal.get('antwoord'), 't.taal.antwoord'): fouten.append('t.taal.antwoord: schrijf welke tekst dit is, met herkomst.')
+    leeg = lege_stappen(inv)
+    for i, reden in inv.get('overgeslagen', {}).items():
+        mag(i, K['hulpmiddelen'], 'overgeslagen'); labels(reden, 'overgeslagen.' + i)
+        if i in K['hulpmiddelen'] and i not in [x[0] for x in leeg]: fouten.append(f'overgeslagen.{i}: deze stap is wel ingevuld. Haal de reden weg.')
+    for i, naam, reden in leeg:
+        if not reden: fouten.append(f'{naam} (t.{i}) is leeg. Vul de stap in, of zet de reden in "overgeslagen": {{"{i}": "…"}}.')
+
 def tabel(rijen):
     cel = lambda x: re.sub(r'\s*\n\s*', ' ', str(x or '')).replace('|', '/')
     r = ['| ' + ' | '.join(map(cel, x)) + ' |' for x in rijen]
@@ -115,7 +141,8 @@ def bouw(inv):
             l = t[id].setdefault('list', []); l += [{**dict.fromkeys(K['lijsten'][id], ''), sleutel: n} for n in namen if n not in [r.get(sleutel) for r in l]]
             l.sort(key=lambda r: namen.index(r[sleutel]) if r.get(sleutel) in namen else len(namen))
     for i, r in enumerate(t.get('consultatie', {}).get('list', [])): r['nr'] = i + 1
-    if inv.get('aandacht'): t['formulier'] = {**t.get('formulier', {}), 'antwoord': '## Controleer dit eerst\n' + '\n'.join('- ' + a for a in inv['aandacht'])}
+    nota = [kop + '\n' + '\n'.join('- ' + x for x in l) for kop, l in (('## Controleer dit eerst', inv.get('aandacht', [])), ('## Stappen die leeg zijn gelaten', [f'{n}: {r}' for _, n, r in lege_stappen(inv)])) if l]
+    if nota: t['formulier'] = {**t.get('formulier', {}), 'antwoord': '\n\n'.join(nota)}
     if t.get('bundelen'): t['extra'] = {'genoemd': list(dict.fromkeys(i['th'] for e in t['bundelen'].get('list', []) for i in e.get('items', []))), **t.get('extra', {})}
     return {'v': 1, 'voorbeeld': False, 'gemaakt': True, 'edited': True, 'dirty': False, 'id': f'd{int(time.time() * 1000):x}agent', 'd': inv['d'], 't': t}
 

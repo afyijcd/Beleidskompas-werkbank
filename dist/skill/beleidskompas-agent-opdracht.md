@@ -80,6 +80,7 @@ Maak buiten de repository een werkmap en schrijf `invulling.json`:
     "controle":{"via":"https://geopende-pagina","datum":"jjjj-mm-dd","klopt":true,"intrekking":"geen intrekking gevonden in Crossref"}}],
   "afgevallen": [{"titel":"…","url":"…","reden":"preprint, nog niet beoordeeld"}],
   "aandacht": ["Belangrijkste punten die de gebruiker eerst moet nakijken"],
+  "overgeslagen": {"gedrag":"waarom deze stap leeg is en wat er nodig is"},
   "d": {"naam":"korte naam van het dossier"},
   "t": {}
 }
@@ -93,7 +94,7 @@ Maak buiten de repository een werkmap en schrijf `invulling.json`:
 - `team`: alleen als het in de stukken staat.
 - Laat `opties`, `beleidstheorie`, `gevolgen`, `eisen` en `doenvermogen` weg als je de hulpmiddelen hieronder vult; het bouwprogramma leidt ze daaruit af.
 
-**`t`: de hulpmiddelen**
+**`t`: de hulpmiddelen.** Loop alle 27 genummerde stappen langs. Elke stap is ingevuld, of staat met reden in `overgeslagen`; anders stopt het bouwprogramma. Alleen `verslag`, `consultatie`, `adviezen` en `coach` mogen zonder reden leeg. `bron` (nr. 19) vult zich vanzelf.
 - `startscan`: `q` met elke vraag op ja, nee of onbekend. Gebruik onbekend bij twijfel. `soort`: wet, amvb of mr. `besluit` alleen als er een datum in de stukken staat.
 - `sessie`: `type`, `duur`, `start`, `actoren`. Kies de bijeenkomst die nu het meeste oplevert. Geen datum verzinnen.
 - `rapporten`: `vragen` (twee tot vier, één per regel) en `cel`: `{"0_S1":"bevinding met pagina"}`, met het vraagnummer vanaf 0. De lijst met stukken en bronnen vult het programma.
@@ -107,10 +108,12 @@ Maak buiten de repository een werkmap en schrijf `invulling.json`:
 - `tegenspraak.a`: alle achttien vragen, `{s, t}`. `s` is ja, deels of nee. Alleen ja als het antwoord een herkomst heeft.
 - `adviezen.list`: alleen adviezen die in een stuk staan: `{van, punt, uit}`, plus eventueel een conceptreactie. Geen besluit invullen.
 - **Lijsten** (elk `{"list":[{…}]}`, velden in de keuzelijst; elke rij heeft in minstens één tekstveld een label):
-  - Vul als het kan: `actoren` (alle groepen, soorten organisaties en geen personen), `kennisscan` (ook de gaten), `doelen`, `gedrag`, `jurist` (alleen vragen), `monitor`, `geheugen` (besluiten uit de stukken).
+  - Altijd: `actoren` (alle groepen, soorten organisaties en geen personen), `kennisscan` (ook de gaten), `doelen`, `gedrag`, `jurist` (alleen vragen), `monitor`, `geheugen` (besluiten uit de stukken).
   - Alleen uit stukken: `verslag` en `consultatie` (elke rij met `uit`: "S.."), `jurist.antwoord`, en `uitvoeringslessen` uit een stuk of bron. Haal persoonsgegevens uit reacties.
   - `regeldruk`: verplichtingen uit de voorgestelde regeling. Getallen alleen met `[S..]` of `[B..]` in `bron`; anders leeg.
-  - Laat `oefengesprek`, `taal` en `coach` weg; die zijn voor de gebruiker zelf.
+- `oefengesprek`: `rol`, `situatie` (een verzonnen persoon, zeg dat erbij) en `list` met vijf tot acht open, neutrale vragen in gewone taal (`vraag`). Laat `les` en `beter` leeg: oefenen doet de gebruiker, en het telt nooit als inbreng.
+- `taal`: `oud` is een stukje dossiertekst van vijf tot tien zinnen, zonder labels; `nieuw` is dezelfde tekst op B1, met dezelfde getallen, voorwaarden en uitzonderingen. Schrijf in `antwoord` welke tekst het is, met label.
+- `coach` (nr. 26) laat je weg: dat is een wegwijzer.
 - Bij elk hulpmiddel kan `antwoord` (tekst met ## en -) voor je eigen opmerkingen. Dat komt in Word onder "nog te controleren".
 
 Schrijf in gewoon Nederlands, taalniveau B1 waar het kan, met korte zinnen. Lees daarna alles terug als kritisch lezer: volgt het doel uit het probleem, pakt elke optie een genoemde oorzaak aan, en zijn cijfers overal gelijk?
@@ -131,7 +134,7 @@ Los elke FOUT op in de inhoud. Maak een fout nooit weg door een label of control
 Geef de zip en `werkbestand.json`. Bied ze aan als download. Bestaat de map `/mnt/project-files/`, zet ze dan in een eigen map onder `/mnt/project-files/dossiers/` en voeg ze bij je bericht. Schrijf kort:
 - het belangrijkste inzicht, zoals "de motie is al afgedaan";
 - drie tot vijf punten om eerst te controleren of te kiezen;
-- hoeveel stukken en bronnen zijn gebruikt, welke je niet helemaal las, en wat nog leeg is.
+- hoeveel stukken en bronnen zijn gebruikt, welke je niet helemaal las, en welke genummerde stappen leeg zijn en waarom.
 
 Is er alleen een werkbestand, zeg dan: open het in de werkbank en kies **Opslaan als Word** voor alle documenten.
 
@@ -141,7 +144,7 @@ Komen er later stukken bij, pas dan `invulling.json` aan en maak een nieuwe uitv
 
 ## Zonder bouwprogramma
 
-Maak zelf `werkbestand.json`: `{"v":1,"gemaakt":true,"voorbeeld":false,"edited":true,"d":{…},"t":{…}}` met dezelfde `d` en `t`. Zet stukken en bronnen in `t.rapporten.list` als `{"titel":"[S1] …","jaar":"2026","tekst":"kern","url":"https://…"}`, nummer `cel` op plaats in die lijst (`0_0`, `0_1`), en zet de bronnentabel in `t.rapporten.antwoord`. Zet `aandacht` in `t.formulier.antwoord`. Vul nu ook zelf `opties`, `beleidstheorie`, `gevolgen`, `eisen` en `doenvermogen` in `d`. Loop de vaste regels, de broncontrole en de keuzelijst zelf na. De gebruiker opent dit bestand in de werkbank en kiest **Opslaan als Word** voor alle documenten. Zeg dat de automatische controle niet is gedaan.
+Maak zelf `werkbestand.json`: `{"v":1,"gemaakt":true,"voorbeeld":false,"edited":true,"d":{…},"t":{…}}` met dezelfde `d` en `t`. Zet stukken en bronnen in `t.rapporten.list` als `{"titel":"[S1] …","jaar":"2026","tekst":"kern","url":"https://…"}`, nummer `cel` op plaats in die lijst (`0_0`, `0_1`), en zet de bronnentabel in `t.rapporten.antwoord`. Zet `aandacht` en de lege stappen met reden in `t.formulier.antwoord`. Vul nu ook zelf `opties`, `beleidstheorie`, `gevolgen`, `eisen` en `doenvermogen` in `d`. Loop de vaste regels, de broncontrole en de keuzelijst zelf na. De gebruiker opent dit bestand in de werkbank en kiest **Opslaan als Word** voor alle documenten. Zeg dat de automatische controle niet is gedaan.
 
 ## Keuzelijst
 
@@ -167,6 +170,7 @@ Neem sleutels en keuzes letterlijk over.
   - `regeldruk`: plicht, voor (burgers, bedrijven, mkb, professionals, anders), wijziging (nieuw, meer, minder, weg), handeling, aantal, keer, minuten, tarief, extra, duur (jaarlijks, eenmalig), bron
   - `monitor`: doel, indicator, nul, streef, bron, moment, wie
   - `consultatie`: tekst, soort (burger, bedrijf, organisatie, overheid, anders), toon (voor, tegen, gemengd), argument, uit
+  - `oefengesprek`: vraag; los: rol (Uitvoerder aan de balie, Mkb’er, Burger), situatie
   - `geheugen`: datum, soort (besluit, aanname, afspraak, vraag), wat, waarom, wie, bron
 
 ## Keuzelijst (keuzes.json)
@@ -611,6 +615,121 @@ Neem sleutels en keuzes letterlijk over.
    "bron": "tekst"
   }
  },
+ "stappen": {
+  "startscan": [
+   1,
+   "Startscan"
+  ],
+  "actoren": [
+   2,
+   "Actorenkaart"
+  ],
+  "sessie": [
+   3,
+   "Sessievoorbereiding"
+  ],
+  "verslag": [
+   4,
+   "Sessieverslag"
+  ],
+  "oefengesprek": [
+   5,
+   "Oefengesprek"
+  ],
+  "rapporten": [
+   6,
+   "Rapporten vergelijken"
+  ],
+  "kennisscan": [
+   7,
+   "Kennisscan met bronnen"
+  ],
+  "probleem": [
+   8,
+   "Probleemsparring en doelenboom"
+  ],
+  "claimcheck": [
+   9,
+   "Claimcheck: hoe weet je dit?"
+  ],
+  "doelen": [
+   10,
+   "Doelen aanscherpen"
+  ],
+  "gedrag": [
+   11,
+   "Gedragsvoorzet"
+  ],
+  "opties": [
+   12,
+   "Opties verbreden"
+  ],
+  "jurist": [
+   13,
+   "Vragen voor de jurist"
+  ],
+  "uitvoeringslessen": [
+   14,
+   "Uitvoeringslessen"
+  ],
+  "extra": [
+   15,
+   "Extra deskundige"
+  ],
+  "bundelen": [
+   16,
+   "Expertinbreng bundelen"
+  ],
+  "doenvermogen": [
+   17,
+   "Doenvermogencheck"
+  ],
+  "regeldruk": [
+   18,
+   "Regeldrukvoorzet"
+  ],
+  "bron": [
+   19,
+   "Eén bron, veel formats"
+  ],
+  "consistentie": [
+   20,
+   "Consistentiecheck"
+  ],
+  "tegenspraak": [
+   21,
+   "Tegenspraak vooraf"
+  ],
+  "taal": [
+   22,
+   "Begrijpelijke taal"
+  ],
+  "monitor": [
+   23,
+   "Monitorplan"
+  ],
+  "consultatie": [
+   24,
+   "Consultatie-analyse"
+  ],
+  "adviezen": [
+   25,
+   "Adviezen verwerken"
+  ],
+  "coach": [
+   26,
+   "Kompascoach: waar vind ik het?"
+  ],
+  "geheugen": [
+   27,
+   "Dossiergeheugen"
+  ]
+ },
+ "rollen": [
+  "Uitvoerder aan de balie",
+  "Mkb’er",
+  "Burger"
+ ],
  "vasteRijen": {
   "actoren": [
    "groep",
@@ -673,6 +792,12 @@ Neem sleutels en keuzes letterlijk over.
    "stap",
    "zoek"
   ]
+ },
+ "magLeeg": {
+  "verslag": "Er is geen verslag van een gesprek aangeleverd. Een gesprek verzint de agent niet.",
+  "consultatie": "Er zijn geen reacties op een consultatie aangeleverd.",
+  "adviezen": "Er zijn geen adviezen aangeleverd.",
+  "coach": "Dit is een wegwijzer om zelf in te zoeken. Er valt niets in te vullen."
  }
 }
 ```
