@@ -4,6 +4,8 @@ Voor een test op een echte Windows- of rijkswerkplek. Duurt ongeveer 20 minuten.
 
 Noteer per regel: ✅ werkt, ❌ werkt niet (met foutmelding of schermafdruk), of ⏱ met de gemeten tijd.
 
+**Stand 22 december 2026:** stap 1 tot en met 3 zijn per stap bevestigd. Voor de rest meldt de gebruiker in het algemeen dat het werkt; er zijn geen uitkomsten per stap, tijden of versienummers genoteerd.
+
 ## Voorbereiden
 
 | # | Stap | Verwacht | Uitkomst |
