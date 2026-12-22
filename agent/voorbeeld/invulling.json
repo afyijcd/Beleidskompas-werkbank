@@ -1,0 +1,592 @@
+{
+ "stukken": [
+  {
+   "nr": "S1",
+   "titel": "Motie Hagen en Van der Laan over een verbod op wegwerp-e-sigaretten (32 852, nr. 281)",
+   "jaar": "2023",
+   "url": "https://zoek.officielebekendmakingen.nl/kst-32852-281.pdf",
+   "kern": "Motie van 26 oktober 2023. De Kamer verzoekt de regering te onderzoeken of wegwerp-e-sigaretten verboden kunnen worden en de Kamer over de uitkomsten te informeren. De overwegingen noemen afvalbranden, veiligheid van werknemers en verlies van koper en lithium."
+  },
+  {
+   "nr": "S2",
+   "titel": "Antwoorden op Kamervragen over brandveiligheid in de afvalsector (Aanhangsel 2025-2026, nr. 2973)",
+   "jaar": "2026",
+   "url": "https://www.tweedekamer.nl/downloads/document?id=2026D41660",
+   "kern": "Antwoorden van 8 september 2026. Het Rijk houdt niet bij hoeveel afvalbranden er zijn. Voor batterijen geldt uitgebreide producentenverantwoordelijkheid, met oplopende inzameldoelen uit de Batterijverordening. Vapes komen in dit stuk niet voor."
+  }
+ ],
+ "bronnen": [
+  {
+   "nr": "B1",
+   "soort": "beleid",
+   "titel": "Kamerbrief onderzoeken sigarettenfilters, vapes en andere wegwerpplastics (32 011, nr. 138)",
+   "auteurs": "Minister van Klimaat en Groene Groei, mede namens VWS en IenW",
+   "jaar": 2026,
+   "uitgave": "Kamerstuk 32 011, nr. 138, 11 juni 2026",
+   "url": "https://zoek.officielebekendmakingen.nl/kst-32011-138.html",
+   "gelezen": "deels",
+   "kern": "Handelt de motie af. Een nationaal verbod op wegwerpvapes is volgens het kabinet in beginsel in strijd met de Tabaksproductenrichtlijn. Het kabinet pleit voor een Europees verbod en werkt aan een innameplicht voor verkooppunten.",
+   "beperking": "Beleidsstandpunt, geen onderzoek. Alleen het deel over vapes is gelezen.",
+   "controle": {
+    "via": "https://zoek.officielebekendmakingen.nl/kst-32011-138.html",
+    "datum": "2026-12-22",
+    "klopt": true,
+    "intrekking": "n.v.t. (Kamerstuk)"
+   }
+  },
+  {
+   "nr": "B2",
+   "soort": "kennisinstelling",
+   "titel": "Inzamelsystemen voor lege vapes. Onderzoek naar randvoorwaarden en effectiviteit om afval te verminderen",
+   "auteurs": "Schep, E., Bachaus, A., Bouwman, P. en Warringa, G.",
+   "jaar": 2025,
+   "uitgave": "CE Delft, publicatie 25.240230.079, in opdracht van Stichting OPEN",
+   "url": "https://cedelft.eu/wp-content/uploads/sites/2/2025/11/CE_Delft_240230_Inzamelsystemen_voor_lege_vapes_Def.pdf",
+   "gelezen": "deels",
+   "kern": "Schat 20 tot 40 miljoen vapes per jaar en een groot illegaal aandeel. 73% van de ondervraagde jongeren gooit vapes bij het restafval of in een gewone prullenbak. Statiegeld op legale vapes werkt weinig; een innameplicht met inleverbakken is praktisch haalbaar.",
+   "beperking": "Ongeveer 90 respondenten van 15 tot 25 jaar, wat mensen zeggen en niet wat ze doen. Opdrachtgever is de producentenorganisatie. Een verbod viel buiten het onderzoek.",
+   "controle": {
+    "via": "https://cedelft.eu/wp-content/uploads/sites/2/2025/11/CE_Delft_240230_Inzamelsystemen_voor_lege_vapes_Def.pdf",
+    "datum": "2026-12-22",
+    "klopt": true,
+    "intrekking": "n.v.t. (rapport)"
+   }
+  },
+  {
+   "nr": "B3",
+   "soort": "peerreviewed",
+   "titel": "Changes in vaping trends since the announcement of an impending ban on disposable vapes: A population study in Great Britain",
+   "auteurs": "Jackson, S.E., Shahab, L., Tattan-Birch, H., Buss, V. en Brown, J.",
+   "jaar": 2025,
+   "uitgave": "Addiction 120(9), 1876-1883",
+   "doi": "10.1111/add.70057",
+   "gelezen": "deels",
+   "kern": "Na de aankondiging van het Britse verbod daalde het aandeel vapers dat vooral wegwerpvapes gebruikt van 43,6% (januari 2024) naar 29,4% (januari 2025). Het totale aantal vapers bleef ongeveer gelijk.",
+   "beperking": "Brits onderzoek naar de aankondiging, niet naar het verbod zelf. Oorzaak en gevolg zijn niet bewezen. Twee auteurs kregen eerder geld van farmaceuten.",
+   "controle": {
+    "via": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12319654/",
+    "datum": "2026-12-22",
+    "klopt": true,
+    "intrekking": "geen intrekking vermeld op PubMed Central"
+   }
+  },
+  {
+   "nr": "B4",
+   "soort": "peerreviewed",
+   "titel": "Exploring the potential consequences of the disposable vape ban in the UK: A qualitative study with young adults who use disposable vapes",
+   "auteurs": "Carr, R.J., Alattar, S.W., Al-Rifai, L.A., Morfett, H. en Khouja, J.",
+   "jaar": 2026,
+   "uitgave": "PLOS Global Public Health 6(3), e0004686",
+   "doi": "10.1371/journal.pgph.0004686",
+   "gelezen": "deels",
+   "kern": "In interviews vóór het Britse verbod zeiden veel jongvolwassenen dat zij zouden overstappen op herlaadbare vapes. Sommigen noemden stoppen, illegale aankoop of overstappen op sigaretten.",
+   "beperking": "22 deelnemers, vooral studentes uit Bristol. Het gaat om voornemens, niet om gedrag.",
+   "controle": {
+    "via": "https://api.crossref.org/works/10.1371/journal.pgph.0004686",
+    "datum": "2026-12-22",
+    "klopt": true,
+    "intrekking": "geen intrekking gevonden in Crossref"
+   }
+  },
+  {
+   "nr": "B5",
+   "soort": "peerreviewed",
+   "titel": "Ignition and fire-related incidents caused by lithium-ion batteries in waste treatment facilities in Japan and countermeasures",
+   "auteurs": "Terazono, A., Oguchi, M., Akiyama, H., Tomozawa, H., Hagiwara, T. en Nakayama, J.",
+   "jaar": 2024,
+   "uitgave": "Resources, Conservation and Recycling 202, 107398",
+   "doi": "10.1016/j.resconrec.2023.107398",
+   "gelezen": "deels",
+   "kern": "Bij 11 Japanse afvalinstallaties waren lithium-ionbatterijen de oorzaak van 80 tot 90% van de ontbrandingen, vooral door pletten en versnipperen. Gescheiden inzameling en niet vermalen zijn de belangrijkste maatregelen.",
+   "beperking": "Kleine steekproef in Japan. Gaat over alle kleine apparaten met zulke batterijen, niet over vapes.",
+   "controle": {
+    "via": "https://api.crossref.org/works/10.1016/j.resconrec.2023.107398",
+    "datum": "2026-12-22",
+    "klopt": true,
+    "intrekking": "geen intrekking gevonden in Crossref"
+   }
+  },
+  {
+   "nr": "B6",
+   "soort": "peerreviewed",
+   "titel": "Up in smoke: Considerations for lithium-ion batteries in disposable e-cigarettes",
+   "auteurs": "Reid, H.T., Fordham, A., Rasha, L., Buckwell, M., Brett, D.J.L., Jervis, R. en Shearing, P.R.",
+   "jaar": 2023,
+   "uitgave": "Joule 7(12), 2749-2759",
+   "doi": "10.1016/j.joule.2023.11.008",
+   "gelezen": "samenvatting",
+   "kern": "Batterijen uit wegwerpvapes zijn herlaadbaar: in de test gingen zij 474 laadbeurten mee. Bij doorboren werd een cel 495 graden heet.",
+   "beperking": "Laboratoriumtest. Alleen de samenvatting is gelezen.",
+   "controle": {
+    "via": "https://api.crossref.org/works/10.1016/j.joule.2023.11.008",
+    "datum": "2026-12-22",
+    "klopt": true,
+    "intrekking": "geen intrekking gevonden in Crossref"
+   }
+  }
+ ],
+ "afgevallen": [
+  {
+   "titel": "Impact of the disposable vape ban in Great Britain: a representative interrupted time-series study 2022-2026",
+   "url": "https://www.medrxiv.org/content/10.64898/2026.06.09.26355241v1.full",
+   "reden": "Preprint, nog niet door vakgenoten beoordeeld. Wel het volgen waard: dit meet het effect van het verbod zelf."
+  },
+  {
+   "titel": "Lithium-Ion Batteries as Ignition Sources in Waste Treatment Processes (Processes, 2021)",
+   "url": "https://doi.org/10.3390/pr9010049",
+   "reden": "Peer-reviewed, maar de kans op brand rust op een aanname die de auteurs zelf niet kunnen onderbouwen."
+  }
+ ],
+ "aandacht": [
+  "De motie is al afgedaan met de Kamerbrief van 11 juni 2026 [B1]. Ga na of dit traject over iets anders moet gaan, zoals de innameplicht die in de brief is aangekondigd.",
+  "Een nationaal verbod is volgens het kabinet in beginsel in strijd met de Europese Tabaksproductenrichtlijn [B1]. Laat je wetgevingsjurist dit bevestigen.",
+  "De voorkeursoptie is een voorstel van de agent, geen besluit [keuze].",
+  "Alle cijfers over weggooigedrag komen uit één klein onderzoek onder ongeveer 90 jongeren [B2].",
+  "De Kamerbrief noemt een CE Delft-onderzoek in opdracht van IenW. Het hier gebruikte CE Delft-rapport is een ander onderzoek, voor Stichting OPEN [B1; B2].",
+  "Er is niet gesproken met deskundigen, uitvoerders of jongeren. Die inbreng ontbreekt."
+ ],
+ "d": {
+  "naam": "Wegwerpvapes in het afval",
+  "aanleidingType": "Kamermotie",
+  "aanleiding": "De Kamer vraagt de regering te onderzoeken of wegwerp-e-sigaretten verboden kunnen worden, en de Kamer over de uitkomsten te informeren [S1]\nHet kabinet heeft hierop gereageerd met de Kamerbrief van 11 juni 2026 [B1]",
+  "weten": "Een nationaal verbod is volgens het kabinet in beginsel in strijd met de Tabaksproductenrichtlijn; het kabinet pleit voor een Europees verbod [B1]\nHet kabinet wil verkooppunten verplichten gebruikte vapes in te nemen; dit moet nog worden uitgewerkt [B1]\nHet Rijk houdt niet bij hoeveel afvalbranden er zijn [S2]",
+  "belanghebbenden": "Vapegebruikers, vooral jongeren [B2]\nAfvalinzamelaars en afvalverwerkers en hun werknemers [S1; S2]\nVerkooppunten van vapes en producenten, verenigd in Stichting OPEN [B2]\nGemeenten, die verantwoordelijk zijn voor de inzameling van huishoudelijk afval [S2]\nToezichthouders: de ILT voor batterijen [S2] en de NVWA voor verkoop [aanname]",
+  "kennisdragers": "Taskforce Batterijbranden, met onder meer Stichting OPEN, Vereniging Afvalbedrijven en NVRD [S2]\nRIVM over het gebruik van vapes door jongeren [B1]\nCE Delft over inzamelsystemen [B2]\nTrimbos-instituut over inzamelen zonder vapen normaal te maken [B2]",
+  "betrekken": "Voorstel: eerst een gesprek met inzamelaars, verkooppunten en gemeenten, daarna gesprekken met jongeren [keuze]",
+  "probleem": "Lege wegwerpvapes komen in het restafval terecht, waardoor brandgevaar ontstaat en grondstoffen verloren gaan [S1; B2]",
+  "oorzaken": "Gebruikers gooien vapes bij het restafval omdat inleveren te ver of te veel moeite is [B2]\nVapes kunnen alleen bij specifieke afvalpunten worden ingeleverd [B1]\nEen groot deel van de vapes wordt illegaal verkocht en valt buiten de inzameling door producenten [B1; B2]\nDe ingebouwde batterij kan ontbranden als zij wordt geplet of versnipperd [B5]",
+  "gevolgenProbleem": "Branden in vuilniswagens en bij afvalverwerkers [S1; B1]\nGevaar voor werknemers in de afvalbranche [S1]\nKoper en lithium gaan verloren bij verbranding [S1; B1]",
+  "omvang": "Naar schatting 20 tot 40 miljoen vapes per jaar in Nederland [B2, p. 12]\n73% van de ondervraagde jongeren gooit de vape bij het restafval of in een gewone prullenbak; ongeveer 6% levert in bij een bak voor batterijen of elektronica [B2, p. 14]\nHoeveel afvalbranden door vapes ontstaan, is niet bekend: het Rijk houdt afvalbranden niet bij [S2]\n[ONTBREEKT: aantal branden met een vape als oorzaak, na te vragen bij de Taskforce Batterijbranden]",
+  "huidigBeleid": "Verkoop in supermarkten, horeca en op afstand is verboden, net als andere smaken dan tabak [B1]\nVoor batterijen geldt producentenverantwoordelijkheid; het inzameldoel voor draagbare batterijen is 63% uiterlijk eind 2027 en 73% uiterlijk eind 2030 [S2]\nNa het smaakjesverbod is een vijfde van de vapende jongeren gestopt en gebruikt twee vijfde minder, volgens het RIVM [B1]\nToch gebruikt 87% van de vapers een verboden vape of een vape uit een verboden kanaal [B1]",
+  "nuloptie": "Zonder nieuw beleid blijft het inleveren waarschijnlijk laag, omdat afstand en gemak de belangrijkste drempels zijn [B2, p. 35]\nEen Europees verbod kan het probleem later verkleinen, maar daar is geen datum voor [B1]",
+  "publiekBelang": "De schade komt terecht bij werknemers, inzamelaars en gemeenten, niet bij wie de vape weggooit of verkoopt [aanname]\nDe veiligheid van werknemers en zuinig omgaan met grondstoffen zijn de redenen die de Kamer noemt [S1]",
+  "doelStrategisch": "Lege vapes komen veilig bij een inleverpunt terecht in plaats van in het restafval [keuze]",
+  "doelSpecifiek": "Aandeel vapes dat bij een inleverpunt komt: van ongeveer 6% nu [B2, p. 14] naar [ONTBREEKT: streefwaarde en jaar, te kiezen met Stichting OPEN]\nAantal branden bij inzameling en verwerking door vapes: [ONTBREEKT: nulmeting en streefwaarde]",
+  "sdg": "SDG 12 (verantwoorde consumptie en productie), SDG 3 (gezondheid) en SDG 8 (veilig werk) [aanname]",
+  "randvoorwaarden": "De maatregel past binnen de Tabaksproductenrichtlijn [B1]\nInzamelen maakt vapen niet normaler of aantrekkelijker [B2, p. 5-6]\nHet innemen van verboden smaakvapes mag niet botsen met het voorgenomen verbod op voorraad daarvan [B1]",
+  "doelgroepen": "Vapende jongeren en jongvolwassenen [B2]\nVerkooppunten van vapes [B1]",
+  "doelgedrag": "Gebruikers bewaren de lege vape en leveren hem in [keuze]\nVerkooppunten nemen elke vape in, ook als die ergens anders is gekocht [keuze]",
+  "huidigGedrag": "De meeste gebruikers gooien de vape bij het restafval; ongeveer 14% bewaart hem en weet niet waar hij heen moet [B2, p. 14]\nMaar 26% koopt bij een officieel verkooppunt [B2, p. 12]",
+  "gedragsfactoren": "Afstand tot een inleverpunt (47%) en gemak (21%) zijn de belangrijkste drempels [B2, p. 35]\nWie illegaal koopt, kan terughoudend zijn om bij een winkel in te leveren [aanname]",
+  "aangrijpingspunten": "Inleveren dichterbij en makkelijker maken [B2]\nHet aanbod van wegwerpvapes verkleinen, vooral het illegale deel [B1; B2]\nBatterijen veiliger verwerken: niet pletten, eerder ontdekken [B5]",
+  "gedragStimuleren": "Een inleverbak op plekken waar jongeren al komen, haalt de drempel van afstand weg [B2]\nEen beloning verhoogt de bereidheid om in te leveren tot ongeveer 70%, maar is volgens het onderzoek financieel niet haalbaar [B2]",
+  "analysemethode": "Proef met inleverbakken in enkele gemeenten, met een sorteeranalyse van het restafval vooraf en achteraf [keuze]",
+  "voorkeur": "Voorlopig voorstel: een innameplicht voor verkooppunten met extra inleverbakken, samen met handhaving op illegale verkoop en inzet voor een Europees verbod [keuze]\nDit sluit aan bij de lijn in de Kamerbrief van 11 juni 2026 [B1]",
+  "instrumenten": "Regelgeving (innameplicht), voorziening (inleverbakken), voorlichting en handhaving [keuze]",
+  "doeltreffendheid": "63% van de ondervraagde jongeren zegt te willen inleveren bij een systeem met inleverbakken zonder beloning; wat mensen zeggen, is vaak hoger dan wat ze doen [B2, p. 30-31]",
+  "doelmatigheid": "Een systeem met inleverbakken is praktisch haalbaar; een retourpremie werkt beter maar is volgens het onderzoek te duur [B2]",
+  "finRijk": "[ONTBREEKT: kosten van toezicht en voorlichting, navragen bij FEZ en toezichthouder]",
+  "finSectoren": "Het onderzoek rekent met ongeveer € 100 per inleverlocatie per jaar uit producentenbijdragen, mogelijk te weinig [B2, p. 20]\n[ONTBREEKT: kosten voor verkooppunten]",
+  "uitvoering": "De registratie van verkooppunten geldt sinds 1 juli 2026 en kan de basis zijn voor de innameplicht [B1]\nVerkooppunten, inzamelaars en Stichting OPEN moeten het uitvoeren [aanname]\n[ONTBREEKT: uitvoeringstoets]",
+  "regeldruk": "Verkooppunten krijgen extra handelingen: innemen, brandveilig bewaren en afgeven [aanname]\n[ONTBREEKT: berekening van de regeldruk]",
+  "toezicht": "Zonder aanpak van de illegale markt blijft elk inzamelsysteem beperkt [B2, p. 5-6]\n[ONTBREEKT: welke toezichthouder de innameplicht controleert]",
+  "maatschappelijk": "Minder brandgevaar voor werknemers en minder verlies van grondstoffen [S1]\nEen onbedoeld gevolg kan zijn dat vapen gewoner lijkt [B2]",
+  "risicos": "Het grootste deel van de vapes is illegaal en wordt mogelijk niet ingeleverd [B2]\nOpslag van gebruikte batterijen in winkels geeft daar een nieuw brandrisico [aanname]\nBij een verbod zeggen sommige jongvolwassenen over te stappen op illegale vapes of sigaretten; dit is Brits onderzoek met 22 deelnemers [B4]",
+  "evaluatie": "Jaarlijks meten hoeveel vapes in het restafval zitten en hoeveel er worden ingeleverd [keuze]\nStart met een nulmeting, want cijfers over branden ontbreken nu [S2]",
+  "hogerRecht": "Een nationaal verbod op wegwerpvapes is volgens het kabinet in beginsel in strijd met de Tabaksproductenrichtlijn; de uitzondering in artikel 24, derde lid, acht het voor Nederland niet houdbaar [B1]\nDe Europese Batterijverordening regelt de inzameldoelen voor batterijen [S2]",
+  "nationaal": "De innameplicht raakt de Tabaks- en rookwarenwet en de regels voor producentenverantwoordelijkheid [aanname]\n[ONTBREEKT: wettelijke grondslag, na te vragen bij de wetgevingsjurist]",
+  "inwerking": "Naar verwachting mogen vapes vanaf 1 juli 2027 of 1 januari 2028 alleen nog in speciaalzaken worden verkocht; dit is een verwachting van het kabinet, geen vaste datum [B1]"
+ },
+ "t": {
+  "startscan": {
+   "soort": "amvb",
+   "q": {
+    "regel": "ja",
+    "burgers": "ja",
+    "bedrijven": "ja",
+    "mkb": "ja",
+    "decentraal": "onbekend",
+    "uitvoering": "ja",
+    "persoon": "nee",
+    "milieu": "ja",
+    "gender": "onbekend",
+    "ontw": "onbekend",
+    "grens": "ja",
+    "grondrecht": "onbekend",
+    "subsidie": "nee",
+    "convenant": "onbekend",
+    "certificering": "nee",
+    "sanctie": "ja",
+    "gedogen": "onbekend",
+    "kosten": "onbekend",
+    "experiment": "nee",
+    "markt": "nee",
+    "priv": "nee",
+    "mkba": "nee",
+    "groot": "onbekend"
+   }
+  },
+  "sessie": {
+   "type": "Gesprek met uitvoerders",
+   "duur": "120",
+   "start": "10:00",
+   "actoren": [
+    "Uitvoerders met klantcontact",
+    "Bedrijven en brancheverenigingen",
+    "Decentrale overheden",
+    "Toezichthouders",
+    "Maatschappelijke organisaties",
+    "Wetgevingsjuristen",
+    "Gedragsdeskundigen"
+   ]
+  },
+  "rapporten": {
+   "vragen": "Hoe groot is het probleem?\nWat werkt om vapes uit het restafval te houden?\nWat zijn de neveneffecten van een verbod?",
+   "cel": {
+    "0_S1": "Noemt steeds grotere hoeveelheden in het restafval en steeds vaker branden, zonder cijfers.",
+    "0_S2": "Het Rijk houdt geen aantallen afvalbranden bij en bevestigt het cijfer van 38% van de sector niet.",
+    "0_B2": "20 tot 40 miljoen vapes per jaar (p. 12); 73% gaat bij restafval of prullenbak (p. 14).",
+    "0_B5": "Lithium-ionbatterijen veroorzaken 80 tot 90% van de incidenten bij 11 Japanse installaties.",
+    "0_B6": "De batterij is herlaadbaar en kan bij doorboren 495 graden worden.",
+    "1_B1": "Statiegeld en herbruikbaar als standaard worden niet opgevolgd; een innameplicht wordt uitgewerkt.",
+    "1_B2": "Statiegeld op legale vapes werkt weinig. Inleverbakken met innameplicht zijn haalbaar (p. 5-6, 20).",
+    "1_B5": "Gescheiden inzamelen en niet vermalen zijn de belangrijkste maatregelen.",
+    "2_B1": "Weinig effect verwacht, omdat jongeren vooral illegale vapes gebruiken.",
+    "2_B3": "Na de aankondiging minder wegwerpvapes, maar het aantal vapers bleef ongeveer gelijk.",
+    "2_B4": "Voornemens lopen uiteen: herlaadbaar, stoppen, illegaal kopen of sigaretten."
+   }
+  },
+  "probleem": {
+   "doel": {
+    "o0": "Inleveren kost weinig moeite en kan dichtbij",
+    "o1": "Er zijn genoeg inleverpunten op logische plekken",
+    "o2": "Ook illegaal gekochte vapes komen bij de inzameling terecht",
+    "o3": "Batterijen worden niet meer geplet of versnipperd",
+    "g0": "Minder branden bij inzameling en verwerking",
+    "g1": "Veiliger werken in de afvalbranche",
+    "g2": "Koper en lithium worden teruggewonnen"
+   }
+  },
+  "claimcheck": {
+   "items": [
+    {
+     "t": "E-sigaretten zitten in steeds grotere hoeveelheden in het restafval.",
+     "k": "aanname",
+     "bron": "Overweging in de motie, zonder cijfers [S1]. Navragen bij Rijkswaterstaat (sorteeranalyses)."
+    },
+    {
+     "t": "E-sigaretten veroorzaken steeds vaker afvalbranden.",
+     "k": "aanname",
+     "bron": "Het Rijk houdt dit niet bij [S2]. Navragen bij de Taskforce Batterijbranden."
+    },
+    {
+     "t": "Er komen naar schatting 20 tot 40 miljoen vapes per jaar op de markt.",
+     "k": "bron",
+     "bron": "[B2, p. 12]"
+    },
+    {
+     "t": "73% van de jongeren gooit vapes bij het restafval of in een prullenbak.",
+     "k": "bron",
+     "bron": "[B2, p. 14], ongeveer 90 respondenten"
+    },
+    {
+     "t": "Lithium-ionbatterijen kunnen ontbranden als ze worden geplet.",
+     "k": "bron",
+     "bron": "[B5]"
+    },
+    {
+     "t": "Batterijen in wegwerpvapes zijn eigenlijk herlaadbaar.",
+     "k": "bron",
+     "bron": "[B6]"
+    },
+    {
+     "t": "Een nationaal verbod is in beginsel in strijd met Europees recht.",
+     "k": "bron",
+     "bron": "[B1], standpunt van het kabinet"
+    },
+    {
+     "t": "87% van de vapers gebruikt een verboden vape of een verboden kanaal.",
+     "k": "bron",
+     "bron": "[B1]"
+    },
+    {
+     "t": "Statiegeld op legale vapes is weinig effectief.",
+     "k": "bron",
+     "bron": "[B2, p. 6]"
+    },
+    {
+     "t": "Een innameplicht verlaagt het aantal branden.",
+     "k": "aanname",
+     "bron": "Niet onderzocht. Toetsen met een proef."
+    },
+    {
+     "t": "Wegwerpvapes passen niet in een samenleving die zuinig is met grondstoffen.",
+     "k": "mening",
+     "bron": "Overweging in de motie [S1]"
+    }
+   ]
+  },
+  "opties": {
+   "list": [
+    {
+     "naam": "Niets doen",
+     "soort": "Niets doen (nuloptie)",
+     "theorie": "De huidige regels blijven, terwijl het Europese spoor doorloopt; het inleveren blijft laag [B2]",
+     "aanname": "Een Europees verbod komt er en komt op tijd.",
+     "recht": "2",
+     "effect": "-2",
+     "uitv": "2"
+    },
+    {
+     "naam": "Regels voor inleveren vereenvoudigen",
+     "soort": "Schrappen of vereenvoudigen",
+     "theorie": "Vapes mogen in elke batterij- of elektronicabak, zodat gebruikers niet meer hoeven te zoeken [aanname]",
+     "aanname": "Bestaande bakken kunnen vapes brandveilig bewaren.",
+     "uitv": "1"
+    },
+    {
+     "naam": "Campagne over inleveren",
+     "soort": "Voorlichting en communicatie",
+     "theorie": "Jongeren weten waar en waarom zij inleveren, waardoor een deel dat gaat doen; 14% weet nu niet waar de vape heen moet [B2, p. 14]",
+     "aanname": "Kennis is de drempel, en niet alleen gemak.",
+     "recht": "2",
+     "effect": "0",
+     "uitv": "1"
+    },
+    {
+     "naam": "Statiegeld op legale vapes",
+     "soort": "Financiële prikkel (subsidie, heffing, statiegeld)",
+     "theorie": "Gebruikers krijgen geld terug en leveren daarom in; illegale vapes vallen erbuiten [B2]",
+     "aanname": "Kopers stappen niet over naar illegale vapes.",
+     "effect": "-1",
+     "doelm": "-1",
+     "uitv": "-1"
+    },
+    {
+     "naam": "Innameplicht met inleverbakken",
+     "soort": "Wet- of regelgeving",
+     "theorie": "Verkooppunten nemen elke vape in, zodat inleveren dichtbij kan en minder vapes in het restafval komen [B1; B2]",
+     "aanname": "Ook wie illegaal koopt, levert in bij een winkel.",
+     "effect": "1",
+     "doelm": "1",
+     "uitv": "0"
+    },
+    {
+     "naam": "Strenger optreden tegen illegale verkoop",
+     "soort": "Toezicht en handhaving",
+     "theorie": "Minder illegaal aanbod betekent minder vapes die buiten de inzameling vallen [B2, p. 5-6]",
+     "aanname": "Er is genoeg capaciteit bij toezichthouders.",
+     "recht": "2"
+    },
+    {
+     "naam": "Nationaal verbod op wegwerpvapes",
+     "soort": "Wet- of regelgeving",
+     "theorie": "Er worden minder wegwerpvapes verkocht; na de Britse aankondiging daalde het aandeel wegwerpvapes, maar niet het aantal vapers [B3]",
+     "aanname": "De illegale markt vult het gat niet op.",
+     "recht": "-2",
+     "uitv": "-1"
+    },
+    {
+     "naam": "Europees verbod",
+     "soort": "Anders of combinatie",
+     "theorie": "Een verbod in de hele EU haalt het product van de markt en voorkomt strijd met de richtlijn [B1]",
+     "aanname": "Er is steun bij andere lidstaten.",
+     "recht": "1",
+     "effect": "1"
+    }
+   ]
+  },
+  "bundelen": {
+   "list": [
+    {
+     "code": "Stukken",
+     "items": [
+      {
+       "th": "9",
+       "r": "+",
+       "z": "onzeker",
+       "t": "Minder branden bij inzameling en verwerking [S1]"
+      },
+      {
+       "th": "10c",
+       "r": "+",
+       "z": "waarschijnlijk",
+       "t": "Minder verlies van koper en lithium [S1]"
+      },
+      {
+       "th": "8b",
+       "r": "+",
+       "z": "waarschijnlijk",
+       "t": "Veiliger werk in de afvalbranche [S1]"
+      }
+     ]
+    },
+    {
+     "code": "Literatuur",
+     "items": [
+      {
+       "th": "9",
+       "r": "+",
+       "z": "waarschijnlijk",
+       "t": "Minder ontbrandingen als batterijen apart worden ingezameld; onderzoek uit Japan [B5]"
+      },
+      {
+       "th": "9",
+       "r": "-",
+       "z": "onzeker",
+       "t": "Bij een verbod kan illegale verkoop blijven bestaan [B4]"
+      },
+      {
+       "th": "1",
+       "r": "?",
+       "z": "onzeker",
+       "t": "Inzamelen in winkels kan vapen gewoner maken [B2]"
+      },
+      {
+       "th": "7b",
+       "r": "-",
+       "z": "waarschijnlijk",
+       "t": "Verkooppunten krijgen extra werk [B2]"
+      },
+      {
+       "th": "3",
+       "r": "-",
+       "z": "onzeker",
+       "t": "Kosten voor producenten kunnen in de prijs terechtkomen [B2]"
+      }
+     ]
+    }
+   ]
+  },
+  "extra": {
+   "items": [
+    {
+     "t": "Brandrisico verschuift naar winkels die vapes bewaren",
+     "bij": "Brandweer en verzekeraars"
+    },
+    {
+     "t": "Winkels in grensregio's krijgen ook vapes uit België en Duitsland terug",
+     "bij": "Stichting OPEN en grensgemeenten"
+    },
+    {
+     "t": "Jongeren onder de 18 komen voor het inleveren in een winkel waar zij niet mogen kopen",
+     "bij": "VWS en Trimbos-instituut"
+    },
+    {
+     "t": "Producten die herbruikbaar heten, maar in de praktijk worden weggegooid",
+     "bij": "RIVM en toezichthouder"
+    }
+   ],
+   "antwoord": "Deze gevolgen zijn bedacht door de agent en nog niet beoordeeld. Zet in hulpmiddel 15 per punt je oordeel."
+  },
+  "doenvermogen": {
+   "persoon": "Een scholier van 17 die vapes via sociale media koopt, thuis niet vertelt dat zij vapet en bang is voor gedoe in een winkel.",
+   "list": [
+    {
+     "wat": "Weten dat een lege vape niet bij het restafval mag",
+     "kanaal": "Thuis of onderweg",
+     "mis": "geen"
+    },
+    {
+     "wat": "De lege vape bewaren",
+     "kanaal": "Thuis of onderweg",
+     "mis": "geen"
+    },
+    {
+     "wat": "De vape inleveren bij een winkel of bak",
+     "kanaal": "Balie of in persoon",
+     "nodig": "weten waar een inleverpunt is",
+     "mis": "geen"
+    }
+   ],
+   "dv": {
+    "0": "nee",
+    "4": "nee",
+    "5": "ja"
+   }
+  },
+  "consistentie": {
+   "list": [
+    {
+     "naam": "Motie (S1)",
+     "tekst": "E-sigaretten worden in steeds grotere hoeveelheden aangetroffen in het restafval en zijn steeds vaker veroorzaker van afvalbranden."
+    },
+    {
+     "naam": "Antwoorden Kamervragen (S2)",
+     "tekst": "Het Rijk houdt niet bij hoeveel afvalbranden er zijn. Het inzameldoel voor draagbare batterijen is 63% uiterlijk eind 2027 en 73% uiterlijk eind 2030."
+    },
+    {
+     "naam": "Dossier",
+     "tekst": "Van de ondervraagde jongeren gooit 73% de vape bij het restafval. Ongeveer 6% levert in. Naar schatting komen er 20 tot 40 miljoen vapes per jaar op de markt."
+    }
+   ],
+   "antwoord": "Let op: 73% komt twee keer voor met een andere betekenis. Het is het inzameldoel voor batterijen in 2030 en ook het deel van de jongeren dat vapes bij het restafval gooit."
+  },
+  "tegenspraak": {
+   "a": {
+    "fez0": {
+     "s": "nee",
+     "t": "Geen raming beschikbaar. Navragen bij FEZ en toezichthouder."
+    },
+    "fez1": {
+     "s": "deels",
+     "t": "Via sorteeranalyses, maar een nulmeting ontbreekt."
+    },
+    "fez2": {
+     "s": "nee",
+     "t": "Hangt af van het illegale aandeel, dat onzeker is [B2]."
+    },
+    "uitv0": {
+     "s": "deels",
+     "t": "Er is een register van verkooppunten [B1]. Inleverbakken en ophaalroutes zijn nog niet geregeld."
+    },
+    "uitv1": {
+     "s": "nee",
+     "t": "Uitwerken: wat doet een winkel met een verboden smaakvape?"
+    },
+    "uitv2": {
+     "s": "nee",
+     "t": "Navragen bij verkooppunten en inzamelaars."
+    },
+    "regel0": {
+     "s": "nee",
+     "t": "Regeldruk nog berekenen."
+    },
+    "regel1": {
+     "s": "deels",
+     "t": "Campagne en vereenvoudigen zijn verkend, nog niet doorgerekend."
+    },
+    "regel2": {
+     "s": "nee",
+     "t": "Nog geen gesprekken gevoerd."
+    },
+    "jur0": {
+     "s": "nee",
+     "t": "Grondslag nog uitzoeken met de wetgevingsjurist."
+    },
+    "jur1": {
+     "s": "deels",
+     "t": "Een verbod botst volgens het kabinet met de Tabaksproductenrichtlijn [B1]. Voor de innameplicht nog uitzoeken."
+    },
+    "jur2": {
+     "s": "nee",
+     "t": "Toezichthouder en sanctie zijn nog niet gekozen."
+    },
+    "kamer0": {
+     "s": "ja",
+     "t": "Het meeste afval van vapes komt nu in het restafval en vapes kunnen maar op weinig plekken worden ingeleverd [B1; B2]"
+    },
+    "kamer1": {
+     "s": "nee",
+     "t": "Eerst een nulmeting en een streefwaarde."
+    },
+    "kamer2": {
+     "s": "deels",
+     "t": "Verkooppunten krijgen extra werk en kosten."
+    },
+    "burger0": {
+     "s": "deels",
+     "t": "Lege vape bewaren en inleveren. Er staat geen boete op vergeten in dit voorstel."
+    },
+    "burger1": {
+     "s": "deels",
+     "t": "Inleveren is gratis in dit voorstel. Reistijd hangt af van het aantal punten."
+    },
+    "burger2": {
+     "s": "nee",
+     "t": "Nog geen loket of locatiezoeker geregeld."
+    }
+   }
+  }
+ }
+}

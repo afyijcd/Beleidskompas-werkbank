@@ -84,6 +84,12 @@ De werkbank roept zelf **geen AI** aan. Bij veel hulpmiddelen staat onderaan een
 
 Controleer vóór het plakken of er geen persoonsgegevens of vertrouwelijke informatie in staan. De werkbank waarschuwt als hij iets herkent, maar ziet niet alles.
 
+### Of laat een agent het hele dossier voorbereiden
+
+Met de skill **beleidskompas-agent** in Claude upload je een aanleiding (zoals een Kamermotie) en je stukken. De agent leest ze, zoekt gecontroleerde wetenschappelijke bronnen en levert een zip met alle Word-documenten en een `werkbestand.json` dat je in de werkbank opent. Bij elke regel staat waar die vandaan komt: jouw stuk, een bron, een aanname of een keuze. Wat ontbreekt, is geel.
+
+Let op: hierbij gaan je stukken **wel** naar Claude. Deel alleen wat daar mag. De werkbank zelf blijft zonder AI werken. Een ingevuld voorbeeld met openbare stukken staat in [`agent/voorbeeld`](agent/voorbeeld/invulling.json).
+
 ## 6. Opslaan als Word
 
 Kies in het menu **Opslaan als Word** (of op het overzicht **Sla op als Word-mappen**).
@@ -164,6 +170,8 @@ Pas de bestanden in `src/` aan, niet het bestand in `dist/`.
 | `src/form.js` | Beleidskompasformulier |
 | `src/dossier.js`, `src/start.js` | dossiers, mappen en startschermen |
 | `src/example.js` | verzonnen voorbeelddossier en opstarten |
+| `agent/maak_dossier.mjs` | controleert de invulling van de agent en maakt er een dossier van, met de code uit `dist/` |
+| `.claude/skills/beleidskompas-agent/` | de instructie voor de agent |
 | `vendor/` | pdf.js, gebundeld (`npm ci && npm run bundle`) |
 
 ### Testen
@@ -175,6 +183,7 @@ python3 tests/test_dossier.py
 python3 tests/test_planning.py
 python3 tests/test_download.py
 python3 tests/test_werkplek.py
+python3 tests/test_agent.py       # Node nodig
 ```
 
 ### Software van derden
