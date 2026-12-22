@@ -106,6 +106,11 @@ Maak buiten de repository een werkmap en schrijf `invulling.json`:
 - `consistentie.list`: minstens twee teksten `{naam, tekst}` met cijfers uit de stukken en uit jouw dossier, zodat verschillen zichtbaar worden.
 - `tegenspraak.a`: alle achttien vragen, `{s, t}`. `s` is ja, deels of nee. Alleen ja als het antwoord een herkomst heeft.
 - `adviezen.list`: alleen adviezen die in een stuk staan: `{van, punt, uit}`, plus eventueel een conceptreactie. Geen besluit invullen.
+- **Lijsten** (elk `{"list":[{…}]}`, velden in de keuzelijst; elke rij heeft in minstens één tekstveld een label):
+  - Vul als het kan: `actoren` (alle groepen, soorten organisaties en geen personen), `kennisscan` (ook de gaten), `doelen`, `gedrag`, `jurist` (alleen vragen), `monitor`, `geheugen` (besluiten uit de stukken).
+  - Alleen uit stukken: `verslag` en `consultatie` (elke rij met `uit`: "S.."), `jurist.antwoord`, en `uitvoeringslessen` uit een stuk of bron. Haal persoonsgegevens uit reacties.
+  - `regeldruk`: verplichtingen uit de voorgestelde regeling. Getallen alleen met `[S..]` of `[B..]` in `bron`; anders leeg.
+  - Laat `oefengesprek`, `taal` en `coach` weg; die zijn voor de gebruiker zelf.
 - Bij elk hulpmiddel kan `antwoord` (tekst met ## en -) voor je eigen opmerkingen. Dat komt in Word onder "nog te controleren".
 
 Schrijf in gewoon Nederlands, taalniveau B1 waar het kan, met korte zinnen. Lees daarna alles terug als kritisch lezer: volgt het doel uit het probleem, pakt elke optie een genoemde oorzaak aan, en zijn cijfers overal gelijk?
@@ -151,6 +156,18 @@ Neem sleutels en keuzes letterlijk over.
 - **`bundelen.list`**: `{code, items:[{th, r, z, t}]}`. `r`: +, - of ?. `z`: zeker, waarschijnlijk of onzeker. `th`: 1 gezondheid, 2 onderwijs, 3 inkomen, 4 consumptie, 5 welzijn, 6 sociaal kapitaal, 7a rechtsstaat, 7b uitvoering en regeldruk, 8a economie, 8b werk, 8c infrastructuur, 9 ruimtelijke kwaliteit en veiligheid, 10a natuur, 10b klimaat, 10c grondstoffen, V verdeling, E elders, L later
 - **`doenvermogen`**: `{persoon, list:[{wat, kanaal, dagen, nodig, mis}], dv}`. `kanaal`: Online | Online of papier | Online of balie | Papier | Telefoon | Balie of in persoon | Thuis of onderweg. `mis`: geen, uitstel, geld of recht. `dv` (ja, nee of leeg): 0 merkt iemand het vanzelf, 1 duidelijk in één keer lezen, 2 kan het zonder hulp, 3 gegevens al ingevuld, 4 lukt het ook bij stress of ziekte, 5 fout makkelijk te herstellen, 6 mens bereikbaar
 - **`tegenspraak.a`**: fez0 kosten en dekking, fez1 doelmatigheid aantonen, fez2 gebruik twee keer zo hoog of laag; uitv0 gegevens en systemen, uitv1 wie net niet in de regel past, uitv2 extra werk; regel0 handelingen en kosten, regel1 minder belastende optie, regel2 getoetst bij mkb of doelgroep; jur0 grondslag en noodzaak, jur1 Grondwet en EU-recht, jur2 toezicht, sanctie en bezwaar; kamer0 waarom nu, kamer1 meetbaar resultaat, kamer2 wie gaat erop achteruit; burger0 wat moet ik doen, burger1 wat kost het mij, burger2 waar kan ik terecht
+- **Lijsten** (tekst, tenzij keuzes erbij staan; elke keuze mag ook leeg; datum als jjjj-mm-dd):
+  - `actoren`: groep, rol (direct, indirect, kennis, nvt), wie, belang, hoe. `groep` letterlijk: Burgers | Maatschappelijk middenveld | Bedrijven | Andere ministeries | Uitvoeringsorganisaties | Decentrale overheden | Toezichthouders | Caribisch Nederland | Rechtspraak | ICT-dienstverleners | Internationale gremia | (Wetgevings)juristen | FEZ-collega’s | CIO-office | Gedragsdeskundigen | Kennisdirectie | Communicatieafdeling
+  - `verslag`: wat, soort (inzicht, zorg, gevolg, afspraak, vraag), van, th (als bij bundelen), wie, voor (datum), uit
+  - `kennisscan`: vraag, stand (bekend, deels, gat), bekend, waar, voor (datum)
+  - `doelen`: niveau (strategisch, specifiek, gedrag), doel, indicator, nul, streef, jaar, bw
+  - `gedrag`: groep, gewenst, huidig, rem, duw, weet
+  - `jurist`: onderwerp, speelt (ja, misschien, nee), vraag, antwoord, wie. `onderwerp` letterlijk: Grondwet en hoger recht | Unierechtelijke verplichtingen | Algemene rechtsbeginselen | Algemene nationale wetgeving | Ontwerpen van wet- en regelgeving
+  - `uitvoeringslessen`: bron, jaar, instrument, onderwerp (taak, toerusting, kosten, effecten, overgang, toetreders, bijsturing), knelpunt, les
+  - `regeldruk`: plicht, voor (burgers, bedrijven, mkb, professionals, anders), wijziging (nieuw, meer, minder, weg), handeling, aantal, keer, minuten, tarief, extra, duur (jaarlijks, eenmalig), bron
+  - `monitor`: doel, indicator, nul, streef, bron, moment, wie
+  - `consultatie`: tekst, soort (burger, bedrijf, organisatie, overheid, anders), toon (voor, tegen, gemengd), argument, uit
+  - `geheugen`: datum, soort (besluit, aanname, afspraak, vraag), wat, waarom, wie, bron
 
 ## Keuzelijst (keuzes.json)
 
@@ -378,18 +395,284 @@ Neem sleutels en keuzes letterlijk over.
  ],
  "hulpmiddelen": [
   "startscan",
+  "actoren",
   "sessie",
+  "verslag",
+  "oefengesprek",
   "rapporten",
+  "kennisscan",
   "probleem",
   "claimcheck",
+  "doelen",
+  "gedrag",
   "opties",
+  "jurist",
+  "uitvoeringslessen",
   "extra",
   "bundelen",
   "doenvermogen",
+  "regeldruk",
   "bron",
   "consistentie",
   "tegenspraak",
-  "adviezen"
- ]
+  "taal",
+  "monitor",
+  "consultatie",
+  "adviezen",
+  "coach",
+  "geheugen"
+ ],
+ "lijsten": {
+  "actoren": {
+   "groep": "tekst",
+   "rol": [
+    "",
+    "direct",
+    "indirect",
+    "kennis",
+    "nvt"
+   ],
+   "wie": "tekst",
+   "belang": "tekst",
+   "hoe": "tekst"
+  },
+  "verslag": {
+   "wat": "tekst",
+   "soort": [
+    "",
+    "inzicht",
+    "zorg",
+    "gevolg",
+    "afspraak",
+    "vraag"
+   ],
+   "van": "tekst",
+   "th": [
+    "",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7a",
+    "7b",
+    "8a",
+    "8b",
+    "8c",
+    "9",
+    "10a",
+    "10b",
+    "10c",
+    "V",
+    "E",
+    "L"
+   ],
+   "wie": "tekst",
+   "voor": "datum"
+  },
+  "oefengesprek": {
+   "vraag": "tekst",
+   "les": "tekst",
+   "beter": "tekst"
+  },
+  "kennisscan": {
+   "vraag": "tekst",
+   "stand": [
+    "",
+    "bekend",
+    "deels",
+    "gat"
+   ],
+   "bekend": "tekst",
+   "waar": "tekst",
+   "voor": "datum"
+  },
+  "doelen": {
+   "niveau": [
+    "",
+    "strategisch",
+    "specifiek",
+    "gedrag"
+   ],
+   "doel": "tekst",
+   "indicator": "tekst",
+   "nul": "tekst",
+   "streef": "tekst",
+   "jaar": "getal",
+   "bw": "tekst"
+  },
+  "gedrag": {
+   "groep": "tekst",
+   "gewenst": "tekst",
+   "huidig": "tekst",
+   "rem": "tekst",
+   "duw": "tekst",
+   "weet": "tekst"
+  },
+  "jurist": {
+   "onderwerp": "tekst",
+   "speelt": [
+    "",
+    "ja",
+    "misschien",
+    "nee"
+   ],
+   "vraag": "tekst",
+   "antwoord": "tekst",
+   "wie": "tekst"
+  },
+  "uitvoeringslessen": {
+   "bron": "tekst",
+   "jaar": "getal",
+   "instrument": "tekst",
+   "onderwerp": [
+    "",
+    "taak",
+    "toerusting",
+    "kosten",
+    "effecten",
+    "overgang",
+    "toetreders",
+    "bijsturing"
+   ],
+   "knelpunt": "tekst",
+   "les": "tekst"
+  },
+  "regeldruk": {
+   "plicht": "tekst",
+   "voor": [
+    "",
+    "burgers",
+    "bedrijven",
+    "mkb",
+    "professionals",
+    "anders"
+   ],
+   "wijziging": [
+    "",
+    "nieuw",
+    "meer",
+    "minder",
+    "weg"
+   ],
+   "handeling": "tekst",
+   "aantal": "getal",
+   "keer": "getal",
+   "minuten": "getal",
+   "tarief": "getal",
+   "extra": "getal",
+   "duur": [
+    "",
+    "jaarlijks",
+    "eenmalig"
+   ],
+   "bron": "tekst"
+  },
+  "monitor": {
+   "doel": "tekst",
+   "indicator": "tekst",
+   "nul": "tekst",
+   "streef": "tekst",
+   "bron": "tekst",
+   "moment": "tekst",
+   "wie": "tekst"
+  },
+  "consultatie": {
+   "tekst": "tekst",
+   "soort": [
+    "",
+    "burger",
+    "bedrijf",
+    "organisatie",
+    "overheid",
+    "anders"
+   ],
+   "toon": [
+    "",
+    "voor",
+    "tegen",
+    "gemengd"
+   ],
+   "argument": "tekst"
+  },
+  "geheugen": {
+   "datum": "datum",
+   "soort": [
+    "",
+    "besluit",
+    "aanname",
+    "afspraak",
+    "vraag"
+   ],
+   "wat": "tekst",
+   "waarom": "tekst",
+   "wie": "tekst",
+   "bron": "tekst"
+  }
+ },
+ "vasteRijen": {
+  "actoren": [
+   "groep",
+   [
+    "Burgers",
+    "Maatschappelijk middenveld",
+    "Bedrijven",
+    "Andere ministeries",
+    "Uitvoeringsorganisaties",
+    "Decentrale overheden",
+    "Toezichthouders",
+    "Caribisch Nederland",
+    "Rechtspraak",
+    "ICT-dienstverleners",
+    "Internationale gremia",
+    "(Wetgevings)juristen",
+    "FEZ-collega’s",
+    "CIO-office",
+    "Gedragsdeskundigen",
+    "Kennisdirectie",
+    "Communicatieafdeling"
+   ]
+  ],
+  "jurist": [
+   "onderwerp",
+   [
+    "Grondwet en hoger recht",
+    "Unierechtelijke verplichtingen",
+    "Algemene rechtsbeginselen",
+    "Algemene nationale wetgeving",
+    "Ontwerpen van wet- en regelgeving"
+   ]
+  ]
+ },
+ "los": {
+  "verslag": [
+   "titel",
+   "datum",
+   "aanwezig",
+   "plak"
+  ],
+  "oefengesprek": [
+   "rol",
+   "situatie"
+  ],
+  "regeldruk": [
+   "tekst"
+  ],
+  "consultatie": [
+   "plak"
+  ],
+  "geheugen": [
+   "zoek"
+  ],
+  "taal": [
+   "oud",
+   "nieuw"
+  ],
+  "coach": [
+   "stap",
+   "zoek"
+  ]
+ }
 }
 ```

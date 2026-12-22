@@ -1,5 +1,6 @@
 /* ---------- documenten inlezen (alles lokaal, niets wordt verstuurd) ---------- */
-async function uitpakken(bytes, wil){
+/* ruw: bytes in plaats van tekst, voor een hele dossierzip */
+async function uitpakken(bytes, wil, ruw = false){
   const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength), td = new TextDecoder();
   let end = -1;
   for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65557); i--) if (dv.getUint32(i, true) === 0x06054b50){ end = i; break; }
@@ -9,11 +10,11 @@ async function uitpakken(bytes, wil){
     const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true), usize = dv.getUint32(p + 24, true), nlen = dv.getUint16(p + 28, true), off = dv.getUint32(p + 42, true);
     const name = td.decode(bytes.subarray(p + 46, p + 46 + nlen));
     if (wil(name)){
-      totaal += usize; if (totaal > 80e6) throw new Error('te groot');
+      totaal += usize; if (totaal > (ruw ? 400e6 : 80e6)) throw new Error('te groot');
       const start = off + 30 + dv.getUint16(off + 26, true) + dv.getUint16(off + 28, true);
       let data = bytes.subarray(start, start + csize);
       if (method === 8) data = new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
-      out[name] = td.decode(data);
+      out[name] = ruw ? data : td.decode(data);
     }
     p += 46 + nlen + dv.getUint16(p + 30, true) + dv.getUint16(p + 32, true);
   }

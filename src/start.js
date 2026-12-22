@@ -185,7 +185,7 @@ function dossierMapRegel(){
   const regel = staat ? `<span>Map van dit dossier: <strong>${esc([S.plek, S.map].filter(Boolean).join(' › '))}</strong></span>${knop('Verander map')}`
     : ouder ? `<span>Dit dossier staat nog alleen in deze browser. Bij opslaan komt het in de map <strong>${esc(ouder.name)}</strong>.</span>${knop('Kies een andere map')}`
     : `<span>Dit dossier staat nu alleen in deze browser.</span>${knop('Kies een map')}`;
-  return `<div class="mapregel">${regel}</div>` + (verhuisd && verhuisd.id === S.id ? flags([['good', `Alles is overgezet. De oude map <strong>${esc(verhuisd.oud)}</strong> staat er nog, maar wordt niet meer bijgewerkt. Kijk of de nieuwe map klopt; daarna kun je de oude zelf weggooien in de verkenner.`]]) : '');
+  return `<div class="mapregel">${regel}</div>` + (verhuisd && verhuisd.id === S.id ? flags([['good', `Alles is overgezet. De oude map <strong>${esc(verhuisd.oud)}</strong> staat er nog, maar wordt niet meer bijgewerkt. Kijk of de nieuwe map klopt; daarna kun je de oude zelf weggooien in de verkenner.`]]) : '') + inleesRegel();
 }
 
 /* Overschrijf alleen wat de werkbank zelf zo heeft neergezet. Is het in Word aangepast, dan komt de nieuwe versie ernaast. */
@@ -389,7 +389,7 @@ function renderOpenen(){
   return `<div class="toolhead"><h1>Open bestaand dossier</h1><p>Je stukken blijven in je eigen omgeving; openen verstuurt niets.</p></div>
   <div class="cols even"><div class="stack">
     ${canPickFolder() ? '<section class="panel"><h2>Uit een map op je computer</h2><div id="uit-map" class="stack"></div></section>' : ''}
-    <section class="panel"><h2>Uit een werkbestand</h2><span class="help">Ga naar je map beleidskompas, open de map van het dossier en kies <strong>werkbestand.json</strong>.</span><div class="btns"><label class="btn${canPickFolder() ? '' : ' primary'}" for="file-open" tabindex="0" role="button" id="lbl-open">Kies werkbestand.json</label></div></section>
+    ${inleesPaneel()}
   </div>
   <section class="panel"><h2>In deze browser</h2>${eigen.map(a => rij(a, true)).join('')}${arch.map(a => rij(a)).join('') || (eigen.length ? '' : '<span class="help">Hier staat nog niets.</span>')}</section></div>`;
 }
@@ -407,7 +407,7 @@ async function toonMap(){
   if (!vak()) return;
   const wanneer = s => s ? 'bewaard ' + new Date(s).toLocaleString('nl-NL', {day:'numeric', month:'long', hour:'2-digit', minute:'2-digit'}) : '';
   vak().innerHTML = `<span class="help">Map <strong>${esc(MAP.name)}</strong></span>` + (uitMap.map((x, i) => `<div class="item"><div class="itemhead"><span><strong>${esc(x.wb.d.naam || x.map)}</strong><br><span class="help">map ${esc(x.map)}${x.wb.bewaard ? ' · ' + wanneer(x.wb.bewaard) : ''}${x.wb.verplaatst ? `<br>oude kopie, verplaatst naar ${esc(x.wb.verplaatst)}` : ''}</span></span><button class="btn small primary" data-act="openUitMap" data-i="${i}">Open</button></div></div>`).join('')
-    || '<span class="help">Nog geen dossiers in deze map. Een zip die je hierheen kopieert, pak je eerst uit.</span>') + '<div class="btns"><button class="btn small" data-act="kiesBestaand">Kies een andere map</button></div>';
+    || '<span class="help">Nog geen dossiers in deze map. Heb je een zip? Lees die in via “Uit een werkbestand of zip”.</span>') + '<div class="btns"><button class="btn small" data-act="kiesBestaand">Kies een andere map</button></div>';
 }
 /* De versie in de map en die in de browser kunnen uiteenlopen; er gaat nooit een van beide verloren. */
 function openUitMap(i){

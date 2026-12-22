@@ -42,7 +42,7 @@ function zetInDossier(id, velden){
   armed('zet' + id, klaar);
   if (armedKey) toast(`Hier staat al tekst: ${bezet.map(([k]) => klein(DLABEL[k])).join(', ')}. Klik nog een keer om die te vervangen.`, 6000);
 }
-const voegToe = (id, lijst) => { rijen(id).push(...lijst); S.edited = true; persist(); render(); };
+const voegRijenToe = (id, lijst) => { rijen(id).push(...lijst); S.edited = true; persist(); render(); };
 
 function lijstTool(id, o){
   const velden = RIJEN[id], leeg = () => Object.fromEntries(velden.map(([k]) => [k, '']));
@@ -52,6 +52,7 @@ function lijstTool(id, o){
     init(){
       const l = ensure(`t.${id}.list`, []);
       (o.vast || []).forEach(n => { if (!l.some(r => r[velden[0][0]] === n)) l.push({...leeg(), [velden[0][0]]:n}); });
+      if (o.vast){ const plek = r => { const i = o.vast.indexOf(r[velden[0][0]]); return i < 0 ? o.vast.length : i; }; l.sort((a, b) => plek(a) - plek(b)); }
       for (const [k, v] of Object.entries(LOS[id] || {})) ensure(`t.${id}.${k}`, Array.isArray(v) ? v[0] : v);
     },
     view(){
@@ -60,7 +61,7 @@ function lijstTool(id, o){
         const vastNaam = o.vast && o.vast.includes(r[velden[0][0]]), eigen = vastNaam ? velden.slice(1) : velden;
         const kop = vastNaam ? esc(r[velden[0][0]]) : `${esc(o.rij)} ${o.vast ? '' : i + 1}`;
         const binnen = `${o.rijExtra ? o.rijExtra(r, i) : ''}${eigen.filter(f => f[2] === 'a').map(veld(i)).join('')}<div class="row">${eigen.filter(f => f[2] !== 'a').map(veld(i)).join('')}</div>`;
-        return vastNaam ? `<details class="item"${r.rol || r.speelt ? '' : ''}><summary>${kop} <span class="tag" data-rij="${i}"></span></summary><div class="stack" style="margin-top:10px;gap:10px">${binnen}</div></details>`
+        return vastNaam ? `<details class="item"><summary>${kop} <span class="tag" data-rij="${i}"></span></summary><div class="stack" style="margin-top:10px;gap:10px">${binnen}</div></details>`
           : `<div class="item"><div class="itemhead"><h3>${kop}</h3><button class="btn small" data-act="del" data-i="${i}">Verwijder</button></div>${binnen}</div>`;
       };
       return `<div class="cols"><div class="stack">${o.boven ? `<section class="panel">${o.boven()}</section>` : ''}
@@ -158,7 +159,7 @@ lijstTool('verslag', {
       ['note', 'Klopt er iets niet? Deelnemers kunnen dit verslag aanvullen of verbeteren.']];
   },
   acties:{
-    knip(){ const l = lines(get('t.verslag.plak')).map(x => x.replace(/^([-*•]|\d+[.)])\s*/, '')).filter(Boolean); if (!l.length) return toast('Plak eerst je aantekeningen.'); set('t.verslag.plak', ''); voegToe('verslag', l.map(wat => ({...TOOLS.verslag.leeg(), wat}))); toast(l.length + ' punten toegevoegd'); },
+    knip(){ const l = lines(get('t.verslag.plak')).map(x => x.replace(/^([-*•]|\d+[.)])\s*/, '')).filter(Boolean); if (!l.length) return toast('Plak eerst je aantekeningen.'); set('t.verslag.plak', ''); voegRijenToe('verslag', l.map(wat => ({...TOOLS.verslag.leeg(), wat}))); toast(l.length + ' punten toegevoegd'); },
     naar16(){
       const l = gevuldeRijen('verslag').filter(r => r.soort === 'gevolg' && r.th); if (!l.length) return toast('Nog geen gevolgen met een thema.');
       const lijst = ensure('t.bundelen.list', []), code = 'Sessie' + (get('t.verslag.datum') ? ' ' + get('t.verslag.datum') : '');
@@ -202,7 +203,7 @@ lijstTool('oefengesprek', {
     return [titelVan('Gespreksvragen'), ['p', 'Voor een gesprek met: ' + get('t.oefengesprek.rol')], ['ul', l.length ? l.map(r => r.beter || r.vraag) : ['[ONTBREEKT: vragen]']],
       ...(l.some(r => r.les) ? [['h2','Geleerd van het oefenen'], ['table', [['Vraag','Wat merkte je'], ...l.filter(r => r.les).map(r => [r.vraag, r.les])]]] : []), ['note', 'Een oefengesprek met een AI-tool telt niet als inbreng van belanghebbenden.']];
   },
-  acties:{ uitSessie(){ const had = new Set(rijen('oefengesprek').map(r => r.vraag)), l = agenda().rows.flatMap(r => r.vragen).filter(v => !had.has(v)); if (!l.length) return toast('Deze vragen staan er al.'); voegToe('oefengesprek', l.map(vraag => ({...TOOLS.oefengesprek.leeg(), vraag}))); } },
+  acties:{ uitSessie(){ const had = new Set(rijen('oefengesprek').map(r => r.vraag)), l = agenda().rows.flatMap(r => r.vragen).filter(v => !had.has(v)); if (!l.length) return toast('Deze vragen staan er al.'); voegRijenToe('oefengesprek', l.map(vraag => ({...TOOLS.oefengesprek.leeg(), vraag}))); } },
   prompt(){
     return `Speel een ${String(get('t.oefengesprek.rol') || 'burger').toLowerCase()} zodat ik mijn gespreksvragen kan oefenen.
 Situatie: ${get('t.oefengesprek.situatie') || '[beschrijf de persoon]'}
@@ -246,8 +247,8 @@ lijstTool('kennisscan', {
   goed:'Elke vraag heeft een bron.',
   report(){ const l = gevuldeRijen('kennisscan'), g = l.filter(r => r.stand === 'gat' || r.stand === 'deels'); return [titelVan('Kennisscan'), tabelVan('kennisscan', ['vraag','stand','bekend']), ['h2','Kennisgaten: wat moet nog uitgezocht?'], g.length ? tabelVan('kennisscan', ['vraag','waar','voor'], g) : ['p', l.length ? 'Geen kennisgaten genoteerd.' : '[ONTBREEKT: kennisvragen]']]; },
   acties:{
-    basis(){ const had = new Set(rijen('kennisscan').map(r => r.vraag)), l = ['Wat zijn de oorzaken van het probleem?','Wat is de omvang van het probleem?','Wat is het huidige beleid en wat leren we van de evaluatie daarvan?','Wat gebeurt er als de overheid niets doet?','Wat zijn de verwachte gevolgen van de opties?'].filter(v => !had.has(v)); if (!l.length) return toast('Deze vragen staan er al.'); voegToe('kennisscan', l.map(vraag => ({...TOOLS.kennisscan.leeg(), vraag}))); },
-    uitClaims(){ const had = new Set(rijen('kennisscan').map(r => r.vraag)), l = claims().filter(c => (c.k === 'aanname' || (c.k === 'bron' && !c.bron)) && !had.has('Klopt het dat: ' + c.t)); if (!l.length) return toast('Geen nieuwe aannames gevonden bij nr. 9.'); voegToe('kennisscan', l.map(c => ({...TOOLS.kennisscan.leeg(), vraag:'Klopt het dat: ' + c.t, stand:'gat', waar:c.bron || ''}))); },
+    basis(){ const had = new Set(rijen('kennisscan').map(r => r.vraag)), l = ['Wat zijn de oorzaken van het probleem?','Wat is de omvang van het probleem?','Wat is het huidige beleid en wat leren we van de evaluatie daarvan?','Wat gebeurt er als de overheid niets doet?','Wat zijn de verwachte gevolgen van de opties?'].filter(v => !had.has(v)); if (!l.length) return toast('Deze vragen staan er al.'); voegRijenToe('kennisscan', l.map(vraag => ({...TOOLS.kennisscan.leeg(), vraag}))); },
+    uitClaims(){ const had = new Set(rijen('kennisscan').map(r => r.vraag)), l = claims().filter(c => (c.k === 'aanname' || (c.k === 'bron' && !c.bron)) && !had.has('Klopt het dat: ' + c.t)); if (!l.length) return toast('Geen nieuwe aannames gevonden bij nr. 9.'); voegRijenToe('kennisscan', l.map(c => ({...TOOLS.kennisscan.leeg(), vraag:'Klopt het dat: ' + c.t, stand:'gat', waar:c.bron || ''}))); },
     naar6(){ const oud = lines(get('t.rapporten.vragen')), nieuw = gevuldeRijen('kennisscan').map(r => String(r.vraag || '').replace(/\n/g, ' ')).filter(v => v && !oud.includes(v)); if (!nieuw.length) return toast('Geen nieuwe vragen om over te zetten.'); set('t.rapporten.vragen', [...oud, ...nieuw].join('\n')); S.edited = true; persist(); toast(`${nieuw.length} vragen staan bij nr. 6 Rapporten vergelijken`); }
   },
   prompt(){
@@ -286,7 +287,7 @@ lijstTool('doelen', {
       doelgedrag:van('gedrag').map(r => r.doel).join('\n'), sdg:[...new Set(l.map(r => r.bw).filter(Boolean))].join('\n')};
   },
   report(){ const l = gevuldeRijen('doelen'); return [titelVan('Doelen'), ...[['strategisch','Strategisch doel'],['specifiek','Specifieke doelen'],['gedrag','Doelgedrag']].flatMap(([k, t]) => { const x = l.filter(r => r.niveau === k); return [['h2', t], x.length ? k === 'strategisch' ? tabelVan('doelen', ['doel','bw'], x) : ['table', [['Doel','Indicator','Nulmeting','Streefwaarde','Jaar','SDG of brede welvaart'], ...x.map(r => [r.doel, gat(r.indicator, 'indicator'), gat(r.nul, 'nulmeting'), gat(r.streef, 'streefwaarde'), gat(r.jaar, 'jaar'), r.bw || ''])]] : ['p', `[ONTBREEKT: ${t.toLowerCase()}]`]]; })]; },
-  acties:{ uitDossier(){ const had = new Set(rijen('doelen').map(r => r.doel)), l = [['strategisch', S.d.doelStrategisch], ...lines(S.d.doelSpecifiek).map(x => ['specifiek', x]), ...lines(S.d.doelgedrag).map(x => ['gedrag', x])].filter(x => x[1] && !had.has(x[1])); if (!l.length) return toast('Geen nieuwe doelen in het dossier.'); voegToe('doelen', l.map(([niveau, doel]) => ({...TOOLS.doelen.leeg(), niveau, doel}))); } },
+  acties:{ uitDossier(){ const had = new Set(rijen('doelen').map(r => r.doel)), l = [['strategisch', S.d.doelStrategisch], ...lines(S.d.doelSpecifiek).map(x => ['specifiek', x]), ...lines(S.d.doelgedrag).map(x => ['gedrag', x])].filter(x => x[1] && !had.has(x[1])); if (!l.length) return toast('Geen nieuwe doelen in het dossier.'); voegRijenToe('doelen', l.map(([niveau, doel]) => ({...TOOLS.doelen.leeg(), niveau, doel}))); } },
   prompt(){
     return `Help mij de doelen aan te scherpen (Beleidskompas, vraag 2).
 Probleem: ${S.d.probleem || '[vul in]'}
@@ -428,7 +429,7 @@ lijstTool('regeldruk', {
   dossier(){ const l = gevuldeRijen('regeldruk'); if (!l.length) return {}; const t = regelTotaal(), klaar = l.length - t.open; return {regeldruk:`Eerste voorzet: ${l.length} ${l.length === 1 ? 'verplichting' : 'verplichtingen'} in beeld.${klaar ? ` Eigen berekening over ${klaar} daarvan: ${saldo(t.jaarlijks)} per jaar en ${saldo(t.eenmalig)} eenmalig.` : ''}${t.open ? ` Nog ${t.open} door te rekenen.` : ''} De regeldruktoets volgt.`}; },
   report(){ const l = gevuldeRijen('regeldruk'), t = regelTotaal(); return [titelVan('Regeldruk: voorzet voor de toets'), ['table', [['Verplichting','Voor wie','Wat verandert','Handeling','Berekening','Kosten','Bron'], ...l.map(r => { const k = regelKosten(r); return [r.plicht, keuzeTekst('regeldruk','voor',r.voor), keuzeTekst('regeldruk','wijziging',r.wijziging), r.handeling || '', k === null ? '[ONTBREEKT: gegevens]' : `${r.aantal} × ${r.keer} × (${r.minuten || 0} min × € ${r.tarief || 0} per uur + € ${r.extra || 0})`, k === null ? '' : `${saldo(k)} ${r.duur === 'jaarlijks' ? 'per jaar' : 'eenmalig'}`, gat(r.bron, 'bron')]; })], [22, 11, 11, 14, 18, 12, 12]],
     ['h2','Optelling'], ['p', `Per jaar: ${saldo(t.jaarlijks)}. Eenmalig: ${saldo(t.eenmalig)}.${t.open ? ` Niet meegeteld: ${t.open}, omdat gegevens ontbreken.` : ''}`], ['note','Eigen schatting op basis van ingevulde getallen. Dit is geen uitkomst van de regeldruktoets.']]; },
-  acties:{ zoekPlicht(){ const had = new Set(rijen('regeldruk').map(r => r.plicht)), l = lines(get('t.regeldruk.tekst')).flatMap(x => { const z = sentences(x); return z.length ? z : [x]; }).filter(z => PLICHT.test(z) && !had.has(z)); if (!l.length) return toast('Geen nieuwe verplichtingen gevonden. Lees de tekst zelf na.'); voegToe('regeldruk', l.map(plicht => ({...TOOLS.regeldruk.leeg(), plicht}))); toast(`${l.length} mogelijke verplichtingen toegevoegd`); } },
+  acties:{ zoekPlicht(){ const had = new Set(rijen('regeldruk').map(r => r.plicht)), l = lines(get('t.regeldruk.tekst')).flatMap(x => { const z = sentences(x); return z.length ? z : [x]; }).filter(z => PLICHT.test(z) && !had.has(z)); if (!l.length) return toast('Geen nieuwe verplichtingen gevonden. Lees de tekst zelf na.'); voegRijenToe('regeldruk', l.map(plicht => ({...TOOLS.regeldruk.leeg(), plicht}))); toast(`${l.length} mogelijke verplichtingen toegevoegd`); } },
   prompt(){
     return `Haal uit onderstaande concepttekst alle verplichtingen voor burgers, bedrijven en professionals.
 Geef een tabel: letterlijke passage | wie moet het doen | welke handeling | nieuw, zwaarder, lichter of vervalt | hoe vaak | eenmalig of elk jaar | welke gegevens we nog nodig hebben.
@@ -530,7 +531,7 @@ lijstTool('monitor', {
   acties:{ uitDoelen(){
     const had = new Set(rijen('monitor').map(r => r.doel)), d = gevuldeRijen('doelen').filter(r => r.niveau !== 'strategisch' && r.doel);
     const l = (d.length ? d.map(r => ({doel:r.doel, indicator:r.indicator || '', nul:r.nul || '', streef:[r.streef, r.jaar].filter(Boolean).join(' in ')})) : lines(S.d.doelSpecifiek).map(doel => ({doel}))).filter(r => !had.has(r.doel));
-    if (!l.length) return toast('Geen nieuwe doelen gevonden bij nr. 10 of in het dossier.'); voegToe('monitor', l.map(r => ({...TOOLS.monitor.leeg(), ...r})));
+    if (!l.length) return toast('Geen nieuwe doelen gevonden bij nr. 10 of in het dossier.'); voegRijenToe('monitor', l.map(r => ({...TOOLS.monitor.leeg(), ...r})));
   } },
   prompt(){
     return `Beoordeel dit monitorplan (Beleidskompas, vraag 5: monitoring en evaluatie).
@@ -622,6 +623,8 @@ const STAPPEN = [
   ['5','5. Wat is de voorkeursoptie?','v5',['Beleidskeuzes uitgelegd', FM + '5-wat-de-voorkeursoptie#Hoe'],'FEZ, jurist, uitvoerder'],
   ['eind','Consulteren en toetsen','toetsers',null,'Toetsingsinstanties, wetgevingsjurist']
 ];
+/* Andere woorden waarmee iemand kan zoeken, per vraag van de startscan (eigen aanvulling). */
+const ZOEKWOORDEN = {regel:'wet amvb ministeriële regeling jurist', burgers:'doenvermogen inwoners', bedrijven:'ondernemers', mkb:'kleine ondernemers', uitvoering:'uitvoerbaarheid handhaving inspectie', persoon:'privacy avg dpia gegevensbescherming', gender:'emancipatie gelijkheid', ontw:'buitenland', grondrecht:'grondwet mensenrechten discriminatie', mkba:'kosten baten', groot:'geld begroting kosten'};
 const groepVan = s => MENU.find(g => g.nr === (s === 'b' ? 'mensen' : s));
 TOOLS.coach = {
   nr:26, titel:'Kompascoach: waar vind ik het?', kort:'Kompascoach', stap:'Door het hele traject',
@@ -634,7 +637,7 @@ TOOLS.coach = {
   },
   vind(){
     const q = String(get('t.coach.zoek') || '').trim().toLowerCase(), raak = (...x) => x.join(' ').toLowerCase().includes(q); if (q.length < 3) return null;
-    const vragen = VRAGEN.filter(v => raak(v[1])).map(v => v[0]);
+    const vragen = VRAGEN.filter(v => raak(v[1], ZOEKWOORDEN[v[0]] || '')).map(v => v[0]);
     return {eisen:EISEN.filter(e => raak(e[0], e[2]) || e[1].split(' ').some(k => vragen.includes(k))), tools:Object.keys(TOOLS).filter(id => raak(TOOLS[id].titel, TOOLS[id].uitleg)), links:Object.keys(L).filter(k => raak(L[k][0])), stappen:STAPPEN.filter(s => raak(s[1], s[3] ? s[3][0] : '', s[4]))};
   },
   update(){

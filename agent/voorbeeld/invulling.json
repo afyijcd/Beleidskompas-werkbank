@@ -714,6 +714,73 @@
      "t": "Nog geen loket of locatiezoeker geregeld."
     }
    }
+  },
+  "actoren": {
+   "list": [
+    {
+     "groep": "Burgers",
+     "rol": "direct",
+     "wie": "jongeren en jongvolwassenen die vapen",
+     "belang": "Makkelijk en dichtbij kunnen inleveren [B2]",
+     "hoe": "Gesprekken met jongeren, na het gesprek met inzamelaars [keuze]"
+    },
+    {
+     "groep": "Bedrijven",
+     "rol": "direct",
+     "wie": "verkooppunten, producenten en afvalverwerkers",
+     "belang": "Verkooppunten krijgen mogelijk een innameplicht [B1]; afvalverwerkers willen minder branden [S1]",
+     "hoe": "Eerste gesprek [keuze]"
+    },
+    {
+     "groep": "Toezichthouders",
+     "rol": "direct",
+     "wie": "ILT en NVWA",
+     "belang": "De ILT houdt toezicht op batterijen [S2]; de NVWA op de verkoop [aanname]",
+     "hoe": ""
+    },
+    {
+     "groep": "Decentrale overheden",
+     "rol": "direct",
+     "wie": "gemeenten",
+     "belang": "Verantwoordelijk voor de inzameling van huishoudelijk afval [S2]",
+     "hoe": "Eerste gesprek [keuze]"
+    }
+   ]
+  },
+  "kennisscan": {
+   "list": [
+    {
+     "vraag": "Hoeveel afvalbranden ontstaan door vapes?",
+     "stand": "gat",
+     "bekend": "Het Rijk houdt afvalbranden niet bij [S2]",
+     "waar": "Taskforce Batterijbranden"
+    },
+    {
+     "vraag": "Waarom leveren gebruikers lege vapes niet in?",
+     "stand": "bekend",
+     "bekend": "Afstand en gemak zijn de belangrijkste drempels [B2, p. 35]"
+    }
+   ]
+  },
+  "jurist": {
+   "list": [
+    {
+     "onderwerp": "Unierechtelijke verplichtingen",
+     "speelt": "ja",
+     "vraag": "Welke ruimte laat de Tabaksproductenrichtlijn voor een innameplicht, en verschilt dat van de ruimte voor een nationaal verbod [B1]?"
+    }
+   ]
+  },
+  "monitor": {
+   "list": [
+    {
+     "doel": "Aandeel vapes dat bij een inleverpunt komt",
+     "indicator": "percentage ingeleverd",
+     "nul": "ongeveer 6% [B2, p. 14]",
+     "streef": "",
+     "bron": "[ONTBREEKT: databron, na te vragen bij Stichting OPEN]"
+    }
+   ]
   }
  }
 }
