@@ -18,7 +18,9 @@ window.showDirectoryPicker = async o => { window.__opties.push(o);
   if (window.__kies === 'verboden') throw new DOMException('x', 'SecurityError');
   let d = await navigator.storage.getDirectory(); for (const n of window.__kies.split('/')) d = await d.getDirectoryHandle(n, {create:true}); return d; };"""
 TREE = """async () => { const out=[]; const walk = async (d,p) => { for await (const [k,h] of d.entries()){ if (h.kind==='directory'){ out.push(p+k+'/'); await walk(h,p+k+'/'); } else out.push(p+k); } }; await walk(await navigator.storage.getDirectory(),''); return out.sort(); }"""
-def nieuw(pg, naam):
+def nieuw(pg, naam, vast=False):
+    # vast=False: zonder vaste map, dus de verkenner opent bij het aanmaken
+    if not vast: pg.evaluate("vergeetMap()")
     pg.evaluate("go('#nieuw')"); pg.fill('#new-naam', naam); pg.click('[data-act="create"]')
 with sync_playwright() as p:
     b = p.chromium.launch()
@@ -32,7 +34,7 @@ with sync_playwright() as p:
     print('picker-opties:', pg.evaluate('window.__opties.at(-1)'))
     print(*pg.evaluate(TREE), sep='\n  ')
     print('kop:', pg.inner_text('#dossiertitel').replace('\n',' / '), '| knoppen/velden in kop:', pg.locator('header button, header input:not([type=file]), header label').count(), '| geel label:', pg.locator('#main .toolhead .tag').count())
-    print('regel:', pg.inner_text('#main .toolhead .help'))
+    print('regel:', pg.inner_text('#main .mapregel'))
     pg.wait_for_timeout(6500); pg.screenshot(path=str(hier / 'uitvoer/overzicht.png'))
     pg.evaluate("go('#startscan')"); print('startscan vakken:', pg.eval_on_selector_all('#main .panel:first-child label', 'e => e.map(x => x.textContent)'), '| soort:', repr(pg.input_value('[data-k="d.aanleidingType"]')))
     pg.fill('[data-k="d.team"]','Directie Voorbeeld'); pg.fill('[data-k="d.aanleiding"]','Een motie.'); pg.screenshot(path=str(hier / 'uitvoer/startscan.png'))
@@ -47,7 +49,7 @@ with sync_playwright() as p:
     pg.evaluate("go('#probleem')"); pg.click('#main [data-act="docx"]'); pg.wait_for_selector('.bewaard li.good'); print(pg.inner_text('.bewaard'))
     # lege map met dezelfde naam kiezen: dan wordt die map zelf gebruikt
     pg.evaluate("window.__kies='Elders/Derde traject'"); nieuw(pg,'Derde traject'); pg.wait_for_selector('#toast:has-text("mappen aangemaakt")')
-    print('zelfde naam:', [x for x in pg.evaluate(TREE) if x.startswith('Elders/')][:3], '|', pg.inner_text('#main .toolhead .help'))
+    print('zelfde naam:', [x for x in pg.evaluate(TREE) if x.startswith('Elders/')][:3], '|', pg.inner_text('#main .mapregel'))
     # bestaand dossier uit de verkenner: dossiermap zelf, of de map erboven
     pg.evaluate("localStorage.clear()"); pg.wait_for_timeout(300); pg.reload(); pg.wait_for_timeout(400)
     pg.evaluate("window.showDirectoryPicker") 

@@ -42,6 +42,13 @@ Noteer per regel: ✅ werkt, ❌ werkt niet (met foutmelding of schermafdruk), o
 | 17 | Kies **Open bestaand dossier** en wijs de map `Test werkplek` aan. | Het dossier komt terug uit `werkbestand.json`. | |
 | 18 | Zet de schermschaal op 150% (Instellingen > Beeldscherm) en kijk naar de startscan. | Geen zijwaarts scrollen, alles leesbaar. | |
 
+## Map veranderen
+
+| # | Stap | Verwacht | Uitkomst |
+|---|---|---|---|
+| 19 | Sluit de browser, open de werkbank opnieuw en ga verder met `Test werkplek`. Klik op het overzicht op **Verander map** en kies een andere map, bijvoorbeeld op een netwerkschijf of in OneDrive. | De browser vraagt eventueel eerst om toestemming; klik dan nog een keer. Daarna staat het hele dossier in de nieuwe map, ook het Word-bestand uit stap 10. De oude map staat er nog. | ⏱ |
+| 20 | Kies op het startscherm **Kies een andere map** en maak een nieuw dossier. | Het nieuwe dossier komt in de gekozen map, zonder dat de verkenner opent. | |
+
 ## Terugmelden
 
 Stuur de ingevulde tabel terug, met de browserversie uit stap 1 en de schermafdrukken bij ❌. De tijden uit stap 8, 9 en 11 laten zien of trage downloads aan de werkplek liggen.

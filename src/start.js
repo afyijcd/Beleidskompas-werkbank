@@ -7,15 +7,28 @@ let schrijft = false;
 async function laadMap(){
   try {
     for (const k of await dbDo('readonly', s => s.getAllKeys())){
-      if (k !== MAPSLEUTEL && !String(k).startsWith('plek:')) continue;
+      const soort = String(k).split(':')[0];
+      if (k !== MAPSLEUTEL && soort !== 'plek' && soort !== 'ouder') continue;
       const h = await dbDo('readonly', s => s.get(k));
-      if (k === MAPSLEUTEL) MAP = h; else DOSSIERMAPPEN[String(k).slice(5)] = h;
+      if (k === MAPSLEUTEL) MAP = h; else (soort === 'plek' ? DOSSIERMAPPEN : OUDERMAPPEN)[String(k).slice(soort.length + 1)] = h;
     }
   } catch(e) { /* dan kies je de map opnieuw */ }
   return !!(MAP || Object.keys(DOSSIERMAPPEN).length);
 }
 const onthoud = async (sleutel, h) => { try { await dbDo('readwrite', s => s.put(h, sleutel)); } catch(e) { /* geldt dan tot je de pagina sluit */ } };
-function vergeetDossierMap(id){ delete DOSSIERMAPPEN[id]; dbDo('readwrite', s => s.delete('plek:' + id)).catch(() => {}); }
+function vergeetDossierMap(id){
+  delete DOSSIERMAPPEN[id]; delete OUDERMAPPEN[id];
+  ['plek:', 'ouder:'].forEach(k => dbDo('readwrite', s => s.delete(k + id)).catch(() => {}));
+}
+async function koppelDossierMap(id, dir){ DOSSIERMAPPEN[id] = dir; await onthoud('plek:' + id, dir); }
+const zelfdeMap = async (a, b) => { try { return a === b || await a.isSameEntry(b); } catch(e) { return false; } };
+/* De vaste map voor nieuwe dossiers. Dossiers die al in de vorige map staan, blijven daaraan gekoppeld. */
+async function zetVasteMap(map){
+  if (MAP && !await zelfdeMap(MAP, map))
+    for (const a of [S, ...loadArch()])
+      if (a.id && a.map && a.plek === MAP.name && !DOSSIERMAPPEN[a.id] && !OUDERMAPPEN[a.id]){ OUDERMAPPEN[a.id] = MAP; await onthoud('ouder:' + a.id, MAP); }
+  MAP = map; await onthoud(MAPSLEUTEL, map);
+}
 /* Opnieuw tekenen zonder wat al is getypt in het formulier voor een nieuw dossier kwijt te raken. */
 function herteken(){
   const getypt = $$('#main [id^="new-"]').map(el => [el.id, el.value]);
@@ -29,21 +42,25 @@ async function kiesMap(){
   try { return await window.showDirectoryPicker({mode:'readwrite', id:'beleidskompas', startIn:'documents'}); }
   catch(e){ return e.name === 'AbortError' ? null : false; }
 }
+/* Een nieuwe map met een vrije naam: wat er al staat, blijft ongemoeid. */
+async function nieuweMapIn(ouder, basis){
+  const bezet = new Set(); for await (const k of ouder.keys()) bezet.add(k.toLowerCase());
+  let naam = basis; for (let n = 2; bezet.has(naam.toLowerCase()); n++) naam = `${basis} ${n}`;
+  return ouder.getDirectoryHandle(naam, {create:true});
+}
 /* Maakt de map van het huidige dossier met alle stappen erin. Kiest iemand een lege map met dezelfde naam, dan is dat de map. */
-async function zetDossierOpSchijf(gekozen){
+async function zetDossierOpSchijf(gekozen, altijdEronder = false){
   try {
     const basis = veilig(S.d.naam || 'Dossier');
     let dir = gekozen;
-    if (gekozen.name.toLowerCase() !== basis.toLowerCase() || await leesWerkbestand(gekozen)){
-      const bezet = new Set(); for await (const k of gekozen.keys()) bezet.add(k.toLowerCase());
-      let naam = basis; for (let n = 2; bezet.has(naam.toLowerCase()); n++) naam = `${basis} ${n}`;
-      dir = await gekozen.getDirectoryHandle(naam, {create:true});
-      MAP = gekozen; await onthoud(MAPSLEUTEL, gekozen);
+    if (altijdEronder || gekozen.name.toLowerCase() !== basis.toLowerCase() || await leesWerkbestand(gekozen)){
+      dir = await nieuweMapIn(gekozen, basis);
+      if (!MAP) await zetVasteMap(gekozen);
     }
     S.plek = dir === gekozen ? '' : gekozen.name; S.map = dir.name;
     for (const [map] of MAPPEN) if (map) await dir.getDirectoryHandle(map, {create:true});
     await zetWerkbestand(dir);
-    DOSSIERMAPPEN[S.id] = dir; await onthoud('plek:' + S.id, dir);
+    await koppelDossierMap(S.id, dir);
     persist(true);
     return true;
   } catch(e){ toast('In deze map kan de werkbank niet schrijven. Kies een andere map.', 8000); return false; }
@@ -81,27 +98,89 @@ async function leesWerkbestand(dir){
   } catch(e) { return null; }
 }
 
-/* De map van het huidige dossier: dezelfde als vorige keer, ook als iemand hem hernoemd heeft. */
-async function dossierMapje(){
+/* De map van het huidige dossier: dezelfde als vorige keer, ook als iemand hem hernoemd heeft. null = er is er nog geen. */
+async function zoekDossierMap(){
   const eigen = DOSSIERMAPPEN[S.id];
   if (eigen){
     try { await eigen.keys().next(); return eigen; }
     catch(e){ if (e.name !== 'NotFoundError') throw e; vergeetDossierMap(S.id); }
   }
-  if (!MAP) throw new DOMException('geen map', 'NotFoundError');
-  S.plek = MAP.name;
-  const probeer = async naam => { try { return await MAP.getDirectoryHandle(naam); } catch(e) { if (e.name === 'NotFoundError' || e.name === 'TypeMismatchError') return null; throw e; } };
-  if (S.map){ const dir = await probeer(S.map), wb = dir && await leesWerkbestand(dir); if (wb && wb.id === S.id) return dir; }
-  for await (const [naam, h] of MAP.entries()){
+  const ouder = OUDERMAPPEN[S.id] || MAP;
+  if (!ouder) return null;
+  const gevonden = async (naam, dir) => { S.map = naam; S.plek = ouder.name; await koppelDossierMap(S.id, dir); return dir; };
+  const isDitDossier = wb => wb && wb.id === S.id && !wb.verplaatst;
+  const probeer = async naam => { try { return await ouder.getDirectoryHandle(naam); } catch(e) { if (e.name === 'NotFoundError' || e.name === 'TypeMismatchError') return null; throw e; } };
+  if (S.map){ const dir = await probeer(S.map); if (dir && isDitDossier(await leesWerkbestand(dir))) return gevonden(S.map, dir); }
+  for await (const [naam, h] of ouder.entries()){
     if (h.kind !== 'directory') continue;
-    const wb = await leesWerkbestand(h);
-    if (wb && wb.id === S.id){ S.map = naam; return h; }
+    if (isDitDossier(await leesWerkbestand(h))) return gevonden(naam, h);
   }
-  const basis = veilig(S.d.naam || 'Dossier'), bezet = new Set();
-  for await (const k of MAP.keys()) bezet.add(k.toLowerCase());
-  let naam = basis; for (let n = 2; bezet.has(naam.toLowerCase()); n++) naam = `${basis} ${n}`;
-  S.map = naam;
-  return MAP.getDirectoryHandle(naam, {create:true});
+  return null;
+}
+async function dossierMapje(){
+  const bestaand = await zoekDossierMap();
+  if (bestaand) return bestaand;
+  const ouder = OUDERMAPPEN[S.id] || MAP;
+  if (!ouder) throw new DOMException('geen map', 'NotFoundError');
+  const dir = await nieuweMapIn(ouder, veilig(S.d.naam || 'Dossier'));
+  S.map = dir.name; S.plek = ouder.name;
+  await koppelDossierMap(S.id, dir);
+  return dir;
+}
+
+/* ---------- een dossier naar een andere map ----------
+   Eerst alles kopiëren, dan pas omschakelen. De oude map blijft staan; de werkbank gooit nooit iets weg. */
+let verhuisd = null;
+async function kopieerMap(van, naar, tel){
+  for await (const [naam, h] of van.entries()){
+    if (naam.startsWith('~$')) continue; /* tijdelijk bestand van Word */
+    if (h.kind === 'directory') await kopieerMap(h, await naar.getDirectoryHandle(naam, {create:true}), tel);
+    else { await schrijfBestand(naar, naam, await h.getFile()); toast(`Bezig met kopiëren: ${++tel.n} bestanden`, 600000); }
+  }
+}
+async function verhuisDossier(oud, gekozen){
+  /* Staat het er al, of ligt de gekozen map in de dossiermap zelf? */
+  if (await oud.resolve(gekozen)) return toast('Dit is de map van dit dossier zelf. Kies de map waar het dossier in moet komen.', 8000);
+  const pad = await gekozen.resolve(oud);
+  if (pad && pad.length === 1) return toast(`Dit dossier staat al in de map ${gekozen.name}.`, 6000);
+  const dossier = S, vorige = {map:S.map, plek:S.plek, bewaard:S.bewaard}, tel = {n:0};
+  const oudPad = [S.plek, oud.name].filter(Boolean).join(' › ');
+  let dir = null;
+  schrijft = true;
+  try {
+    dir = await nieuweMapIn(gekozen, veilig(S.d.naam || 'Dossier'));
+    await kopieerMap(oud, dir, tel);
+    if (S !== dossier) throw new Error('ander dossier geopend');
+    S.map = dir.name; S.plek = gekozen.name;
+    await zetWerkbestand(dir);
+  } catch(e){
+    Object.assign(dossier, vorige);
+    toast(`Overzetten is niet gelukt. Je dossier staat nog op de oude plek${dir ? `; in ${gekozen.name} › ${dir.name} staat een onvolledige kopie die weg mag` : ''}. Sluit Word en probeer het opnieuw, of kies een andere map.`, 15000);
+    return;
+  } finally { schrijft = false; }
+  await koppelDossierMap(S.id, dir);
+  persist(true);
+  /* Zo ziet de werkbank later dat de oude map een kopie is en schrijft ze er niet meer in. */
+  try {
+    const wb = await leesWerkbestand(oud);
+    if (wb) await schrijfBestand(oud, 'werkbestand.json', JSON.stringify({...wb, verplaatst:`${gekozen.name} › ${dir.name}`}, null, 1));
+  } catch(e) { /* dan zonder merkteken */ }
+  verhuisd = {id:S.id, oud:oudPad};
+  herteken(); toast(`Dit dossier staat nu in ${gekozen.name} › ${dir.name}`, 8000);
+}
+/* Een oude kopie wordt bij openen een eigen dossier, zodat ze de nieuwe versie niet kan verdringen. */
+function losVanVerplaatst(wb){ if (wb.verplaatst){ delete wb.verplaatst; wb.id = newId(); } return wb; }
+
+/* Waar staat dit dossier, met de knop om dat te veranderen. */
+function dossierMapRegel(){
+  if (!canPickFolder()) return '';
+  const knop = t => `<button class="btn small" data-act="kiesDossierMap">${t}</button>`;
+  const ouder = OUDERMAPPEN[S.id] || MAP;
+  const staat = DOSSIERMAPPEN[S.id] || (ouder && S.map && S.plek === ouder.name);
+  const regel = staat ? `<span>Map van dit dossier: <strong>${esc([S.plek, S.map].filter(Boolean).join(' › '))}</strong></span>${knop('Verander map')}`
+    : ouder ? `<span>Dit dossier staat nog alleen in deze browser. Bij opslaan komt het in de map <strong>${esc(ouder.name)}</strong>.</span>${knop('Kies een andere map')}`
+    : `<span>Dit dossier staat nu alleen in deze browser.</span>${knop('Kies een map')}`;
+  return `<div class="mapregel">${regel}</div>` + (verhuisd && verhuisd.id === S.id ? flags([['good', `Alles is overgezet. De oude map <strong>${esc(verhuisd.oud)}</strong> staat er nog, maar wordt niet meer bijgewerkt. Kijk of de nieuwe map klopt; daarna kun je de oude zelf weggooien in de verkenner.`]]) : '');
 }
 
 /* Overschrijf alleen wat de werkbank zelf zo heeft neergezet. Is het in Word aangepast, dan komt de nieuwe versie ernaast. */
@@ -150,7 +229,7 @@ async function inDeMap(werk){
     persist(true);
     return true;
   } catch(e){
-    if (e.name === 'NotFoundError'){ vergeetDossierMap(S.id); await vergeetMap(); S.map = S.plek = ''; render(); toast('De map van dit dossier is niet meer te vinden. Kies opnieuw waar het moet komen.', 8000); }
+    if (e.name === 'NotFoundError'){ const eigenOuder = OUDERMAPPEN[S.id]; vergeetDossierMap(S.id); if (!eigenOuder) await vergeetMap(); S.map = S.plek = ''; render(); toast('De map van dit dossier is niet meer te vinden. Kies opnieuw waar het moet komen.', 8000); }
     else toast('Schrijven naar de map lukte niet. Gebruik Download.', 8000);
     return false;
   } finally { schrijft = false; }
@@ -187,9 +266,13 @@ async function wordKnop(){
 }
 
 /* ---------- startpagina ---------- */
-const mapPaneel = () => `<section class="panel"><h2>Tip: een eigen map “beleidskompas”</h2>
+const mapPaneel = () => canPickFolder() ? `<section class="panel" id="mappaneel"><h2>Waar je dossiers staan</h2>
+  ${MAP ? `<p>Nieuwe dossiers komen in de map <strong>${esc(MAP.name)}</strong>.</p>` : '<p>Je hebt nog geen map gekozen. Tip: maak in Documenten een map <strong>beleidskompas</strong> en kies die hier.</p>'}
+  <div class="btns"><button class="btn" data-act="kiesVasteMap">${MAP ? 'Kies een andere map' : 'Kies een map'}</button></div>
+  <span class="help">${MAP ? 'Dossiers die al ergens staan, blijven daar. Open een dossier om de map ervan te veranderen.' : 'Kies je nu niets, dan vraagt de werkbank het bij je eerste dossier.'} Wat je typt, staat eerst in deze browser en komt in de map zodra je opslaat.</span></section>`
+  : `<section class="panel"><h2>Tip: een eigen map “beleidskompas”</h2>
   <p>Maak in je eigen omgeving, bijvoorbeeld in Documenten, een map met de naam <strong>beleidskompas</strong>. Zet daar al je dossiers in.</p>
-  <span class="help">${canPickFolder() ? 'Bij een nieuw dossier opent de verkenner: kies dan die map, of maak hem daar aan.' : 'Bewaar je downloads in die map. De verkenner openen en direct opslaan kan met het losse HTML-bestand in Edge of Chrome.'}</span></section>`;
+  <span class="help">Bewaar je downloads in die map. De verkenner openen en direct opslaan kan met het losse HTML-bestand in Edge of Chrome.</span></section>`;
 const privePaneel = () => `<section class="panel"><h2>Je stukken blijven in jouw omgeving</h2>
   <p>De werkbank verstuurt niets van je stukken. Wat je invult en toevoegt, staat in deze browser en in de mappen die je zelf kiest.</p>
   <p>Alleen wat je zelf in een AI-tool plakt of uploadt, verlaat je omgeving.</p>
@@ -210,7 +293,7 @@ function renderStart(){
 /* ---------- open bestaand dossier ---------- */
 function renderOpenen(){
   const eigen = untouched() ? [] : [S], arch = loadArch();
-  const rij = (a, nu) => `<div class="item"><div class="itemhead"><strong>${esc(a.d.naam || 'zonder naam')}</strong><div class="btns">${nu ? '<a class="btn small primary" href="#kompas">Ga verder</a>' : `<button class="btn small primary" data-act="openArch" data-id="${esc(a.id)}">Open</button><button class="btn small" data-act="delArch" data-id="${esc(a.id)}">Verwijder</button>`}</div></div></div>`;
+  const rij = (a, nu) => `<div class="item"><div class="itemhead"><span><strong>${esc(a.d.naam || 'zonder naam')}</strong>${a.map ? `<br><span class="help">map ${esc([a.plek, a.map].filter(Boolean).join(' › '))}</span>` : ''}</span><div class="btns">${nu ? '<a class="btn small primary" href="#kompas">Ga verder</a>' : `<button class="btn small primary" data-act="openArch" data-id="${esc(a.id)}">Open</button><button class="btn small" data-act="delArch" data-id="${esc(a.id)}">Verwijder</button>`}</div></div></div>`;
   return `<div class="toolhead"><h1>Open bestaand dossier</h1><p>Je stukken blijven in je eigen omgeving; openen verstuurt niets.</p></div>
   <div class="cols even"><div class="stack">
     ${canPickFolder() ? '<section class="panel"><h2>Uit een map op je computer</h2><div id="uit-map" class="stack"></div></section>' : ''}
@@ -231,13 +314,13 @@ async function toonMap(){
   } catch(e){ if (vak()) vak().innerHTML = '<span class="help">De map is niet te lezen.</span><div class="btns"><button class="btn" data-act="kiesBestaand">Kies de map opnieuw</button></div>'; return; }
   if (!vak()) return;
   const wanneer = s => s ? 'bewaard ' + new Date(s).toLocaleString('nl-NL', {day:'numeric', month:'long', hour:'2-digit', minute:'2-digit'}) : '';
-  vak().innerHTML = `<span class="help">Map <strong>${esc(MAP.name)}</strong></span>` + (uitMap.map((x, i) => `<div class="item"><div class="itemhead"><span><strong>${esc(x.wb.d.naam || x.map)}</strong><br><span class="help">map ${esc(x.map)}${x.wb.bewaard ? ' · ' + wanneer(x.wb.bewaard) : ''}</span></span><button class="btn small primary" data-act="openUitMap" data-i="${i}">Open</button></div></div>`).join('')
+  vak().innerHTML = `<span class="help">Map <strong>${esc(MAP.name)}</strong></span>` + (uitMap.map((x, i) => `<div class="item"><div class="itemhead"><span><strong>${esc(x.wb.d.naam || x.map)}</strong><br><span class="help">map ${esc(x.map)}${x.wb.bewaard ? ' · ' + wanneer(x.wb.bewaard) : ''}${x.wb.verplaatst ? `<br>oude kopie, verplaatst naar ${esc(x.wb.verplaatst)}` : ''}</span></span><button class="btn small primary" data-act="openUitMap" data-i="${i}">Open</button></div></div>`).join('')
     || '<span class="help">Nog geen dossiers in deze map. Een zip die je hierheen kopieert, pak je eerst uit.</span>') + '<div class="btns"><button class="btn small" data-act="kiesBestaand">Kies een andere map</button></div>';
 }
 /* De versie in de map en die in de browser kunnen uiteenlopen; er gaat nooit een van beide verloren. */
 function openUitMap(i){
   const gevonden = uitMap[i]; if (!gevonden) return;
-  const wb = JSON.parse(JSON.stringify(gevonden.wb)); wb.map = gevonden.map; wb.dirty = false; wb.id = wb.id || newId();
+  const wb = losVanVerplaatst(JSON.parse(JSON.stringify(gevonden.wb))); wb.map = gevonden.map; wb.dirty = false; wb.id = wb.id || newId();
   wb.plek = gevonden.plek ?? (MAP ? MAP.name : '');
   if (gevonden.h){ DOSSIERMAPPEN[wb.id] = gevonden.h; onthoud('plek:' + wb.id, gevonden.h); }
   const klaar = bericht => { S.map = gevonden.map; S.plek = wb.plek; persist(!S.dirty); go('#kompas'); toast(bericht || 'Dossier geopend', bericht ? 9000 : undefined); };
@@ -259,8 +342,26 @@ function openUitMap(i){
 Object.assign(ACTIONS, {
   docx(){ wordKnop(); },
   toch(){ saveFile(`${slug()}-${current.id}.docx`, makeDocx(toolDoc(current.id))); },
+  async kiesVasteMap(){
+    const gekozen = await kiesMap();
+    if (gekozen === false) return toast('Je werkplek laat geen map kiezen. Je dossiers blijven in deze browser; bewaar ze met Download als zip.', 9000);
+    if (!gekozen) return;
+    if (await leesWerkbestand(gekozen)) return toast('Dit is de map van één dossier. Kies de map erboven, waar al je dossiers in komen.', 9000);
+    await zetVasteMap(gekozen); herteken(); toast(`Nieuwe dossiers komen in de map ${gekozen.name}`, 6000);
+  },
   async kiesDossierMap(){
+    if (schrijft) return toast('Nog bezig met opslaan.');
+    let oud = null;
+    if (doelMap()){
+      const had = await toegang(false);
+      if (!had && !await toegang(true)) return toast('Zonder toegang tot de huidige map kan de werkbank je bestanden niet meenemen.', 8000);
+      try { oud = await zoekDossierMap(); }
+      catch(e){ if (e.name !== 'NotFoundError') return toast('De huidige map van dit dossier is niet te lezen. Probeer het opnieuw.', 8000); }
+      /* De verkenner mag alleen kort na een klik open; de toestemmingsvraag kan die tijd opmaken. */
+      if (!had && navigator.userActivation && !navigator.userActivation.isActive) return toast('Toegang is gegeven. Klik nog een keer om de nieuwe map te kiezen.', 8000);
+    }
     const plek = await kiesMap();
+    if (plek && oud) return verhuisDossier(oud, plek);
     if (plek === false) return toast('Je werkplek laat geen map kiezen. Gebruik Download.', 8000);
     if (plek && await zetDossierOpSchijf(plek)){ herteken(); toast('Mappen aangemaakt'); }
   },
@@ -271,7 +372,7 @@ Object.assign(ACTIONS, {
     if (!gekozen) return;
     const wb = await leesWerkbestand(gekozen);
     if (wb){ uitMap = [{map:gekozen.name, wb, h:gekozen, plek:''}]; return openUitMap(0); }
-    MAP = gekozen; await onthoud(MAPSLEUTEL, gekozen); toonMap();
+    await zetVasteMap(gekozen); toonMap();
   },
   naarOpenen(){ const vraag = canPickFolder() && MAP ? toegang(true, MAP) : Promise.resolve(false); go('#openen'); vraag.then(ok => ok && toonMap()); },
   async mapToegang(){ if (await toegang(true, MAP)) toonMap(); },

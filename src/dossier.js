@@ -21,7 +21,7 @@ function switchTo(next, fromArchive, done){
 
 /* ---------- startscherm: maak een dossier ---------- */
 function renderNieuw(){
-  const hint = canPickFolder() ? 'Na “Maak dossier” opent de verkenner. Kies waar het dossier komt; de mappen worden daar meteen aangemaakt.'
+  const hint = canPickFolder() ? MAP ? `Het dossier krijgt een eigen map in <strong>${esc(MAP.name)}</strong>. Liever ergens anders? <button class="linkknop" data-act="kiesVasteMap">Kies een andere map</button>` : 'Na “Maak dossier” opent de verkenner. Kies waar het dossier komt; de mappen worden daar meteen aangemaakt.'
     : 'Hier kan de verkenner niet open; dat kan met het losse HTML-bestand in Edge of Chrome. Het dossier blijft nu in deze browser en de mappen krijg je via “Opslaan als Word”.';
   return `<div class="toolhead"><h1>Begin een nieuw dossier</h1><p>Geef het dossier een naam. De inhoud komt bij de startscan.</p></div>
   <div class="cols"><section class="panel">
@@ -30,7 +30,7 @@ function renderNieuw(){
     <div class="btns"><button class="btn primary" data-act="create">Maak dossier</button><a class="btn" href="#start">Annuleren</a></div>
     <span class="help">${hint}</span>
   </section>
-  <div class="stack">${mapPaneel()}${privePaneel()}</div></div>`;
+  <div class="stack">${canPickFolder() && MAP ? '' : mapPaneel()}${privePaneel()}</div></div>`;
 }
 
 /* ---------- Word-documenten in mappen ---------- */
@@ -172,7 +172,7 @@ function renderOpslaan(){
   return `<style>.tree,.tree ul{list-style:none;margin:0;padding-left:0}.tree ul{padding-left:18px;border-left:1px solid var(--line);margin-left:4px}.tree li{padding:2px 0;overflow-wrap:anywhere}</style>
   <div class="toolhead"><h1>Sla je dossier op als Word</h1><p>Elke stap van het Beleidskompas wordt een map met Word-documenten. Wat nog ontbreekt, is in Word geel gemarkeerd.</p></div>
   <div class="cols"><section class="panel"><h2>Opslaan</h2>
-    ${pick ? `<div class="btns"><button class="btn primary" data-act="writeFolder">${doelMap() ? 'Bewaar in de map van dit dossier' : 'Kies een plek en bewaar'}</button></div><span class="help">Het dossier heeft daar een eigen map. Heb je een bestand in Word aangepast, dan blijft het staan en komt de nieuwe versie ernaast.</span>` : ''}
+    ${pick ? `<div class="btns"><button class="btn primary" data-act="writeFolder">${doelMap() ? 'Bewaar in de map van dit dossier' : 'Kies een plek en bewaar'}</button></div><span class="help">Het dossier heeft daar een eigen map. Heb je een bestand in Word aangepast, dan blijft het staan en komt de nieuwe versie ernaast.</span>${dossierMapRegel()}` : ''}
     <div class="btns"><button class="btn${pick ? '' : ' primary'}" data-act="zipFolder">Download als zip</button></div>
     <span class="help">${pick ? 'Lukt een map kiezen niet op je werkplek, gebruik dan de zip.' : 'De zip bevat de mappenstructuur. Pak hem uit in je map beleidskompas. Rechtstreeks in die map opslaan kan met het losse HTML-bestand in Edge of Chrome.'}</span>
     <label style="display:flex;gap:8px"><input type="checkbox" data-act="toggleSkip"${skipEmpty ? ' checked' : ''}> <span>Lege documenten overslaan</span></label>
@@ -185,14 +185,23 @@ Object.assign(ACTIONS, {
   async create(){
     const naam = $('#new-naam').value.trim();
     if (!naam){ $('#new-naam').focus(); return toast('Geef het dossier eerst een naam.'); }
-    /* De verkenner moet direct uit de klik komen, dus vóór al het andere. */
-    const plek = canPickFolder() ? await kiesMap() : false;
+    /* De verkenner (of de toestemmingsvraag) moet direct uit de klik komen, dus vóór al het andere. */
+    const vast = canPickFolder() ? MAP : null;
+    if (vast){
+      if (!await toegang(true, vast)) return toast('Zonder toegang tot de map kan het dossier er niet in. Probeer het opnieuw of kies een andere map.', 8000);
+      try { await vast.keys().next(); }
+      catch(e){
+        if (e.name === 'NotFoundError'){ await vergeetMap(); herteken(); }
+        return toast(`De map ${vast.name} is niet te vinden of te lezen. Kies een andere map; je dossier is nog niet aangemaakt.`, 9000);
+      }
+    }
+    const plek = vast || (canPickFolder() ? await kiesMap() : false);
     if (plek === null) return toast('Geen map gekozen: het dossier is nog niet aangemaakt.', 6000);
     const next = emptyState();
     next.d.naam = naam; next.dirty = true;
     switchTo(next, false, async () => {
       go('#kompas');
-      if (plek){ if (await zetDossierOpSchijf(plek)){ render(); toast('Dossier en mappen aangemaakt', 6000); } }
+      if (plek){ if (await zetDossierOpSchijf(plek, !!vast)){ render(); toast('Dossier en mappen aangemaakt', 6000); } }
       else toast(canPickFolder() ? 'Je werkplek laat geen map kiezen. Het dossier staat alleen in deze browser.' : 'Dossier gemaakt', 7000);
     });
   },

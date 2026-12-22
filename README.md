@@ -39,10 +39,21 @@ Tip: maak eerst in Documenten (of op je projectschijf) een map **beleidskompas**
 
 1. Klik op **Begin een nieuw dossier**.
 2. Typ de naam van het traject en klik op **Maak dossier**.
-3. De verkenner opent. Kies je map **beleidskompas** en klik op **Map selecteren**.
+3. De eerste keer opent de verkenner. Kies je map **beleidskompas** en klik op **Map selecteren**. Daarna onthoudt de werkbank die map en komen nieuwe dossiers daar vanzelf in.
 4. De werkbank maakt in die map een map met de naam van je dossier, met daarin een map per vraag van het Beleidskompas.
 
 Inhoudelijke vragen komen pas bij de startscan. Laat je werkplek geen map kiezen, dan staat het dossier alleen in de browser. Je kunt dan later opslaan als zip (zie [Opslaan als Word](#6-opslaan-als-word)).
+
+### De map kiezen of veranderen
+
+Dit kan in het losse bestand in Edge of Chrome.
+
+- **Voor nieuwe dossiers**: op het startscherm staat bij **Waar je dossiers staan** welke map in gebruik is. Klik op **Kies een andere map** om hem te veranderen. Dossiers die al ergens staan, blijven daar.
+- **Voor één dossier**: open het dossier en klik op het overzicht (of bij Opslaan als Word) op **Verander map**. De werkbank kopieert alles naar de nieuwe map, ook wat je in Word hebt aangepast en wat je zelf in de map hebt gezet. Pas als alles over is, werkt ze verder in de nieuwe map.
+
+De oude map blijft staan en wordt niet meer bijgewerkt. Kijk of de nieuwe klopt en gooi de oude daarna zelf weg. Bestaat er in de nieuwe map al een map met dezelfde naam, dan komt er een nummer achter; er wordt niets overschreven.
+
+Goed om te weten: wat je typt, staat eerst in de browser en komt in de map zodra je opslaat. De browser geeft alleen de naam van een map door, niet het hele pad.
 
 ## 3. Verder met een bestaand dossier
 
@@ -152,6 +163,8 @@ Consultatie, uitvoeringstoets en toetsing lopen tegelijk. Zonder regeling, uitvo
 |---|---|
 | “Je werkplek laat geen map kiezen” | Werk gewoon door; het dossier staat in de browser. Sla op met **Download als zip**. |
 | De verkenner opent niet | Gebruik Edge of Chrome en open het losse bestand, niet een voorbeeldweergave. |
+| “Zonder toegang tot de map …” | De browser vraagt na een herstart opnieuw om toestemming. Klik nog een keer en kies **Toestaan**. |
+| “Overzetten is niet gelukt” | Je dossier staat nog op de oude plek. Sluit Word en probeer het opnieuw, of kies een andere map. |
 | De map van het dossier is verplaatst of weg | Kies opnieuw een map; de werkbank maakt de mappen weer aan. |
 | Je dossier is weg na het wissen van de browsergeschiedenis | Open het via **Open bestaand dossier** uit je map of uit `werkbestand.json`. |
 | Downloaden duurt lang | Dat is de scan van je werkplek. Wacht even of gebruik Kopieer voor Word. |

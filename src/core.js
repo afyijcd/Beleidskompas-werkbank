@@ -140,6 +140,7 @@ async function copyText(text, okMsg = 'Gekopieerd'){
 /* ---------- bestanden ---------- */
 let downloadsP = null, DL = null, MAP = null;
 const DOSSIERMAPPEN = Object.create(null); /* dossier-id -> map van dat dossier */
+const OUDERMAPPEN = Object.create(null); /* dossier-id -> map waar dat dossier in staat, als dat niet de vaste map is */
 const viewerDownloads = () => { if (!(window.claude && window.claude.use)) return null; downloadsP = downloadsP || window.claude.use('downloads').then(d => DL = d).catch(() => null); return downloadsP; };
 /* geeft true terug als het bestand is aangeboden */
 async function saveFile(filename, data){
@@ -288,7 +289,7 @@ function hydrate(root){
 }
 const checks = (path, values) => `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px">${values.map(v => `<label style="display:flex;gap:6px;align-items:flex-start;min-width:0"><input type="checkbox" data-arr="${path}" value="${esc(v)}"> <span style="min-width:0;overflow-wrap:anywhere">${esc(v)}</span></label>`).join('')}</div>`;
 const flags = list => list.length ? '<ul class="flags">' + list.map(([cls, html]) => `<li class="${cls}">${html}</li>`).join('') + '</ul>' : '';
-const doelMap = () => DOSSIERMAPPEN[S.id] || MAP;
+const doelMap = () => DOSSIERMAPPEN[S.id] || OUDERMAPPEN[S.id] || MAP;
 const inMap = () => canPickFolder() && !!doelMap();
 const exportButtons = (extra = '') => `<div class="btns"><button class="btn primary" data-act="docx">${inMap() ? 'Bewaar Word in je map' : 'Download Word'}</button><button class="btn" data-act="copyWord">Kopieer voor Word</button>${extra}</div>
   <span class="help">${inMap() ? 'Komt direct in de map van dit dossier.' : canPickFolder() ? 'Duurt downloaden lang? <button class="linkknop" data-act="kiesDossierMap">Kies waar dit dossier komt</button>, dan gaat Word er direct in.' : 'Duurt downloaden lang? Kopieer voor Word werkt meteen: plak met Ctrl+V in een leeg document.'}</span>
@@ -419,7 +420,7 @@ function renderKompas(){
   @media (max-width:700px){.kompaswrap{display:none}.kompasklein{display:flex}}
   </style>
   <div class="toolhead"><h1>Waar zit je in het Beleidskompas?</h1><p>Klik op een vraag om die in het formulier te beantwoorden, op een hulpmiddel om eraan te werken, of op ‘Uitleg’ voor kcbr.nl.</p>
-  <div class="btns">${fresh ? '<a class="btn primary" href="#startscan">Volgende stap: de startscan</a>' : ''}<a class="btn${fresh ? '' : ' primary'}" href="#formulier">Naar het Beleidskompasformulier</a><a class="btn" href="#opslaan">Sla op als Word-mappen</a></div>${S.map ? `<span class="help">De mappen van dit dossier: <strong>${esc([S.plek, S.map].filter(Boolean).join(' › '))}</strong></span>` : ''}</div>
+  <div class="btns">${fresh ? '<a class="btn primary" href="#startscan">Volgende stap: de startscan</a>' : ''}<a class="btn${fresh ? '' : ' primary'}" href="#formulier">Naar het Beleidskompasformulier</a><a class="btn" href="#opslaan">Sla op als Word-mappen</a></div>${dossierMapRegel()}</div>
   <div class="kompaswrap">${kompasSVG()}</div>
   <div class="kompasklein">${MENU.filter(g => /^[1-5]$|mensen/.test(g.nr)).map(g => `<a href="#formulier/${g.nr === 'mensen' ? 'b' : g.nr}">${stapLabel(g)}</a>`).join('')}</div>
   <h2 style="margin:22px 0 10px">Alle dertien hulpmiddelen</h2>
@@ -555,7 +556,7 @@ function boot(){
   document.addEventListener('keydown', e => { if (e.target.id === 'lbl-open' && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); $('#file-open').click(); } });
   $('#file-open').addEventListener('change', async e => {
     const f = e.target.files[0]; if (!f) return;
-    try { const o = JSON.parse(await f.text()); if (!o || o.v !== 1 || !o.d || !o.t) throw new Error(); switchTo(o, false, () => { go('#kompas'); toast('Dossier geopend'); }); }
+    try { const o = JSON.parse(await f.text()); if (!o || o.v !== 1 || !o.d || !o.t) throw new Error(); switchTo(losVanVerplaatst(o), false, () => { go('#kompas'); toast('Dossier geopend'); }); }
     catch(err){ toast('Dit is geen dossierbestand van de werkbank.'); }
     e.target.value = '';
   });
