@@ -57,9 +57,9 @@ Noteer per regel: ✅ werkt, ❌ werkt niet (met foutmelding of schermafdruk), o
 
 | # | Stap | Verwacht | Uitkomst |
 |---|---|---|---|
-| 23 | Ga naar **19. Eén bron, veel formats**, kies Beslisnota en klik **Bewaar Word in je map**. Klik op de naam van het document. Klik in het venster rechts op het bestand en kies **Openen**. | Het venster opent in de map `06 Voorkeursoptie`. Word opent het bestand uit die map (kijk bij Bestand > Info naar de locatie). | |
+| 23 | Ga naar **19. Eén bron, veel formats**, kies Beslisnota en klik **Bewaar Word in je map**. Klik op de naam van het document. Klik in het venster rechts op het bestand en kies **Openen**. | Het venster opent in de map `06 Voorkeursoptie`. Word opent het bestand uit die map (kijk bij Bestand > Info naar de locatie). | Deels, 22 dec 2026: het venster opent. Rechtsklik en **Openen** nog niet bevestigd. |
 | 24 | Pas iets aan, sla op en sluit Word. Klik na een minuut weer **Bewaar Word in je map**. | Er staat een tweede bestand met een nieuwe datum en tijd. Je aangepaste versie is niet veranderd. | |
-| 25 | Klik weer op de naam en dubbelklik nu op het bestand. | Er komt een kopie in Downloads, met een melding dat het een kopie is. | |
+| 25 | Klik weer op de naam en dubbelklik nu op het bestand. | Er komt een kopie in Downloads, met een melding dat het een kopie is. | ✅ 22 dec 2026: aanklikken geeft een download ("op zich niet slecht"). |
 
 ## Dossier inlezen
 
