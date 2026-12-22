@@ -28,7 +28,7 @@ Kijk wat je in deze omgeving kunt en zeg het als iets niet kan:
   3. ontbreekt de map `scripts`, zoek dan `agent/maak_dossier.mjs` in de repository `afyijcd/Beleidskompas-werkbank` (hoofdtak, anders tak `agent`) of in `/mnt/project-files/werkbank-agent/`;
   4. niets hiervan: volg "Zonder bouwprogramma" onderaan.
 
-Alle velden en toegestane keuzes staan in `references/keuzes.json`; `node scripts/maak_dossier.js --keuzes` toont hetzelfde. Gebruik die lijst, niet je geheugen.
+Alle velden en toegestane keuzes staan onderaan bij "Keuzelijst", en met volledige vraagteksten in `references/keuzes.json` als die map er is. Gebruik die lijst, niet je geheugen.
 
 ## Stap 2. Stukken lezen
 
@@ -85,7 +85,7 @@ Maak buiten de repository een werkmap en schrijf `invulling.json`:
 }
 ```
 
-**`d`: het dossier** (basis van formulier, beslisnota, memorie van toelichting, consultatieformulier). Vul alle velden uit `keuzes.json` waarvoor je iets hebt. Eén punt per regel; `oorzaken`, `gevolgenProbleem` en `doelSpecifiek` altijd één per regel.
+**`d`: het dossier** (basis van formulier, beslisnota, memorie van toelichting, consultatieformulier). Vul alle velden uit de keuzelijst waarvoor je iets hebt. Eén punt per regel; `oorzaken`, `gevolgenProbleem` en `doelSpecifiek` altijd één per regel.
 - `probleem`: één zin, zonder oplossing erin. Neem de oplossing uit de motie niet over als probleem.
 - `doelSpecifiek`: met indicator, streefwaarde en jaartal. Is er geen beleidsdoel vastgesteld, stel dan een indicator voor en markeer de waarde als `[ONTBREEKT: …]`.
 - `finRijk` en `finSectoren`: alleen bedragen uit een stuk of bron.
@@ -136,7 +136,21 @@ Komen er later stukken bij, pas dan `invulling.json` aan en maak een nieuwe uitv
 
 ## Zonder bouwprogramma
 
-Maak zelf `werkbestand.json`: `{"v":1,"gemaakt":true,"voorbeeld":false,"edited":true,"d":{…},"t":{…}}` met dezelfde `d` en `t`. Zet stukken en bronnen in `t.rapporten.list` als `{titel, jaar, tekst}`, nummer `cel` op plaats in die lijst (`0_0`, `0_1`), en zet de bronnentabel in `t.rapporten.antwoord`. De gebruiker opent dit bestand in de werkbank en kiest **Opslaan als Word** voor alle documenten. Zeg dat de automatische controle dan niet is gedaan.
+Maak zelf `werkbestand.json`: `{"v":1,"gemaakt":true,"voorbeeld":false,"edited":true,"d":{…},"t":{…}}` met dezelfde `d` en `t`. Zet stukken en bronnen in `t.rapporten.list` als `{"titel":"[S1] …","jaar":"2026","tekst":"kern","url":"https://…"}`, nummer `cel` op plaats in die lijst (`0_0`, `0_1`), en zet de bronnentabel in `t.rapporten.antwoord`. Zet `aandacht` in `t.formulier.antwoord`. Vul nu ook zelf `opties`, `beleidstheorie`, `gevolgen`, `eisen` en `doenvermogen` in `d`. Loop de vaste regels, de broncontrole en de keuzelijst zelf na. De gebruiker opent dit bestand in de werkbank en kiest **Opslaan als Word** voor alle documenten. Zeg dat de automatische controle niet is gedaan.
+
+## Keuzelijst
+
+Neem sleutels en keuzes letterlijk over.
+
+- **`d`**: naam, team, aanleidingType, aanleiding, weten, belanghebbenden, kennisdragers, betrekken, betrokken, probleem, oorzaken, gevolgenProbleem, omvang, huidigBeleid, nuloptie, publiekBelang, doelStrategisch, doelSpecifiek, sdg, randvoorwaarden, doelgroepen, doelgedrag, huidigGedrag, gedragsfactoren, aangrijpingspunten, opties, beleidstheorie, gedragStimuleren, gevolgen, eisen, toetsuitkomsten, analysemethode, voorkeur, instrumenten, doeltreffendheid, doelmatigheid, finRijk, finSectoren, uitvoering, doenvermogen, regeldruk, toezicht, maatschappelijk, risicos, evaluatie, consultatie, hogerRecht, nationaal, inwerking
+- **`startscan.q`** (ja, nee, onbekend): regel (nieuwe regels waarschijnlijk), burgers (moeten iets doen), bedrijven, mkb, decentraal (gemeenten, provincies, waterschappen), uitvoering (uitvoerder of toezichthouder), persoon (persoonsgegevens), milieu, gender, ontw (ontwikkelingslanden), grens (grensregio's), grondrecht, subsidie, convenant, certificering, sanctie, gedogen, kosten (doorberekenen van toelating of handhaving), experiment, markt (rijksorganisatie op de markt), priv (privatisering), mkba, groot (€ 20 miljoen of meer per jaar)
+- **`sessie.type`**: Probleemverkenning | Kennistafel | Optiesessie | Gevolgenscan-denksessie | Gesprek met uitvoerders. **`duur`**: "60", "90", "120" of "180"
+- **`sessie.actoren`**: Burgers | Maatschappelijke organisaties | Bedrijven en brancheverenigingen | Andere ministeries | Uitvoeringsorganisatie (beleid) | Uitvoerders met klantcontact | Decentrale overheden | Toezichthouders | Rechtspraak | ICT-dienstverleners | Caribisch Nederland | Wetgevingsjuristen | FEZ | CIO-office | Gedragsdeskundigen | Kennisdirectie | Communicatie
+- **`claimcheck.items`**: `k` is bron, aanname, mening of geen
+- **`opties.list`**: sleutels naam, soort, theorie, aanname, recht, effect, doelm, uitv. Scores zijn "2", "1", "0", "-1", "-2" of "". `soort`: Niets doen (nuloptie) | Schrappen of vereenvoudigen | Voorlichting en communicatie | Gedragsaanpak in de omgeving | Financiële prikkel (subsidie, heffing, statiegeld) | Voorziening of dienstverlening | Convenant of zelfregulering | Wet- of regelgeving | Toezicht en handhaving | Experiment of pilot | Anders of combinatie
+- **`bundelen.list`**: `{code, items:[{th, r, z, t}]}`. `r`: +, - of ?. `z`: zeker, waarschijnlijk of onzeker. `th`: 1 gezondheid, 2 onderwijs, 3 inkomen, 4 consumptie, 5 welzijn, 6 sociaal kapitaal, 7a rechtsstaat, 7b uitvoering en regeldruk, 8a economie, 8b werk, 8c infrastructuur, 9 ruimtelijke kwaliteit en veiligheid, 10a natuur, 10b klimaat, 10c grondstoffen, V verdeling, E elders, L later
+- **`doenvermogen`**: `{persoon, list:[{wat, kanaal, dagen, nodig, mis}], dv}`. `kanaal`: Online | Online of papier | Online of balie | Papier | Telefoon | Balie of in persoon | Thuis of onderweg. `mis`: geen, uitstel, geld of recht. `dv` (ja, nee of leeg): 0 merkt iemand het vanzelf, 1 duidelijk in één keer lezen, 2 kan het zonder hulp, 3 gegevens al ingevuld, 4 lukt het ook bij stress of ziekte, 5 fout makkelijk te herstellen, 6 mens bereikbaar
+- **`tegenspraak.a`**: fez0 kosten en dekking, fez1 doelmatigheid aantonen, fez2 gebruik twee keer zo hoog of laag; uitv0 gegevens en systemen, uitv1 wie net niet in de regel past, uitv2 extra werk; regel0 handelingen en kosten, regel1 minder belastende optie, regel2 getoetst bij mkb of doelgroep; jur0 grondslag en noodzaak, jur1 Grondwet en EU-recht, jur2 toezicht, sanctie en bezwaar; kamer0 waarom nu, kamer1 meetbaar resultaat, kamer2 wie gaat erop achteruit; burger0 wat moet ik doen, burger1 wat kost het mij, burger2 waar kan ik terecht
 
 ## Keuzelijst (keuzes.json)
 
