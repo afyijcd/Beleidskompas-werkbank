@@ -7,6 +7,8 @@ const untouched = () => !S.gemaakt || (S.voorbeeld && !S.edited);
 
 /* Wissel van dossier zonder werk te verliezen: het huidige gaat eerst de lijst in. */
 function switchTo(next, fromArchive, done){
+  stopAuto();
+  if (!untouched() && S.id && S.id !== next.id && S.mapAchter && DOSSIERMAPPEN[S.id]) autoBewaar(false, S); /* laatste wijzigingen nog naar zijn eigen map */
   if (!untouched() && S.id && S.id === next.id) S.id = newId();
   let kept = true;
   if (!untouched()){ S.id = S.id || newId(); kept = saveArch([S, ...loadArch().filter(x => x.id !== S.id)]); }
@@ -14,7 +16,7 @@ function switchTo(next, fromArchive, done){
     if (fromArchive) saveArch(loadArch().filter(x => x.id !== next.id));
     else if (loadArch().some(x => x.id === next.id)) next.id = newId();
     next.id = next.id || newId(); next.gemaakt = true;
-    S = next; lastSaved = ''; persist(!next.dirty); done();
+    S = next; lastSaved = ''; const achter = next.mapAchter; persist(true); S.dirty = !!next.dirty; done(); if (achter || S.wordAchter) planAuto();
   };
   if (!kept && S.dirty) armed('switch', swap); else swap();
 }
@@ -133,7 +135,7 @@ function folderFiles(metPad = true){
     ...docs.map(d => [d.map ? `${d.map}/${d.naam}.docx` : `00 ${d.naam}.docx`, docxBytes(d.blocks, d.map ? '../' : '', metPad)])];
   /* Zo herkent de werkbank na uitpakken welke bestanden niet in Word zijn aangepast. */
   const geschreven = Object.fromEntries(files.map(([pad, data]) => [pad, vingerafdruk(data)]));
-  return [...files, ['werkbestand.json', new TextEncoder().encode(JSON.stringify({...S, dirty:false, geschreven}, null, 1))]];
+  return [...files, ['werkbestand.json', new TextEncoder().encode(werkbestandTekst({...S, geschreven}))]];
 }
 const canPickFolder = () => typeof window.showDirectoryPicker === 'function' && !(window.claude && window.claude.use) && window.self === window.top;
 async function writeFolder(){
@@ -147,6 +149,7 @@ async function writeFolder(){
     await laadBestanden();
     const files = folderFiles().filter(f => f[0] !== 'werkbestand.json');
     for (const [pad, data] of files){ toast(`Bezig met opslaan: ${aantal + 1} van ${files.length}`, 600000); await zetBestand(dir, pad, data); aantal++; }
+    S.wordAchter = false;
     toast('Dossier opgeslagen in je map');
   });
   if (gelukt){ lastSaved = `Opgeslagen: ${aantal + 1} bestanden in ${[S.plek, S.map].filter(Boolean).join(' › ')}.`; render(); }
@@ -177,7 +180,7 @@ function renderOpslaan(){
     <span class="help">${pick ? 'Lukt een map kiezen niet op je werkplek, gebruik dan de zip.' : 'De zip bevat de mappenstructuur. Pak hem uit in je map beleidskompas. Rechtstreeks in die map opslaan kan met het losse HTML-bestand in Edge of Chrome.'}</span>
     <label style="display:flex;gap:8px"><input type="checkbox" data-act="toggleSkip"${skipEmpty ? ' checked' : ''}> <span>Lege documenten overslaan</span></label>
     ${lastSaved ? flags([['good', esc(lastSaved)]]) : ''}
-    <span class="help">Wijzigingen die je in Word maakt, komen niet terug in de werkbank.</span></section>
+    <span class="help">${pick ? 'Daarna houdt de werkbank deze documenten vanzelf bij, behalve wat je in Word hebt aangepast. ' : ''}Wijzigingen die je in Word maakt, komen niet terug in de werkbank.</span></section>
   <section class="panel"><h2>Dit komt erin</h2>${tree}</section></div>`;
 }
 

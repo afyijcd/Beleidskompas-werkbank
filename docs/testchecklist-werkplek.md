@@ -48,6 +48,8 @@ Noteer per regel: ✅ werkt, ❌ werkt niet (met foutmelding of schermafdruk), o
 |---|---|---|---|
 | 19 | Sluit de browser, open de werkbank opnieuw en ga verder met `Test werkplek`. Klik op het overzicht op **Verander map** en kies een andere map, bijvoorbeeld op een netwerkschijf of in OneDrive. | De browser vraagt eventueel eerst om toestemming; klik dan nog een keer. Daarna staat het hele dossier in de nieuwe map, ook het Word-bestand uit stap 10. De oude map staat er nog. | ⏱ |
 | 20 | Kies op het startscherm **Kies een andere map** en maak een nieuw dossier. | Het nieuwe dossier komt in de gekozen map, zonder dat de verkenner opent. | |
+| 21 | Typ iets in de startscan en wacht vijf seconden. | Bovenaan staat "Automatisch opgeslagen" met map en tijd. In Verkenner heeft `werkbestand.json` die tijd. | |
+| 22 | Bewaar een Word-document, laat het open staan in Word, typ iets in de werkbank en wacht een halve minuut. | Het geopende document verandert niet en er komt geen kopie bij. Word geeft geen foutmelding. | |
 
 ## Terugmelden
 

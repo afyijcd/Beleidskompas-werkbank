@@ -95,8 +95,10 @@ let saveTimer = null;
 function persist(clean){
   S.dirty = !clean;
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) { /* opslag niet beschikbaar */ } }, 250);
+  saveTimer = setTimeout(schrijfLokaal, 250);
+  if (!clean){ S.mapAchter = S.wordAchter = true; wijziging++; planAuto(); }
 }
+function schrijfLokaal(){ clearTimeout(saveTimer); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) { /* opslag niet beschikbaar */ } }
 function restore(){
   try { const raw = localStorage.getItem(KEY); if (raw){ const o = JSON.parse(raw); if (o && o.v === 1) return o; } } catch(e) {}
   return null;
@@ -200,10 +202,11 @@ function blocksToHTML(blocks){
 
 const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++){ let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
 const crc32 = b => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
-function zipBytes(files){
+/* vast: zelfde inhoud geeft dezelfde bytes, zodat te zien is of een Word-bestand echt veranderd is. */
+function zipBytes(files, vast = false){
   const enc = new TextEncoder(), parts = [], central = []; let offset = 0;
   const u16 = n => [n & 255, (n >> 8) & 255], u32 = n => [n & 255, (n >>> 8) & 255, (n >>> 16) & 255, (n >>> 24) & 255];
-  const now = new Date(), time = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1), date = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+  const now = vast ? new Date(1980, 0, 1) : new Date(), time = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1), date = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
   for (const [name, content] of files){
     const nm = enc.encode(name), data = typeof content === 'string' ? enc.encode(content) : content, crc = crc32(data);
     const local = new Uint8Array([...u32(0x04034b50), ...u16(20), ...u16(0x0800), ...u16(0), ...u16(time), ...u16(date), ...u32(crc), ...u32(data.length), ...u32(data.length), ...u16(nm.length), ...u16(0)]);
@@ -260,7 +263,7 @@ function docxBytes(blocks, map, metPad = true){
     ['word/_rels/document.xml.rels', head + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' + links.map((u,i) => '<Relationship Id="rIdL' + (i + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="' + x(u) + '" TargetMode="External"/>').join('') + '</Relationships>'],
     ['word/styles.xml', head + '<w:styles ' + ns + '>' + st('Normal','Normal',18) + st('Heading1','heading 1',30,'<w:outlineLvl w:val="0"/>',200,BLAUW) + st('Heading2','heading 2',23,'<w:keepNext/><w:pBdr><w:bottom w:val="single" w:sz="12" w:space="2" w:color="F1AD3E"/></w:pBdr><w:outlineLvl w:val="1"/>',120,BLAUW) + st('Vraag','Vraag',18,'<w:keepNext/>',40,BLAUW) + st('Noot','Noot',15,'',120,'<w:i/><w:color w:val="5B546B"/>') + st('Lijst','Lijst',18,'<w:ind w:left="360" w:hanging="200"/>',60) + st('Cel','Cel',16,'',0) + '</w:styles>'],
     ['word/document.xml', head + '<w:document ' + ns + ' xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body>' + body + '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>']
-  ]);
+  ], true);
 }
 
 /* ---------- formulierbouwstenen ---------- */
@@ -465,7 +468,7 @@ function render(){
   $('#layout').classList.toggle('solo', portaal);
   if (!portaal) renderMenu();
   if (current.id === 'openen') toonMap();
-  renderCrumbs();
+  renderCrumbs(); toonStand();
   $('#notice').innerHTML = S.voorbeeld && !portaal ? `<div class="notice"><span><strong>Je kijkt naar een verzonnen voorbeelddossier</strong> over batterijen in het restafval. Cijfers en adviezen zijn niet echt.</span><button class="btn primary" data-act="newDossier">Begin mijn eigen dossier</button></div>` : '';
 }
 function update(){
@@ -562,5 +565,5 @@ function boot(){
   });
   document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'new-naam') ACTIONS.create(); });
   go(location.hash, false);
-  if (canPickFolder()) laadMap().then(h => { if (h) herteken(); });
+  if (canPickFolder()) laadMap().then(h => { if (h) herteken(); if (S.mapAchter || S.wordAchter) planAuto(); });
 }

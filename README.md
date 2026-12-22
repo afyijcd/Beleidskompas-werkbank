@@ -53,7 +53,17 @@ Dit kan in het losse bestand in Edge of Chrome.
 
 De oude map blijft staan en wordt niet meer bijgewerkt. Kijk of de nieuwe klopt en gooi de oude daarna zelf weg. Bestaat er in de nieuwe map al een map met dezelfde naam, dan komt er een nummer achter; er wordt niets overschreven.
 
-Goed om te weten: wat je typt, staat eerst in de browser en komt in de map zodra je opslaat. De browser geeft alleen de naam van een map door, niet het hele pad.
+### Automatisch opslaan
+
+Heeft je dossier een map, dan slaat de werkbank vanzelf op. Bovenaan staat waar en hoe laat dat voor het laatst is gebeurd.
+
+- **Je invoer** (`werkbestand.json`) gaat enkele seconden na het typen naar de map.
+- **Word-documenten die je al eerder hebt bewaard** worden na ongeveer 20 seconden rust bijgewerkt. Heb je een document in Word aangepast, staat het open of heb je het weggegooid, dan blijft de werkbank ervan af.
+- **Een nieuw Word-document** maak je zelf, met **Bewaar Word in je map** of **Opslaan als Word**.
+- Heeft iemand anders het dossier in de map bijgewerkt, dan stopt het automatisch opslaan en kies jij wat er gebeurt. Er wordt niets overschreven.
+- Na een herstart van de browser kan die opnieuw om toestemming vragen. Dan staat bovenaan een knop. Tot die tijd staat je werk in de browser.
+
+Goed om te weten: de browser geeft alleen de naam van een map door, niet het hele pad.
 
 ## 3. Verder met een bestaand dossier
 
@@ -164,6 +174,7 @@ Consultatie, uitvoeringstoets en toetsing lopen tegelijk. Zonder regeling, uitvo
 | “Je werkplek laat geen map kiezen” | Werk gewoon door; het dossier staat in de browser. Sla op met **Download als zip**. |
 | De verkenner opent niet | Gebruik Edge of Chrome en open het losse bestand, niet een voorbeeldweergave. |
 | “Zonder toegang tot de map …” | De browser vraagt na een herstart opnieuw om toestemming. Klik nog een keer en kies **Toestaan**. |
+| “In de map staat een andere versie” | Iemand anders, of jij op een andere computer, heeft het dossier bijgewerkt. Bewaar jouw versie (de andere blijft ernaast staan) of open de versie uit de map. |
 | “Overzetten is niet gelukt” | Je dossier staat nog op de oude plek. Sluit Word en probeer het opnieuw, of kies een andere map. |
 | De map van het dossier is verplaatst of weg | Kies opnieuw een map; de werkbank maakt de mappen weer aan. |
 | Je dossier is weg na het wissen van de browsergeschiedenis | Open het via **Open bestaand dossier** uit je map of uit `werkbestand.json`. |
@@ -192,6 +203,7 @@ Pas de bestanden in `src/` aan, niet het bestand in `dist/`.
 | `src/tools1.js` t/m `tools3.js`, `bronnen.js` | de hulpmiddelen |
 | `src/form.js` | Beleidskompasformulier |
 | `src/dossier.js`, `src/start.js` | dossiers, mappen en startschermen |
+| `src/autosave.js` | automatisch opslaan in de map van het dossier |
 | `src/example.js` | verzonnen voorbeelddossier en opstarten |
 | `agent/maak_dossier.mjs` | controleert de invulling van de agent en maakt er een dossier van, met de code uit `dist/` |
 | `.claude/skills/beleidskompas-agent/` | de instructie voor de agent |

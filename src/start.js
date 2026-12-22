@@ -148,6 +148,8 @@ async function verhuisDossier(oud, gekozen){
   let dir = null;
   schrijft = true;
   try {
+    while (autoLoopt) await autoLoopt;
+    vorige.bewaard = S.bewaard;
     dir = await nieuweMapIn(gekozen, veilig(S.d.naam || 'Dossier'));
     await kopieerMap(oud, dir, tel);
     if (S !== dossier) throw new Error('ander dossier geopend');
@@ -204,8 +206,11 @@ async function zetBestand(root, pad, bytes){
 async function zetWerkbestand(dir){
   const oud = await leesWerkbestand(dir);
   if (oud && oud.bewaard && oud.bewaard !== S.bewaard) await schrijfBestand(dir, `werkbestand (vorige ${oud.bewaard.slice(0, 19).replace(/[T:]/g, '-')}).json`, JSON.stringify(oud, null, 1));
-  S.bewaard = new Date().toISOString();
-  await schrijfBestand(dir, 'werkbestand.json', JSON.stringify({...S, dirty:false}, null, 1));
+  const d = S, nr = wijziging, nu = new Date().toISOString();
+  await schrijfBestand(dir, 'werkbestand.json', werkbestandTekst({...d, bewaard:nu}));
+  d.bewaard = nu;
+  if (nr === wijziging) d.mapAchter = false;
+  if (autoProbleem && autoProbleem.id === d.id) autoProbleem = null;
 }
 
 /* Waar hoort het document van dit hulpmiddel? */
@@ -223,16 +228,17 @@ async function inDeMap(werk){
   schrijft = true;
   try {
     if (!await toegang(true)){ toast('Zonder toegang tot de map kan de werkbank er niet in schrijven.', 8000); return false; }
+    while (autoLoopt) await autoLoopt;
     const dir = await dossierMapje();
     await werk(dir);
     await zetWerkbestand(dir);
-    persist(true);
+    persist(!S.mapAchter);
     return true;
   } catch(e){
     if (e.name === 'NotFoundError'){ const eigenOuder = OUDERMAPPEN[S.id]; vergeetDossierMap(S.id); if (!eigenOuder) await vergeetMap(); S.map = S.plek = ''; render(); toast('De map van dit dossier is niet meer te vinden. Kies opnieuw waar het moet komen.', 8000); }
     else toast('Schrijven naar de map lukte niet. Gebruik Download.', 8000);
     return false;
-  } finally { schrijft = false; }
+  } finally { schrijft = false; toonStand(); }
 }
 
 /* ---------- Download Word ---------- */
@@ -269,7 +275,7 @@ async function wordKnop(){
 const mapPaneel = () => canPickFolder() ? `<section class="panel" id="mappaneel"><h2>Waar je dossiers staan</h2>
   ${MAP ? `<p>Nieuwe dossiers komen in de map <strong>${esc(MAP.name)}</strong>.</p>` : '<p>Je hebt nog geen map gekozen. Tip: maak in Documenten een map <strong>beleidskompas</strong> en kies die hier.</p>'}
   <div class="btns"><button class="btn" data-act="kiesVasteMap">${MAP ? 'Kies een andere map' : 'Kies een map'}</button></div>
-  <span class="help">${MAP ? 'Dossiers die al ergens staan, blijven daar. Open een dossier om de map ervan te veranderen.' : 'Kies je nu niets, dan vraagt de werkbank het bij je eerste dossier.'} Wat je typt, staat eerst in deze browser en komt in de map zodra je opslaat.</span></section>`
+  <span class="help">${MAP ? 'Dossiers die al ergens staan, blijven daar. Open een dossier om de map ervan te veranderen.' : 'Kies je nu niets, dan vraagt de werkbank het bij je eerste dossier.'} Wat je typt, staat eerst in deze browser en komt daarna vanzelf in de map van het dossier.</span></section>`
   : `<section class="panel"><h2>Tip: een eigen map “beleidskompas”</h2>
   <p>Maak in je eigen omgeving, bijvoorbeeld in Documenten, een map met de naam <strong>beleidskompas</strong>. Zet daar al je dossiers in.</p>
   <span class="help">Bewaar je downloads in die map. De verkenner openen en direct opslaan kan met het losse HTML-bestand in Edge of Chrome.</span></section>`;
@@ -279,7 +285,7 @@ const privePaneel = () => `<section class="panel"><h2>Je stukken blijven in jouw
   ${window.claude && window.claude.use ? '<span class="help">Je gebruikt nu de versie binnen Claude. Gebruik voor echte stukken het losse HTML-bestand op je eigen werkplek.</span>' : ''}</section>`;
 
 function renderStart(){
-  const verder = !untouched() ? `<p class="verder">Je was bezig met <strong>${esc(S.d.naam || 'zonder naam')}</strong>. <a class="btn" href="#kompas">Ga verder</a></p>` : '';
+  const verder = !untouched() ? `<p class="verder">Je was bezig met <strong>${esc(S.d.naam || 'zonder naam')}</strong>. <button class="btn" data-act="verder">Ga verder</button></p>` : '';
   return `<div class="toolhead"><h1>Waar wil je aan werken?</h1><p>Je loopt de vragen van het Beleidskompas door en houdt per traject één dossier bij.</p></div>
   <div class="keuzes">
     <a class="keuze nieuw" href="#nieuw"><strong>Begin een nieuw dossier</strong><span>Voor een nieuw vraagstuk</span></a>
@@ -293,7 +299,7 @@ function renderStart(){
 /* ---------- open bestaand dossier ---------- */
 function renderOpenen(){
   const eigen = untouched() ? [] : [S], arch = loadArch();
-  const rij = (a, nu) => `<div class="item"><div class="itemhead"><span><strong>${esc(a.d.naam || 'zonder naam')}</strong>${a.map ? `<br><span class="help">map ${esc([a.plek, a.map].filter(Boolean).join(' › '))}</span>` : ''}</span><div class="btns">${nu ? '<a class="btn small primary" href="#kompas">Ga verder</a>' : `<button class="btn small primary" data-act="openArch" data-id="${esc(a.id)}">Open</button><button class="btn small" data-act="delArch" data-id="${esc(a.id)}">Verwijder</button>`}</div></div></div>`;
+  const rij = (a, nu) => `<div class="item"><div class="itemhead"><span><strong>${esc(a.d.naam || 'zonder naam')}</strong>${a.map ? `<br><span class="help">map ${esc([a.plek, a.map].filter(Boolean).join(' › '))}</span>` : ''}</span><div class="btns">${nu ? '<button class="btn small primary" data-act="verder">Ga verder</button>' : `<button class="btn small primary" data-act="openArch" data-id="${esc(a.id)}">Open</button><button class="btn small" data-act="delArch" data-id="${esc(a.id)}">Verwijder</button>`}</div></div></div>`;
   return `<div class="toolhead"><h1>Open bestaand dossier</h1><p>Je stukken blijven in je eigen omgeving; openen verstuurt niets.</p></div>
   <div class="cols even"><div class="stack">
     ${canPickFolder() ? '<section class="panel"><h2>Uit een map op je computer</h2><div id="uit-map" class="stack"></div></section>' : ''}
@@ -331,8 +337,10 @@ function openUitMap(i){
     if (huidig) return klaar();
     return switchTo(lokaal, true, () => klaar());
   }
-  const bericht = lokaal.dirty ? 'De versie uit de map is geopend. Je wijzigingen in deze browser staan als kopie bij “In deze browser”.' : '';
-  const kopie = lokaal.dirty ? {...JSON.parse(JSON.stringify(lokaal)), id:newId(), map:'', bewaard:'', d:{...lokaal.d, naam:(lokaal.d.naam || 'zonder naam') + ' (kopie)'}} : null;
+  if (autoProbleem && autoProbleem.id === wb.id) autoProbleem = null;
+  const eigenWerk = lokaal.dirty || lokaal.mapAchter;
+  const bericht = eigenWerk ? 'De versie uit de map is geopend. Je wijzigingen in deze browser staan als kopie bij “In deze browser”.' : '';
+  const kopie = eigenWerk ? {...JSON.parse(JSON.stringify(lokaal)), id:newId(), map:'', bewaard:'', d:{...lokaal.d, naam:(lokaal.d.naam || 'zonder naam') + ' (kopie)'}} : null;
   const rest = loadArch().filter(x => x.id !== wb.id);
   saveArch(kopie ? [kopie, ...rest] : rest);
   if (huidig){ S = wb; lastSaved = ''; persist(true); return klaar(bericht); }
