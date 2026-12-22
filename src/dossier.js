@@ -39,12 +39,13 @@ function renderNieuw(){
 const MAPPEN = [
   ['', [['Beleidskompasformulier','f:werk']]],
   ['01 Starten', [['Startnotitie','startscan']]],
-  ['02 Belanghebbenden en kennis', [['Sessievoorbereiding','sessie'], ['Rapportenvergelijking','rapporten']]],
-  ['03 Probleem en doel', [['Probleem en doel','probleem'], ['Claimcheck','claimcheck']]],
-  ['04 Opties', [['Opties','opties']]],
-  ['05 Gevolgen', [['Expertinbreng','bundelen'], ['Aanvullende gevolgen','extra'], ['Doenvermogen','doenvermogen']]],
-  ['06 Voorkeursoptie', [['Beslisnota','f:nota'], ['Beleidskeuzes uitgelegd','f:keuzes'], ['Memorie van toelichting','f:mvt'], ['Consistentiecheck','consistentie'], ['Tegenspraak','tegenspraak']]],
-  ['07 Consultatie en toetsen', [['Formulier internetconsultatie','f:consultatie'], ['Verwerking adviezen','adviezen']]]
+  ['02 Belanghebbenden en kennis', [['Actorenkaart','actoren'], ['Sessievoorbereiding','sessie'], ['Sessieverslag','verslag'], ['Gespreksvragen','oefengesprek'], ['Rapportenvergelijking','rapporten'], ['Kennisscan','kennisscan']]],
+  ['03 Probleem en doel', [['Probleem en doel','probleem'], ['Claimcheck','claimcheck'], ['Doelen','doelen'], ['Gedrag','gedrag']]],
+  ['04 Opties', [['Opties','opties'], ['Vragen voor de jurist','jurist'], ['Uitvoeringslessen','uitvoeringslessen']]],
+  ['05 Gevolgen', [['Expertinbreng','bundelen'], ['Aanvullende gevolgen','extra'], ['Doenvermogen','doenvermogen'], ['Regeldruk','regeldruk']]],
+  ['06 Voorkeursoptie', [['Beslisnota','f:nota'], ['Beleidskeuzes uitgelegd','f:keuzes'], ['Memorie van toelichting','f:mvt'], ['Consistentiecheck','consistentie'], ['Tegenspraak','tegenspraak'], ['Begrijpelijke taal','taal'], ['Monitorplan','monitor']]],
+  ['07 Consultatie en toetsen', [['Formulier internetconsultatie','f:consultatie'], ['Consultatie-analyse','consultatie'], ['Verwerking adviezen','adviezen']]],
+  ['08 Dossiergeheugen', [['Besluiten, aannames en bronnen','geheugen']]]
 ];
 const list = path => get(path) || [];
 const FILLED = {
@@ -59,7 +60,9 @@ const FILLED = {
   doenvermogen: () => list('t.doenvermogen.list').some(s => s.wat),
   consistentie: () => list('t.consistentie.list').some(d => d.tekst),
   tegenspraak: () => Object.values(get('t.tegenspraak.a') || {}).some(a => a && (a.s || a.t)),
-  adviezen: () => list('t.adviezen.list').some(p => p.punt)
+  adviezen: () => list('t.adviezen.list').some(p => p.punt),
+  taal: () => !!(get('t.taal.oud') || get('t.taal.nieuw')),
+  ...Object.fromEntries(Object.keys(RIJEN).map(id => [id, () => gevuldeRijen(id).length > 0]))
 };
 function mdToBlocks(src){
   const L = String(src || '').split('\n'), out = [], clean = s => s.replace(/\*\*/g, '').trim(); let i = 0;
