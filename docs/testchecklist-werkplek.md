@@ -8,7 +8,7 @@ Noteer per regel: ✅ werkt, ❌ werkt niet (met foutmelding of schermafdruk), o
 
 | # | Stap | Verwacht | Uitkomst |
 |---|---|---|---|
-| 1 | Noteer Windows-versie, browser en versie (Edge: `edge://version`, Chrome: `chrome://version`). | Edge of Chrome 120 of nieuwer. | |
+| 1 | Noteer Windows-versie, browser en versie (Edge: `edge://version`, Chrome: `chrome://version`). | Edge of Chrome 120 of nieuwer. | ✅ 22-12-2026 |
 | 2 | Sla `beleidskompas-werkbank.html` op in een lokale map, bijvoorbeeld Documenten. Open het niet vanuit Outlook, Teams of een zip. | Bestand staat lokaal. | |
 | 3 | Dubbelklik het bestand. | Opent in Edge of Chrome, niet in een voorbeeldvenster. Startscherm met twee keuzes. | |
 
