@@ -57,9 +57,9 @@ Noteer per regel: ✅ werkt, ❌ werkt niet (met foutmelding of schermafdruk), o
 
 | # | Stap | Verwacht | Uitkomst |
 |---|---|---|---|
-| 23 | Ga naar **19. Eén bron, veel formats**, kies Beslisnota en klik **Bewaar Word in je map**. Klik op de naam van het document, plak het pad van de map en klik **Open in Word**. | De browser vraagt eventueel of Word mag openen. Word opent het bestand uit de map (kijk bij Bestand > Info naar de locatie). Noteer je Word-versie als het niet lukt. | |
+| 23 | Ga naar **19. Eén bron, veel formats**, kies Beslisnota en klik **Bewaar Word in je map**. Klik op de naam van het document. Klik in het venster rechts op het bestand en kies **Openen**. | Het venster opent in de map `06 Voorkeursoptie`. Word opent het bestand uit die map (kijk bij Bestand > Info naar de locatie). | |
 | 24 | Pas iets aan, sla op en sluit Word. Klik na een minuut weer **Bewaar Word in je map**. | Er staat een tweede bestand met een nieuwe datum en tijd. Je aangepaste versie is niet veranderd. | |
-| 25 | Klik **open een kopie**. | Er komt een kopie in Downloads. | |
+| 25 | Klik weer op de naam en dubbelklik nu op het bestand. | Er komt een kopie in Downloads, met een melding dat het een kopie is. | |
 
 ## Dossier inlezen
 

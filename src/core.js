@@ -564,5 +564,5 @@ function boot(){
   });
   document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'new-naam') ACTIONS.create(); });
   go(location.hash, false);
-  if (canPickFolder()) laadMap().then(async h => { if (h){ await raadPad(); herteken(); } if (S.mapAchter || S.wordAchter) planAuto(); });
+  if (canPickFolder()) laadMap().then(h => { if (h) herteken(); if (S.mapAchter || S.wordAchter) planAuto(); });
 }

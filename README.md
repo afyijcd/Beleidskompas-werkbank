@@ -142,9 +142,9 @@ Kies in het menu **Opslaan als Word** (of op het overzicht **Sla op als Word-map
 
 ### Een document openen vanuit de werkbank
 
-Klik na het bewaren op de naam van het document. De eerste keer vraagt de werkbank waar de map op je computer staat, want de browser vertelt dat niet: klik in Verkenner rechts op de map, kies **Als pad kopiëren** en plak het. Daarna opent elke naam het echte bestand in Word en komen je wijzigingen in de map. Het pad blijft in je browser.
+Klik na het bewaren op de naam van het document. Er gaat een verkennervenster open in de map waar het staat. Klik **rechts** op het bestand en kies **Openen**: dan opent het echte bestand in Word en komen je wijzigingen in de map. Sluit het venster daarna met Annuleren.
 
-Dit gebruikt een Word-link die Microsoft alleen voor webadressen beschrijft; op een schijf werkt hij niet in elke versie van Word. Lukt het niet, kies dan **open een kopie**. Wat je in een kopie wijzigt, komt niet vanzelf in de map.
+Dubbelklik je op het bestand, dan geeft de browser het aan de werkbank en krijg je een kopie in Downloads. Wat je in een kopie wijzigt, komt niet vanzelf in de map. Een webpagina mag een bestand op je computer niet rechtstreeks in Word openen.
 
 Duurt het opslaan of downloaden lang? Dan controleert de beveiliging van je werkplek het bestand. De werkbank zelf is binnen een fractie van een seconde klaar. Wacht even, of gebruik Kopieer voor Word.
 
@@ -196,7 +196,7 @@ Consultatie, uitvoeringstoets en toetsing lopen tegelijk. Zonder regeling, uitvo
 | “Overzetten is niet gelukt” | Je dossier staat nog op de oude plek. Sluit Word en probeer het opnieuw, of kies een andere map. |
 | De map van het dossier is verplaatst of weg | Kies opnieuw een map; de werkbank maakt de mappen weer aan. |
 | Je dossier is weg na het wissen van de browsergeschiedenis | Open het via **Open bestaand dossier** uit je map of uit `werkbestand.json`. |
-| Een klik op een document opent Word niet | Kies **open een kopie**, of open het bestand vanuit Verkenner. |
+| Een klik op een document opent Word niet | De map gaat open. Klik rechts op het bestand en kies **Openen**. |
 | Downloaden duurt lang | Dat is de scan van je werkplek. Wacht even of gebruik Kopieer voor Word. |
 
 De werkbank is getest met een nagebootste verkenner en nagebootste werkplekbeperkingen, nog niet op een echte Windows-rijkswerkplek. Help je mee testen? Gebruik [de testchecklist](docs/testchecklist-werkplek.md) en stuur je bevindingen via Feedback.
