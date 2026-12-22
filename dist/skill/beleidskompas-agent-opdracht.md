@@ -25,7 +25,7 @@ Kijk wat je in deze omgeving kunt en zeg het als iets niet kan:
 - **Code draaien.** Gebruik het eerste bouwprogramma dat werkt:
   1. met Node: `scripts/maak_dossier.js` in de map van deze skill. Dit maakt alles: Word-documenten, werkbestand en zip;
   2. geen Node, wel Python: `scripts/maak_werkbestand.py`. Dit controleert en maakt alleen `werkbestand.json`; de Word-documenten maakt de gebruiker met één klik in de werkbank;
-  3. ontbreekt de map `scripts`, zoek dan `agent/maak_dossier.mjs` in de repository `afyijcd/Beleidskompas-werkbank` (hoofdtak, anders tak `agent`) of in `/mnt/project-files/werkbank-agent/`;
+  3. ontbreekt de map `scripts`, zoek dan `agent/maak_dossier.mjs` in de repository `afyijcd/Beleidskompas-werkbank` (tak `agent`; de hoofdtak kan achterlopen) of in `/mnt/project-files/werkbank-agent/`;
   4. niets hiervan: volg "Zonder bouwprogramma" onderaan.
 
 Alle velden en toegestane keuzes staan onderaan bij "Keuzelijst", en met volledige vraagteksten in `references/keuzes.json` als die map er is. Gebruik die lijst, niet je geheugen.
