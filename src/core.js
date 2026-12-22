@@ -559,9 +559,7 @@ function boot(){
   window.addEventListener('hashchange', () => { if (location.hash.slice(1).split('/')[0] !== current.id) go(location.hash, false); });
   document.addEventListener('keydown', e => { if (e.target.id === 'lbl-open' && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); $('#file-open').click(); } });
   $('#file-open').addEventListener('change', async e => {
-    const f = e.target.files[0]; if (!f) return;
-    try { const o = JSON.parse(await f.text()); if (!o || o.v !== 1 || !o.d || !o.t) throw new Error(); switchTo(losVanVerplaatst(o), false, () => { go('#kompas'); toast('Dossier geopend'); }); }
-    catch(err){ toast('Dit is geen dossierbestand van de werkbank.'); }
+    const items = [...e.target.files].map(file => ({file})); if (items.length) await leesIn(items);
     e.target.value = '';
   });
   document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'new-naam') ACTIONS.create(); });

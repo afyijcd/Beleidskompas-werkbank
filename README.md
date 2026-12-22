@@ -71,7 +71,17 @@ Klik op het startscherm op **Open bestaand dossier**. Je ziet:
 
 - **Uit een map op je computer**: de dossiers in je map beleidskompas. Kies **Open**, of **Kies een andere map** om een dossiermap aan te wijzen.
 - **In deze browser**: het dossier waar je het laatst mee bezig was.
-- **Uit een werkbestand**: open `werkbestand.json` uit de dossiermap. Zo neem je een dossier mee naar een andere computer of geef je het door aan een collega.
+- **Uit een werkbestand of zip**: voor een dossier dat je van een collega of van de agent krijgt (zie hieronder).
+
+### Een dossier inlezen en netjes wegzetten
+
+Heb je een `werkbestand.json`, een zip van een dossier, of allebei? In Edge of Chrome zet de werkbank ze bij elkaar in je eigen map.
+
+1. Kies **Open bestaand dossier** en dan **Kies de bestanden**. Selecteer het werkbestand en de zip samen (Ctrl ingedrukt houden). Alleen de zip kan ook: het werkbestand zit erin.
+2. De werkbank maakt in je map een nieuwe map met de naam van het dossier. Daarin komen het werkbestand, de zip en de uitgepakte documenten. Bestaat die naam al, dan komt er een nummer achter; er wordt niets overschreven.
+3. Kloppen de kopieën, dan verschijnt de knop **Verwijder de originelen**. Pas na die klik verdwijnen de bestanden van hun oude plek, bijvoorbeeld uit Downloads. De browser vraagt daarvoor toestemming en de bestanden gaan niet naar de prullenbak.
+
+Lees je hetzelfde bestand nog eens in, dan opent de werkbank het dossier dat er al staat. In andere browsers opent het dossier alleen in de browser.
 
 ## 4. Het overzicht en de hulpmiddelen
 
@@ -213,6 +223,7 @@ Pas de bestanden in `src/` aan, niet het bestand in `dist/`.
 | `src/form.js` | Beleidskompasformulier |
 | `src/dossier.js`, `src/start.js` | dossiers, mappen en startschermen |
 | `src/autosave.js` | automatisch opslaan in de map van het dossier |
+| `src/inlezen.js` | een dossier inlezen van werkbestand en zip, met een eigen map |
 | `src/example.js` | verzonnen voorbeelddossier en opstarten |
 | `agent/maak_dossier.mjs` | controleert de invulling van de agent en maakt er een dossier van, met de code uit `dist/` |
 | `.claude/skills/beleidskompas-agent/` | de instructie voor de agent |

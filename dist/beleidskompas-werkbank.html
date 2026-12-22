@@ -76,7 +76,7 @@ footer ul{list-style:none;margin:6px 0 0;padding:0}
 <header class="top wrap-pad">
   <div class="brand"><a href="#start"><strong>Beleidskompas-werkbank</strong></a><span>Onofficieel hulpmiddel, niet van KCBR of de Rijksoverheid</span></div>
   <div class="dossiertitel" id="dossiertitel" hidden><span>Dossier</span><strong id="dossiernaam"></strong></div>
-  <input type="file" id="file-open" accept=".json,application/json" hidden>
+  <input type="file" id="file-open" accept=".json,.zip,application/json,application/zip" multiple hidden>
 </header>
 <div class="bar wrap-pad"><nav id="crumbs" aria-label="Kruimelpad"></nav><a href="https://www.kcbr.nl/ontwikkelen-beleid-en-regelgeving/beleidskompas" target="_blank" rel="noopener">Beleidskompas op kcbr.nl ↗</a></div>
 
@@ -871,9 +871,7 @@ function boot(){
   window.addEventListener('hashchange', () => { if (location.hash.slice(1).split('/')[0] !== current.id) go(location.hash, false); });
   document.addEventListener('keydown', e => { if (e.target.id === 'lbl-open' && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); $('#file-open').click(); } });
   $('#file-open').addEventListener('change', async e => {
-    const f = e.target.files[0]; if (!f) return;
-    try { const o = JSON.parse(await f.text()); if (!o || o.v !== 1 || !o.d || !o.t) throw new Error(); switchTo(losVanVerplaatst(o), false, () => { go('#kompas'); toast('Dossier geopend'); }); }
-    catch(err){ toast('Dit is geen dossierbestand van de werkbank.'); }
+    const items = [...e.target.files].map(file => ({file})); if (items.length) await leesIn(items);
     e.target.value = '';
   });
   document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'new-naam') ACTIONS.create(); });
@@ -1899,7 +1897,8 @@ Verlies geen enkel punt: tel ze en controleer dat het aantal klopt.`;
 };
 
 /* ---------- documenten inlezen (alles lokaal, niets wordt verstuurd) ---------- */
-async function uitpakken(bytes, wil){
+/* ruw: bytes in plaats van tekst, voor een hele dossierzip */
+async function uitpakken(bytes, wil, ruw = false){
   const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength), td = new TextDecoder();
   let end = -1;
   for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65557); i--) if (dv.getUint32(i, true) === 0x06054b50){ end = i; break; }
@@ -1909,11 +1908,11 @@ async function uitpakken(bytes, wil){
     const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true), usize = dv.getUint32(p + 24, true), nlen = dv.getUint16(p + 28, true), off = dv.getUint32(p + 42, true);
     const name = td.decode(bytes.subarray(p + 46, p + 46 + nlen));
     if (wil(name)){
-      totaal += usize; if (totaal > 80e6) throw new Error('te groot');
+      totaal += usize; if (totaal > (ruw ? 400e6 : 80e6)) throw new Error('te groot');
       const start = off + 30 + dv.getUint16(off + 26, true) + dv.getUint16(off + 28, true);
       let data = bytes.subarray(start, start + csize);
       if (method === 8) data = new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
-      out[name] = td.decode(data);
+      out[name] = ruw ? data : td.decode(data);
     }
     p += 46 + nlen + dv.getUint16(p + 30, true) + dv.getUint16(p + 32, true);
   }
@@ -3101,7 +3100,7 @@ function dossierMapRegel(){
   const regel = staat ? `<span>Map van dit dossier: <strong>${esc([S.plek, S.map].filter(Boolean).join(' › '))}</strong></span>${knop('Verander map')}`
     : ouder ? `<span>Dit dossier staat nog alleen in deze browser. Bij opslaan komt het in de map <strong>${esc(ouder.name)}</strong>.</span>${knop('Kies een andere map')}`
     : `<span>Dit dossier staat nu alleen in deze browser.</span>${knop('Kies een map')}`;
-  return `<div class="mapregel">${regel}</div>` + (verhuisd && verhuisd.id === S.id ? flags([['good', `Alles is overgezet. De oude map <strong>${esc(verhuisd.oud)}</strong> staat er nog, maar wordt niet meer bijgewerkt. Kijk of de nieuwe map klopt; daarna kun je de oude zelf weggooien in de verkenner.`]]) : '');
+  return `<div class="mapregel">${regel}</div>` + (verhuisd && verhuisd.id === S.id ? flags([['good', `Alles is overgezet. De oude map <strong>${esc(verhuisd.oud)}</strong> staat er nog, maar wordt niet meer bijgewerkt. Kijk of de nieuwe map klopt; daarna kun je de oude zelf weggooien in de verkenner.`]]) : '') + inleesRegel();
 }
 
 /* Overschrijf alleen wat de werkbank zelf zo heeft neergezet. Is het in Word aangepast, dan komt de nieuwe versie ernaast. */
@@ -3305,7 +3304,7 @@ function renderOpenen(){
   return `<div class="toolhead"><h1>Open bestaand dossier</h1><p>Je stukken blijven in je eigen omgeving; openen verstuurt niets.</p></div>
   <div class="cols even"><div class="stack">
     ${canPickFolder() ? '<section class="panel"><h2>Uit een map op je computer</h2><div id="uit-map" class="stack"></div></section>' : ''}
-    <section class="panel"><h2>Uit een werkbestand</h2><span class="help">Ga naar je map beleidskompas, open de map van het dossier en kies <strong>werkbestand.json</strong>.</span><div class="btns"><label class="btn${canPickFolder() ? '' : ' primary'}" for="file-open" tabindex="0" role="button" id="lbl-open">Kies werkbestand.json</label></div></section>
+    ${inleesPaneel()}
   </div>
   <section class="panel"><h2>In deze browser</h2>${eigen.map(a => rij(a, true)).join('')}${arch.map(a => rij(a)).join('') || (eigen.length ? '' : '<span class="help">Hier staat nog niets.</span>')}</section></div>`;
 }
@@ -3323,7 +3322,7 @@ async function toonMap(){
   if (!vak()) return;
   const wanneer = s => s ? 'bewaard ' + new Date(s).toLocaleString('nl-NL', {day:'numeric', month:'long', hour:'2-digit', minute:'2-digit'}) : '';
   vak().innerHTML = `<span class="help">Map <strong>${esc(MAP.name)}</strong></span>` + (uitMap.map((x, i) => `<div class="item"><div class="itemhead"><span><strong>${esc(x.wb.d.naam || x.map)}</strong><br><span class="help">map ${esc(x.map)}${x.wb.bewaard ? ' · ' + wanneer(x.wb.bewaard) : ''}${x.wb.verplaatst ? `<br>oude kopie, verplaatst naar ${esc(x.wb.verplaatst)}` : ''}</span></span><button class="btn small primary" data-act="openUitMap" data-i="${i}">Open</button></div></div>`).join('')
-    || '<span class="help">Nog geen dossiers in deze map. Een zip die je hierheen kopieert, pak je eerst uit.</span>') + '<div class="btns"><button class="btn small" data-act="kiesBestaand">Kies een andere map</button></div>';
+    || '<span class="help">Nog geen dossiers in deze map. Heb je een zip? Lees die in via “Uit een werkbestand of zip”.</span>') + '<div class="btns"><button class="btn small" data-act="kiesBestaand">Kies een andere map</button></div>';
 }
 /* De versie in de map en die in de browser kunnen uiteenlopen; er gaat nooit een van beide verloren. */
 function openUitMap(i){
@@ -3533,6 +3532,175 @@ Object.assign(ACTIONS, {
   async verder(){ await toegang(true); go('#kompas'); if (S.mapAchter) planAuto(); }
 });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && S.mapAchter && doelMap()) autoBewaar(true); });
+
+/* ---------- een dossier inlezen van werkbestand.json en/of zip ----------
+   Is er een vaste map, dan krijgt het dossier daar een eigen map met alles erin: het werkbestand, de zip en de
+   documenten uit de zip. De browser kan niet echt verplaatsen. Daarom: eerst kopiëren, dan nalezen, en pas daarna met
+   een knop de originelen verwijderen. Bestaande mappen worden nooit gebruikt of overschreven. */
+let ingelezen = null; /* {id, plek, aantal, zip, originelen:[{naam, handle, grootte, tijd, kopie}], losJson} */
+const isWerkbestand = o => !!(o && o.v === 1 && o.d && o.t);
+const zipDelen = pad => { const d = pad.split('/'); return d.every(x => x && !/^\.+$|[\\:*?"<>|\x00-\x1f]|[. ]$/.test(x)) ? d : null; };
+class InleesFout extends Error {}
+
+/* Haalt het werkbestand en de losse documenten uit de keuze; zegt het als bestanden niet bij elkaar horen. */
+async function leesKeuze(items){
+  const uit = {json:null, zip:null, wb:null, documenten:[]};
+  for (const it of items){
+    if (/\.zip$/i.test(it.file.name)){ if (uit.zip) throw new InleesFout('Kies één dossier tegelijk: één werkbestand en één zip.'); uit.zip = it; }
+    else { if (uit.json) throw new InleesFout('Kies één dossier tegelijk: één werkbestand en één zip.'); uit.json = it; }
+    it.bytes = new Uint8Array(await it.file.arrayBuffer());
+  }
+  if (uit.json){
+    try { uit.wb = JSON.parse(new TextDecoder().decode(uit.json.bytes)); } catch(e) {}
+    if (!isWerkbestand(uit.wb)) throw new InleesFout('Dit is geen dossierbestand van de werkbank.');
+  }
+  if (uit.zip){
+    let inhoud;
+    try { inhoud = await uitpakken(uit.zip.bytes, () => true, true); } catch(e) { throw new InleesFout('De zip is niet te lezen. Is hij helemaal gedownload?'); }
+    const plek = Object.keys(inhoud).filter(n => /(^|\/)werkbestand\.json$/.test(n)).sort((a, b) => a.split('/').length - b.split('/').length)[0];
+    let wb = null;
+    if (plek){ try { wb = JSON.parse(new TextDecoder().decode(inhoud[plek])); } catch(e) {} }
+    if (!isWerkbestand(wb)){ if (!uit.wb) throw new InleesFout('In deze zip zit geen dossier van de werkbank.'); }
+    else {
+      const zelfde = !uit.wb || (uit.wb.id && wb.id ? uit.wb.id === wb.id : (uit.wb.d.naam || '') === (wb.d.naam || ''));
+      if (!zelfde) throw new InleesFout(`Deze zip hoort bij een ander dossier (“${wb.d.naam || 'zonder naam'}”). Kies het werkbestand en de zip van hetzelfde dossier.`);
+      const begin = plek.slice(0, -'werkbestand.json'.length);
+      uit.documenten = Object.keys(inhoud).filter(n => n.startsWith(begin) && n !== plek && !n.endsWith('/')).map(n => [zipDelen(n.slice(begin.length)), inhoud[n]]).filter(x => x[0]);
+      if (uit.wb) uit.wb.geschreven = {...wb.geschreven, ...uit.wb.geschreven}; else uit.wb = wb;
+    }
+  }
+  if (!uit.wb) throw new InleesFout('Kies werkbestand.json of de zip van een dossier.');
+  return uit;
+}
+
+async function leesIn(items){
+  if (schrijft) return toast('Nog bezig met opslaan.');
+  let k;
+  try { k = await leesKeuze(items); }
+  catch(e){ return toast(e instanceof InleesFout ? e.message : 'Het bestand is niet te lezen.', 9000); }
+  const merk = vingerafdruk((k.json || k.zip).bytes), o = losVanVerplaatst(k.wb);
+  if (!canPickFolder() || !MAP || !await toegang(false, MAP)){
+    return switchTo(o, false, () => { go('#kompas'); toast(k.zip && k.documenten.length ? 'Dossier geopend in deze browser. De Word-documenten staan nog in de zip.' : 'Dossier geopend', k.zip ? 8000 : undefined); });
+  }
+  const vast = MAP;
+  let dir = null;
+  schrijft = true;
+  try {
+    while (autoLoopt) await autoLoopt;
+    /* Staat het gekozen werkbestand al in een map binnen de vaste map, dan hoeft er niets te verhuizen. */
+    const pad = k.json && k.json.handle ? await vast.resolve(k.json.handle) : null;
+    if (pad && pad.length > 1){
+      let h = vast; for (const d of pad.slice(0, -1)) h = await h.getDirectoryHandle(d);
+      const wb = pad[pad.length - 1] === 'werkbestand.json' && await leesWerkbestand(h);
+      if (wb){
+        schrijft = false; uitMap = [{map:h.name, wb, h, plek:[vast.name, ...pad.slice(0, -2)].join(' › ')}]; openUitMap(0);
+        return toast(`Dit dossier stond al in ${[vast.name, ...pad.slice(0, -1)].join(' › ')} en is daar geopend.${k.zip ? ' De zip is niet verplaatst.' : ''}`, 9000);
+      }
+    }
+    const bezet = new Set([S.id, ...loadArch().map(x => x.id)]);
+    for await (const [naam, h] of vast.entries()){
+      if (h.kind !== 'directory') continue;
+      const wb = await leesWerkbestand(h); if (!wb) continue;
+      if (wb.ingelezen === merk && !wb.verplaatst){
+        schrijft = false; uitMap = [{map:naam, wb, h}]; openUitMap(0);
+        return toast(`Dit bestand had je al ingelezen. Het dossier in ${vast.name} › ${naam} is geopend; er is niets dubbel neergezet.`, 9000);
+      }
+      bezet.add(wb.id);
+    }
+    if (!o.id || bezet.has(o.id)) o.id = newId();
+
+    dir = await nieuweMapIn(vast, veilig(o.d.naam || 'Dossier'));
+    toast('Bezig met inlezen…', 600000);
+    for (const [map] of MAPPEN) if (map) await dir.getDirectoryHandle(map, {create:true});
+    for (const [delen, bytes] of k.documenten){
+      const naam = delen[delen.length - 1];
+      await zetEnControleer(await onderMap(dir, delen.slice(0, -1).join('/')), naam, bytes);
+    }
+    let zipNaam = '';
+    if (k.zip){
+      zipNaam = k.zip.file.name;
+      for (let n = 2; await leesBestand(dir, zipNaam); n++) zipNaam = k.zip.file.name.replace(/\.zip$/i, ` ${n}.zip`);
+      await zetEnControleer(dir, zipNaam, k.zip.bytes);
+    }
+    Object.assign(o, {map:dir.name, plek:vast.name, ingelezen:merk, bewaard:new Date().toISOString(), dirty:false, mapAchter:false, wordAchter:false});
+    await zetEnControleer(dir, 'werkbestand.json', new TextEncoder().encode(werkbestandTekst(o)));
+    await koppelDossierMap(o.id, dir);
+    const origineel = (it, kopie) => ({naam:it.file.name, handle:it.handle, grootte:it.file.size, tijd:it.file.lastModified, kopie});
+    ingelezen = {id:o.id, plek:`${vast.name} › ${dir.name}`, aantal:k.documenten.length, zip:zipNaam, losJson:!k.zip,
+      originelen:[k.json && origineel(k.json, 'werkbestand.json'), k.zip && origineel(k.zip, zipNaam)].filter(Boolean)};
+  } catch(e){
+    /* Deze map is zojuist door de werkbank zelf gemaakt en bevat alleen kopieën. */
+    if (dir) try { await vast.removeEntry(dir.name, {recursive:true}); } catch(e2) {}
+    return toast(`Inlezen in de map ${vast.name} is niet gelukt. Je originele bestanden zijn niet veranderd. Bestaat de map nog en is er ruimte? Kies anders een andere map.`, 12000);
+  } finally { schrijft = false; }
+  switchTo(o, false, () => { go('#kompas'); toast(`Dossier ingelezen in ${ingelezen.plek}`, 8000); });
+}
+async function zetEnControleer(dir, naam, bytes){
+  await schrijfBestand(dir, naam, bytes);
+  const terug = await leesBestand(dir, naam);
+  if (!terug || vingerafdruk(terug) !== vingerafdruk(bytes)) throw new Error('kopie klopt niet');
+}
+
+/* ---------- melding met de knop om de originelen op te ruimen ---------- */
+function inleesRegel(){
+  const n = ingelezen; if (!n || n.id !== S.id) return '';
+  const wat = ['het werkbestand', n.zip && 'de zip', n.aantal && `${n.aantal} ${n.aantal === 1 ? 'document' : 'documenten'} uit de zip`].filter(Boolean);
+  const lijst = wat.length > 1 ? wat.slice(0, -1).join(', ') + ' en ' + wat[wat.length - 1] : wat[0];
+  let tekst = `Alles staat bij elkaar in <strong>${esc(n.plek)}</strong>: ${lijst}. `;
+  if (!n.originelen.length) return flags([['good', tekst + 'De originelen zijn verwijderd van hun oude plek.']]);
+  const namen = n.originelen.map(x => `<strong>${esc(x.naam)}</strong>`).join(' en '), een = n.originelen.length === 1;
+  const kan = n.originelen.every(x => x.handle && x.handle.remove);
+  tekst += kan ? `Op de oude plek ${een ? 'staat' : 'staan'} nog ${namen}. De browser vraagt om toestemming voor het verwijderen; ${een ? 'het gaat' : 'ze gaan'} niet naar de prullenbak.${n.losJson ? ' Stond het werkbestand in een dossiermap met Word-documenten? Laat het dan staan.' : ''} <button class="btn small" data-act="ruimOriginelen">Verwijder ${een ? 'het origineel' : 'de originelen'}</button>`
+    : `De browser mag ${namen} op de oude plek niet verwijderen. Dat kun je zelf doen in de verkenner.`;
+  return flags([['good', tekst]]);
+}
+async function ruimOriginelen(){
+  const n = ingelezen, dir = n && DOSSIERMAPPEN[n.id]; if (!dir || n.bezig) return;
+  n.bezig = true;
+  let reden = '';
+  try {
+    for (const x of [...n.originelen]){
+      try {
+        if (await x.handle.requestPermission({mode:'readwrite'}) !== 'granted'){ reden = 'Zonder toestemming blijft het origineel staan.'; break; }
+        const nu = await x.handle.getFile();
+        if (nu.size !== x.grootte || nu.lastModified !== x.tijd){ reden = `${x.naam} is intussen veranderd en blijft daarom staan.`; continue; }
+        const kopie = await leesBestand(dir, x.kopie);
+        if (!kopie || (x.kopie !== 'werkbestand.json' && vingerafdruk(kopie) !== vingerafdruk(new Uint8Array(await nu.arrayBuffer())))){ reden = `De kopie van ${x.naam} is niet meer in orde. Het origineel blijft staan.`; continue; }
+        await x.handle.remove();
+      } catch(e){
+        if (e.name === 'SecurityError'){ reden = 'Klik nog een keer om ook het volgende bestand te verwijderen.'; break; }
+        if (e.name !== 'NotFoundError'){ reden = `${x.naam} kon niet worden verwijderd. Verwijder het zelf in de verkenner.`; continue; }
+      }
+      n.originelen.splice(n.originelen.indexOf(x), 1);
+    }
+  } finally { n.bezig = false; }
+  if (current.id === 'kompas') herteken();
+  toast(reden || 'De originelen zijn verwijderd', 8000);
+}
+
+function inleesPaneel(){
+  const map = canPickFolder(), kiest = map && typeof window.showOpenFilePicker === 'function';
+  const uitleg = map && MAP ? `Kies <strong>werkbestand.json</strong>, de <strong>zip</strong> van het dossier, of allebei tegelijk (met Ctrl). Het dossier krijgt een eigen map in <strong>${esc(MAP.name)}</strong>, met alles erin.`
+    : 'Kies <strong>werkbestand.json</strong> of de <strong>zip</strong> van het dossier.' + (map ? ' Kies eerst je map, dan komt alles daar netjes bij elkaar te staan. Anders opent het dossier alleen in deze browser.' : '');
+  const cls = map ? '' : ' primary';
+  return `<section class="panel"><h2>Uit een werkbestand of zip</h2><span class="help">${uitleg}</span><div class="btns">${map && !MAP ? '<button class="btn" data-act="kiesVasteMap">Kies je map</button>' : ''}${kiest && MAP ? '<button class="btn" data-act="kiesBestanden">Kies de bestanden</button>' : `<label class="btn${cls}" for="file-open" tabindex="0" role="button" id="lbl-open">Kies de bestanden</label>`}</div></section>`;
+}
+Object.assign(ACTIONS, {
+  ruimOriginelen,
+  async kiesBestanden(){
+    if (MAP){
+      const had = await toegang(false, MAP);
+      if (!had && !await toegang(true, MAP)) return toast('Zonder toegang tot je map kan het dossier er niet in. Probeer het opnieuw of kies een andere map.', 8000);
+      if (!had && navigator.userActivation && !navigator.userActivation.isActive) return toast('Toegang is gegeven. Klik nog een keer om de bestanden te kiezen.', 8000);
+    }
+    let handles;
+    try { handles = await window.showOpenFilePicker({multiple:true, id:'beleidskompas-in', startIn:'downloads', types:[{description:'Werkbestand of zip van een dossier', accept:{'application/json':['.json'], 'application/zip':['.zip']}}]}); }
+    catch(e){ if (e.name !== 'AbortError') $('#file-open').click(); return; }
+    let items;
+    try { items = await Promise.all(handles.map(async handle => ({handle, file:await handle.getFile()}))); } catch(e){ return toast('Het bestand is niet te lezen.', 8000); }
+    leesIn(items);
+  }
+});
 
 /* ---------- verzonnen voorbeelddossier ---------- */
 function exampleState(){

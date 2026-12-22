@@ -61,6 +61,13 @@ Noteer per regel: ✅ werkt, ❌ werkt niet (met foutmelding of schermafdruk), o
 | 24 | Pas iets aan, sla op en sluit Word. Klik na een minuut weer **Bewaar Word in je map**. | Er staat een tweede bestand met een nieuwe datum en tijd. Je aangepaste versie is niet veranderd. | |
 | 25 | Klik **open een kopie**. | Er komt een kopie in Downloads. | |
 
+## Dossier inlezen
+
+| # | Stap | Verwacht | Uitkomst |
+|---|---|---|---|
+| 26 | Zet een testdossier als zip en werkbestand.json in Downloads. Kies **Open bestaand dossier**, **Kies de bestanden** en selecteer ze allebei. | In je map staat een nieuwe map met het werkbestand, de zip en de Word-documenten. | |
+| 27 | Klik **Verwijder de originelen** en geef toestemming. | Beide bestanden zijn weg uit Downloads. De kopieën in je map staan er nog. Vraagt de werkbank om nog een klik, noteer dat. | |
+
 ## Terugmelden
 
 Stuur de ingevulde tabel terug, met de browserversie uit stap 1 en de schermafdrukken bij ❌. De tijden uit stap 8, 9 en 11 laten zien of trage downloads aan de werkplek liggen.
