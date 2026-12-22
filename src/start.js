@@ -162,7 +162,7 @@ async function inDeMap(werk){
    dus de werkbank zegt eerlijk hoe snel zij klaar was en wijst de snelle wegen. */
 async function wordKnop(){
   const begin = performance.now();
-  const id = current.id, bytes = docxBytes(toolDoc(id)), naam = `${slug()}-${id}.docx`;
+  const id = current.id, bytes = docxBytes(toolDoc(id), inMap() ? (plekVan(id).includes('/') ? '../' : '') : undefined), naam = `${slug()}-${id}.docx`;
   const blob = () => new Blob([bytes], {type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
   if (!inMap()){
     const ok = await saveFile(naam, blob());

@@ -63,11 +63,23 @@ const BRON = {
   ekvoor:'https://www.eerstekamer.nl/doorlooptijden_wetsvoorstellen_7',
   ek:'https://www.eerstekamer.nl/doorlooptijden_wetsvoorstellen'
 };
-/* [sleutel, naam, weken, geldt als een van deze kenmerken niet 'nee' is, loopt tegelijk, herkomst, soort, bron] */
+/* Wat elke vraag met "ja" aan werk geeft bij vraag 4. [vraag, naam, weken]: allemaal eigen schattingen, geen norm.
+   Uitvoering staat er niet bij: die heeft hieronder een eigen fase. */
+const TOETSEN = [
+  ['regel','Aanwijzingen voor de regelgeving',1], ['burgers','Doenvermogentoets en regeldruk burgers',2], ['bedrijven','Bedrijfseffectentoets en regeldruk',2], ['mkb','MKB-toets',2],
+  ['decentraal','Uitvoerbaarheidstoets decentrale overheden',3], ['persoon','Data Protection Impact Assessment',3], ['milieu','Milieueffectentoets',2], ['gender','Effecten op gendergelijkheid',1],
+  ['ontw','Effecten op ontwikkelingslanden',1], ['grens','Grenseffecten',1], ['grondrecht','Toetsing op de Grondwet',1], ['subsidie','Aanwijzingen voor subsidieverstrekking',1],
+  ['convenant','Aanwijzingen voor convenanten',1], ['certificering','Conformiteitsbeoordeling en accreditatie',1], ['sanctie','Keuze van sanctiestelsel',1], ['gedogen','Grenzen aan gedogen',1],
+  ['kosten','Doorberekenen van kosten',1], ['experiment','Experimenteerbepalingen',1], ['markt','Marktactiviteiten',1], ['priv','Besliskader privatisering',3],
+  ['mkba','Maatschappelijke kosten-batenanalyse',8], ['groot','Beleidskeuzes uitgelegd',1]
+];
+const EXTRA_TOETS = 0.5; /* toetsen doe je grotendeels tegelijk: de langste telt helemaal, elke andere een halve week */
+/* [sleutel, naam, weken, telt mee als een van deze vragen 'ja' is, loopt tegelijk, herkomst, soort, bron] */
 const FASES = [
   ['vp','Vraag 1 en 2: probleem en doel',2,'',false,'eigen inschatting','schatting'],
   ['v3','Vraag 3: opties',2,'',false,'eigen inschatting','schatting'],
   ['v4','Vraag 4: gevolgen',3,'',false,'eigen inschatting','schatting'],
+  ['tz','Vraag 4: verplichte toetsen uitvoeren',null,TOETSEN.map(x => x[0]).join(' '),false,'volgt uit je antwoorden: de langste toets telt helemaal, elke andere een halve week','schatting'],
   ['v5','Vraag 5: voorkeur en lijn',2,'',false,'eigen inschatting','schatting'],
   ['ic','Internetconsultatie',4,'regel',true,'minimaal 4 weken','officieel',BRON.ic],
   ['uh','Uitvoeringstoets',6,'uitvoering',true,'vraag de uitvoerder naar zijn termijn','schatting'],
@@ -118,10 +130,16 @@ function naPlanning(start){
 }
 
 const eisStatus = keys => { const a = keys.split(' ').map(k => get('t.startscan.q.' + k) || 'onbekend'); return a.includes('ja') ? 'ja' : a.includes('onbekend') ? 'uitzoeken' : 'nee'; };
-function planning(){
+const antwoord = k => get('t.startscan.q.' + k) || 'onbekend';
+const weekTekst = n => Number(n).toLocaleString('nl-NL', {maximumFractionDigits:1}) + (n === 1 ? ' week' : ' weken');
+/* Alleen "ja" telt mee. metOnbekend rekent alsof elke "weet niet" ook speelt. */
+function planning(metOnbekend){
+  const telt = k => antwoord(k) === 'ja' || (!!metOnbekend && antwoord(k) === 'onbekend');
   const end = get('t.startscan.besluit');
-  const rows = FASES.filter(f => !f[3] || f[3].split(' ').some(k => get('t.startscan.q.' + k) !== 'nee'))
-    .map(f => ({key:f[0], naam:f[1], tegelijk:f[4], weken:Math.max(0, Number(get('t.startscan.w.' + f[0]) ?? f[2]) || 0)}));
+  const toetsen = TOETSEN.filter(x => telt(x[0])).map(x => Math.max(0, Number(get('t.startscan.tw.' + x[0]) ?? x[2]) || 0)).filter(Boolean);
+  const toetsWeken = toetsen.length ? Math.max(...toetsen) + EXTRA_TOETS * (toetsen.length - 1) : 0;
+  const rows = FASES.filter(f => !f[3] || f[3].split(' ').some(telt))
+    .map(f => ({key:f[0], naam:f[1], tegelijk:f[4], weken:f[0] === 'tz' ? toetsWeken : Math.max(0, Number(get('t.startscan.w.' + f[0]) ?? f[2]) || 0)}));
   /* Fasen die tegelijk lopen starten samen; de langste bepaalt de doorlooptijd. */
   const samen = Math.max(0, ...rows.filter(r => r.tegelijk).map(r => r.weken));
   let total = 0, blok = null;
@@ -136,6 +154,12 @@ function planning(){
   const op = w => { const d = new Date(start); d.setDate(d.getDate() + Math.round(w * 7)); return d; };
   rows.forEach(r => { r.van = op(r.na); r.tot = op(r.na + r.weken); });
   return {rows, total, start};
+}
+/* Wat erbij komt als de vragen op "weet niet" toch spelen. */
+function marge(p){
+  const open = VRAGEN.filter(([k]) => antwoord(k) === 'onbekend').length, max = planning(true);
+  if (!open) return '';
+  return `${open} ${open === 1 ? 'vraag staat' : 'vragen staan'} nog op “weet niet” en ${open === 1 ? 'telt' : 'tellen'} niet mee. ` + (max.total > p.total ? `Is het antwoord overal ja, dan worden het ${weekTekst(max.total)}${max.start ? ` en begin je uiterlijk op ${fmtDate(max.start)}` : ''}.` : 'Dat verandert het totaal niet.');
 }
 function toonNa(p){
   const paneel = $('#na-panel'); if (!paneel) return;
@@ -152,7 +176,7 @@ function naBlokken(p){
   if (!n) return [];
   const soort = SOORTEN.find(s => s[0] === n.soort)[1];
   return [['h2','Na de ministerraad (' + soort.toLowerCase() + ')'],
-    ['table', [['Fase','Weken','Officieel of schatting','Van','Tot'], ...n.rows.map(r => [r.naam, r.weken, soortTekst(r.soort, r.herkomst), r.van ? fmtDate(r.van) : '', r.tot ? fmtDate(r.tot) : ''])]],
+    ['table', [['Fase','Weken','Officieel of schatting','Van','Tot'], ...n.rows.map(r => [r.naam, r.weken, lnk(soortTekst(r.soort, r.herkomst), r.bron), r.van ? fmtDate(r.van) : '', r.tot ? fmtDate(r.tot) : ''])]],
     ['p', n.iwt ? `Vroegste inwerkingtreding: ${fmtDate(n.iwt.d)}. Officieel (Aanwijzing 4.17 voor de regelgeving): minimaal ${n.iwt.maanden} maanden na bekendmaking, op ${n.iwt.momenten}.` : 'Vul een besluitdatum in voor de data.'],
     ['link','Aanwijzing 4.17: vaste verandermomenten en minimuminvoeringstermijn', BRON.ar417],
     ['note', NANOOT]];
@@ -166,7 +190,8 @@ TOOLS.startscan = {
       if (Object.entries(OUDE_WEKEN).every(([k, n]) => get('t.startscan.w.' + k) === undefined || Number(get('t.startscan.w.' + k)) === n)) set('t.startscan.w', {});
       set('t.startscan.wv', 2);
     }
-    FASES.forEach(f => ensure('t.startscan.w.' + f[0], f[2]));
+    FASES.forEach(f => { if (f[0] !== 'tz') ensure('t.startscan.w.' + f[0], f[2]); });
+    ensure('t.startscan.tw', {}); TOETSEN.forEach(x => ensure('t.startscan.tw.' + x[0], x[2]));
     ensure('t.startscan.nw', {}); NAFASES.forEach(f => ensure('t.startscan.nw.' + f[0], f[2]));
     ensure('t.startscan.soort', 'wet');
   },
@@ -180,12 +205,14 @@ TOOLS.startscan = {
         ${fld('Gewenste datum van besluit (ministerraad)','t.startscan.besluit',{type:'date'})}
       </section>
       <section class="panel"><h2>Kenmerken van het voorstel</h2>
+        <div class="weektotaal" id="out-totaal" role="status"></div>
         <div class="scroll"><table><tr><th>Vraag</th><th>Antwoord</th></tr>${VRAGEN.map(([k,v]) => `<tr><td>${esc(v)}</td><td>${selectBare('t.startscan.q.' + k, [['onbekend','weet niet'],['ja','ja'],['nee','nee']], v)}</td></tr>`).join('')}</table></div>
       </section></div>
     <div class="stack">
       <section class="panel"><h2>Eisen die kunnen spelen</h2><div id="out-eisen"></div></section>
       <section class="panel"><h2>Terugrekenen vanaf het besluit</h2><span class="help">${PLANNOOT} Pas de weken aan als jouw traject anders loopt.</span>
-        <div class="weken">${FASES.map((f, i) => `<label for="wk-${f[0]}">${esc(f[1])}<span class="help">${soortTag(f[6], f[7])} ${esc(f[5])}</span></label><span><input id="wk-${f[0]}" data-k="t.startscan.w.${f[0]}" type="number" min="0" step="1"> wk</span>`).join('')}</div>
+        <div class="weken">${FASES.map(f => `<label${f[0] === 'tz' ? '' : ` for="wk-${f[0]}"`} data-fase="${f[0]}">${esc(f[1])}<span class="help">${soortTag(f[6], f[7])} ${esc(f[5])}</span></label><span data-fase="${f[0]}">${f[0] === 'tz' ? '<strong id="wk-tz"></strong>' : `<input id="wk-${f[0]}" data-k="t.startscan.w.${f[0]}" type="number" min="0" step="1">`} wk</span>`).join('')}</div>
+        <details data-fase="tz"><summary>Weken per toets</summary><span class="help">${soortTag('schatting')} eigen inschatting. Vraag het na bij wie de toets doet.</span><div class="weken">${TOETSEN.map(x => `<label for="tw-${x[0]}" data-toets="${x[0]}">${esc(x[1])}</label><span data-toets="${x[0]}"><input id="tw-${x[0]}" data-k="t.startscan.tw.${x[0]}" type="number" min="0" step="0.5"> wk</span>`).join('')}</div></details>
         <div class="btns"><button class="btn" data-act="stdWeken">Zet standaardweken terug</button></div>
         <div id="out-plan"></div></section>
       <section class="panel" id="na-panel"><h2>Na de ministerraad: Raad van State, Kamers en inwerkingtreding</h2><span class="help">${NANOOT}</span>
@@ -203,11 +230,15 @@ TOOLS.startscan = {
       (show('ja').length ? '<h3>Waarschijnlijk van toepassing</h3>' + table(show('ja')) : '') +
       (show('uitzoeken').length ? `<details${show('ja').length ? '' : ' open'}><summary>Nog uitzoeken (${show('uitzoeken').length})</summary>${table(show('uitzoeken'))}</details>` : '') +
       `<span class="help">De namen volgen de <a href="${KE}" target="_blank" rel="noopener">lijst verplichte kwaliteitseisen van KCBR</a> (gecontroleerd ${EISEN_GECONTROLEERD}). Welke vraag een eis aanzet, is een eigen vertaling. “Aanvullend” staat niet in die lijst, maar hoort wel bij het traject. Controleer met de <a href="https://www.kcbr.nl/beleid-en-regelgeving-ontwikkelen/beleidskompas/4-wat-zijn-de-gevolgen-van-deze-opties/41-verplichte-toetsenwijzer" target="_blank" rel="noopener">verplichte-toetsenwijzer</a>.</span>`;
-    const p = planning();
+    const p = planning(), extra = marge(p);
+    $('#out-totaal').innerHTML = `Doorlooptijd tot het besluit: <strong>${weekTekst(p.total)}</strong>`;
+    $$('[data-fase]').forEach(el => el.hidden = !p.rows.some(r => r.key === el.dataset.fase));
+    $$('[data-toets]').forEach(el => el.hidden = antwoord(el.dataset.toets) !== 'ja');
+    $('#wk-tz').textContent = ((p.rows.find(r => r.key === 'tz') || {}).weken || 0).toLocaleString('nl-NL');
     toonNa(p);
-    if (!p.start){ $('#out-plan').innerHTML = `<p class="empty">Vul een besluitdatum in. Totale doorlooptijd nu: ${p.total} weken.</p>`; return; }
+    if (!p.start){ $('#out-plan').innerHTML = `<p class="empty">Vul een besluitdatum in. Totale doorlooptijd nu: ${weekTekst(p.total)}.</p>${extra ? flags([['warn', extra]]) : ''}`; return; }
     const late = p.start < today(), span = Math.max(1, p.total);
-    $('#out-plan').innerHTML = flags([[late ? 'bad' : 'good', late ? `Je had moeten beginnen op <strong>${fmtDate(p.start)}</strong>. Kort fasen in, laat ze overlappen of schuif de besluitdatum.` : `Begin uiterlijk op <strong>${fmtDate(p.start)}</strong> (${p.total} weken).`]]) +
+    $('#out-plan').innerHTML = flags([[late ? 'bad' : 'good', late ? `Je had moeten beginnen op <strong>${fmtDate(p.start)}</strong> (${weekTekst(p.total)}). Kort fasen in, laat ze overlappen of schuif de besluitdatum.` : `Begin uiterlijk op <strong>${fmtDate(p.start)}</strong> (${weekTekst(p.total)}).`], ...(extra ? [['warn', extra]] : [])]) +
       `<div class="scroll"><table><tr><th>Fase</th><th>Van</th><th>Tot</th><th style="width:40%;min-width:90px">Verloop</th></tr>${p.rows.map(r => { const l = r.na / span * 100; return `<tr><td>${esc(r.naam)}${r.tegelijk ? ' <span class="help">(tegelijk)</span>' : ''}</td><td style="white-space:nowrap">${fmtDate(r.van)}</td><td style="white-space:nowrap">${fmtDate(r.tot)}</td><td><div style="margin-left:${l}%;width:${r.weken / span * 100}%;height:12px;border-radius:6px;background:var(--accent)"></div></td></tr>`; }).join('')}</table></div>`;
   },
   report(){
@@ -215,11 +246,11 @@ TOOLS.startscan = {
     return [['h1','Startnotitie: ' + (S.d.naam || 'naam dossier')],
       ['h2','Aanleiding'], ['p', [S.d.aanleidingType, S.d.aanleiding || '[ONTBREEKT: aanleiding]'].filter(Boolean).join('. ')],
       ['h2','Wat we al weten'], ['p', S.d.weten || '[ONTBREEKT: wat we weten]'],
-      ['h2','Eisen en toetsen'], ['table', [['Eis of toets','Inschatting','Wie kan helpen'], ...EISEN.map(e => [e[0] + (e[4] ? ' (aanvullend, niet in KCBR-lijst)' : ''), eisStatus(e[1]), e[2]]).filter(r => r[1] !== 'nee').map(r => [r[0], r[1] === 'ja' ? 'waarschijnlijk' : 'uitzoeken', r[2]])]],
-      ['h2','Planning'], ['table', [['Fase','Weken','Officieel of schatting','Van','Tot'], ...p.rows.map(r => { const f = FASES.find(x => x[0] === r.key); return [r.naam + (r.tegelijk ? ' (tegelijk)' : ''), r.weken, soortTekst(f[6], f[5]), r.van ? fmtDate(r.van) : '', r.tot ? fmtDate(r.tot) : '']; })]],
-      ['p', `Doorlooptijd: ${p.total} weken. ${PLANNOOT}`], ...naBlokken(p)];
+      ['h2','Eisen en toetsen'], ['table', [['Eis of toets','Inschatting','Wie kan helpen'], ...EISEN.map(e => [lnk(e[0] + (e[4] ? ' (aanvullend, niet in KCBR-lijst)' : ''), e[3]), eisStatus(e[1]), e[2]]).filter(r => r[1] !== 'nee').map(r => [r[0], r[1] === 'ja' ? 'waarschijnlijk' : 'uitzoeken', r[2]])]],
+      ['h2','Planning'], ['table', [['Fase','Weken','Officieel of schatting','Van','Tot'], ...p.rows.map(r => { const f = FASES.find(x => x[0] === r.key); return [r.naam + (r.tegelijk ? ' (tegelijk)' : ''), r.weken.toLocaleString('nl-NL'), lnk(soortTekst(f[6], f[5]), f[7]), r.van ? fmtDate(r.van) : '', r.tot ? fmtDate(r.tot) : '']; })]],
+      ['p', [`Doorlooptijd: ${weekTekst(p.total)}.`, marge(p), PLANNOOT].filter(Boolean).join(' ')], ...naBlokken(p)];
   },
-  actions:{ stdWeken(){ FASES.forEach(f => { set('t.startscan.w.' + f[0], f[2]); }); NAFASES.forEach(f => { set('t.startscan.nw.' + f[0], f[2]); }); S.edited = true; persist(); hydrate($('#main')); update(); toast('De standaardweken staan er weer'); },
+  actions:{ stdWeken(){ FASES.forEach(f => { if (f[0] !== 'tz') set('t.startscan.w.' + f[0], f[2]); }); TOETSEN.forEach(x => { set('t.startscan.tw.' + x[0], x[2]); }); NAFASES.forEach(f => { set('t.startscan.nw.' + f[0], f[2]); }); S.edited = true; persist(); hydrate($('#main')); update(); toast('De standaardweken staan er weer'); },
     toDossier(){ S.d.eisen = EISEN.filter(e => eisStatus(e[1]) !== 'nee').map(e => `${e[0]} (${eisStatus(e[1]) === 'ja' ? 'waarschijnlijk' : 'uitzoeken'}, ${e[2]})`).join('\n'); persist(); toast('Eisen staan in het dossier'); } },
   prompt(){
     return `Je helpt bij de start van een traject volgens het Beleidskompas.
@@ -336,8 +367,8 @@ const reports = () => get('t.rapporten.list') || [];
 const OPLOSSING = /\b(er (is|zijn) geen|gebrek aan|ontbreekt|ontbreken van|niet verplicht|verplichting|verbod|subsidie|campagne|wetgeving|statiegeld|registratie|loket|app)\b/i;
 const VAAG = /\b(steeds (meer|vaker)|veel|vaak|regelmatig|soms|groot|toenemend)\b/i;
 function treeHTML(top, mid, bottom, labels){
-  const row = (arr, cls) => `<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center">${arr.length ? arr.map(t => `<div style="flex:1 1 150px;max-width:220px;border:1.5px solid var(--${cls});border-radius:8px;padding:8px;background:var(--surface);text-align:center">${esc(t)}</div>`).join('') : '<span class="empty">nog niets ingevuld</span>'}</div>`;
-  return `<div class="stack" style="gap:6px"><span class="help">${labels[0]}</span>${row(top,'line')}<div style="text-align:center;color:var(--muted)">↑</div><div style="border:2px solid var(--accent);background:var(--accent-soft);border-radius:10px;padding:12px;text-align:center;font-weight:600">${esc(mid || labels[1])}</div><div style="text-align:center;color:var(--muted)">↑</div>${row(bottom,'accent')}<span class="help">${labels[2]}</span></div>`;
+  const row = (arr, cls) => `<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center">${arr.length ? arr.map(t => `<div style="flex:1 1 150px;max-width:220px;border:1.5px solid var(--${cls});border-radius:8px;padding:8px;background:var(--surface);text-align:center">${escL(t)}</div>`).join('') : '<span class="empty">nog niets ingevuld</span>'}</div>`;
+  return `<div class="stack" style="gap:6px"><span class="help">${labels[0]}</span>${row(top,'line')}<div style="text-align:center;color:var(--muted)">↑</div><div style="border:2px solid var(--accent);background:var(--accent-soft);border-radius:10px;padding:12px;text-align:center;font-weight:600">${escL(mid || labels[1])}</div><div style="text-align:center;color:var(--muted)">↑</div>${row(bottom,'accent')}<span class="help">${labels[2]}</span></div>`;
 }
 TOOLS.probleem = {
   nr:8, titel:'Probleemsparring en doelenboom', kort:'Probleemsparring', stap:'Vraag 1 en 2',
@@ -437,7 +468,7 @@ TOOLS.claimcheck = {
   view(){
     return `<section class="panel">${fld('Je tekst','t.claimcheck.tekst',{type:'textarea',rows:6})}<div class="btns"><button class="btn primary" data-act="split">Splits in beweringen</button><button class="btn" data-act="fromDossier">Neem probleemanalyse uit dossier</button></div></section>
       <section class="panel" style="margin-top:16px"><h2>Beoordeel elke bewering</h2><div id="out-sum"></div>
-      <div class="scroll"><table><tr><th>Bewering</th><th>Soort</th><th>Bron, of wie het kan weten</th></tr>${claims().map((c,i) => `<tr><td>${esc(c.t)}<br>${claimHints(c.t).map(h => `<span class="tag warn">${h}</span>`).join(' ')}</td><td>${selectBare(`t.claimcheck.items.${i}.k`, CLAIM_CAT, 'Soort bewering')}</td><td><textarea data-k="t.claimcheck.items.${i}.bron" rows="2" aria-label="Bron"></textarea></td></tr>`).join('')}</table></div>
+      <div class="scroll"><table><tr><th>Bewering</th><th>Soort</th><th>Bron, of wie het kan weten</th></tr>${claims().map((c,i) => `<tr><td>${escL(c.t)}<br>${claimHints(c.t).map(h => `<span class="tag warn">${h}</span>`).join(' ')}</td><td>${selectBare(`t.claimcheck.items.${i}.k`, CLAIM_CAT, 'Soort bewering')}</td><td><textarea data-k="t.claimcheck.items.${i}.bron" rows="2" aria-label="Bron"></textarea></td></tr>`).join('')}</table></div>
       ${claims().length ? '' : '<p class="empty">Nog geen beweringen. Plak een tekst en klik op Splits.</p>'}
       ${exportButtons('<button class="btn" data-act="csv">Download CSV</button>')}</section>`;
   },

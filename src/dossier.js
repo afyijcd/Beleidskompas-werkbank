@@ -126,11 +126,11 @@ function overviewDoc(docs){
 let skipEmpty = false, lastSaved = '';
 /* Windows-veilige naam: geen verboden tekens, geen punt of spatie aan het eind, geen gereserveerde namen (CON, NUL, COM1 …). */
 const veilig = s => { const n = String(s).replace(/[\\/:*?"<>|#%&{}\[\]\x00-\x1f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60).replace(/[. ]+$/, '').replace(/^\.+/, '') || 'Dossier'; return /^(con|prn|aux|nul|com[0-9¹²³]|lpt[0-9¹²³])(\..*)?$/i.test(n) ? n + ' dossier' : n; };
-function folderFiles(){
+function folderFiles(metPad = true){
   const docs = dossierDocs().filter(d => d.filled || !skipEmpty);
-  const bron = bronnen().filter(x => x.file).map(x => ['02 Belanghebbenden en kennis/Bronnen/' + bestandsNaam(x.r, x.i), x.file.bytes]);
-  const files = [['00 Dossieroverzicht.docx', docxBytes(overviewDoc(docs))], ...bron,
-    ...docs.map(d => [d.map ? `${d.map}/${d.naam}.docx` : `00 ${d.naam}.docx`, docxBytes(d.blocks)])];
+  const bron = bronnen().filter(x => x.file).map(x => [BRONMAP + bestandsNaam(x.r, x.i), x.file.bytes]);
+  const files = [['00 Dossieroverzicht.docx', docxBytes(overviewDoc(docs), '', metPad)], ...bron,
+    ...docs.map(d => [d.map ? `${d.map}/${d.naam}.docx` : `00 ${d.naam}.docx`, docxBytes(d.blocks, d.map ? '../' : '', metPad)])];
   /* Zo herkent de werkbank na uitpakken welke bestanden niet in Word zijn aangepast. */
   const geschreven = Object.fromEntries(files.map(([pad, data]) => [pad, vingerafdruk(data)]));
   return [...files, ['werkbestand.json', new TextEncoder().encode(JSON.stringify({...S, dirty:false, geschreven}, null, 1))]];
@@ -154,7 +154,8 @@ async function writeFolder(){
 async function zipFolder(){
   const root = veilig(S.d.naam || 'Dossier');
   await laadBestanden();
-  const bytes = zipBytes(folderFiles().map(([p, data]) => [root + '/' + p, data]));
+  /* Stukken die alleen in de dossiermap staan, zitten niet in deze zip; daar dan ook geen link naar. */
+  const bytes = zipBytes(folderFiles(false).map(([p, data]) => [root + '/' + p, data]));
   if (await saveFile(`${slug()}-dossier.zip`, new Blob([bytes], {type:'application/zip'}))){
     lastSaved = `Zip gemaakt met de map “${root}”. Pak hem uit om de mappen te krijgen (in Windows: rechtsklik, Alles uitpakken).`;
     persist(true); render();

@@ -167,6 +167,7 @@ if (!args[1]){ console.error('Geef ook een uitvoermap op.'); process.exit(2); }
 /* ---------- dossier opbouwen ---------- */
 const alles = [...stukken, ...bronnen], plek = Object.fromEntries(alles.map((x, i) => [x.nr, i]));
 const linkVan = b => b.doi ? 'https://doi.org/' + b.doi : b.url || '';
+const inMap = s => `02 Belanghebbenden en kennis/Bronnen/${s.nr} ${path.basename(s.bestand)}`;
 const T = JSON.parse(JSON.stringify(t));
 const cel = Object.fromEntries(Object.entries(rap.cel || {}).map(([k, v]) => { const [vr, nr] = k.split('_'); return [`${vr}_${plek[nr]}`, v]; }));
 vragen.forEach((_, v) => alles.forEach((_, i) => { cel[`${v}_${i}`] ??= 'Geen bevinding genoteerd.'; }));
@@ -176,7 +177,7 @@ const stukRijen = [['Nr', 'Stuk', 'Jaar', 'Vindplaats'], ...stukken.map(s => [s.
 const bronRijen = [['Nr', 'Bron', 'Soort', 'Gelezen', 'Beperking', 'Gecontroleerd'], ...bronnen.map(b => [b.nr, `${b.auteurs} (${b.jaar}). ${b.titel}. ${b.uitgave}. ${linkVan(b)}`, BRONSOORT[b.soort], GELEZEN[b.gelezen], b.beperking, `${b.controle.datum}: ${b.controle.intrekking}`])];
 const afvalRijen = [['Bron', 'Waarom niet gebruikt'], ...afgevallen.map(a => [a.titel + (a.url ? ' ' + a.url : ''), a.reden])];
 T.rapporten = {...rap, vragen:rap.vragen || 'Wat is het probleem en hoe groot is het?', cel,
-  list:alles.map(x => ({titel:`[${x.nr}] ${x.titel}`, jaar:String(x.jaar || ''), tekst:x.kern + (linkVan(x) ? '\n' + linkVan(x) : '')})),
+  list:alles.map(x => ({titel:`[${x.nr}] ${x.titel}`, jaar:String(x.jaar || ''), url:linkVan(x), ...(x.bestand ? {pad:inMap(x)} : {}), tekst:x.kern + (linkVan(x) ? '\n' + linkVan(x) : '')})),
   antwoord:[rap.antwoord, '## Stukken', mdTabel(stukRijen), '## Bronnen', mdTabel(bronRijen), afgevallen.length ? '## Gevonden, maar niet gebruikt\n' + mdTabel(afvalRijen) : ''].filter(Boolean).join('\n\n')};
 if (aandacht.length) T.formulier = {...T.formulier, antwoord:'## Controleer dit eerst\n' + aandacht.map(a => '- ' + a).join('\n')};
 if (T.bundelen) T.extra = {...T.extra, genoemd:(T.extra || {}).genoemd || [...new Set(T.bundelen.list.flatMap(e => e.items.map(i => i.th)))]};
@@ -204,10 +205,10 @@ const blokken = [['h1', 'Lees eerst: herkomst en bronnen'],
   ...(afgevallen.length ? [['h2', 'Gevonden, maar niet gebruikt'], ['table', afvalRijen, [55, 45]]] : []),
   ['h2', 'Waar elk vak op rust'], ['table', [['Vak', 'Jouw stukken', 'Bronnen', 'Aanname', 'Keuze'], ...perVak], [40, 18, 18, 12, 12]],
   ['h2', 'Nog leeg'], ['p', leeg.join('; ') || 'Alle vakken zijn gevuld.']];
-const leesEerst = wb.doe('docxBytes(JSON.parse(__in))', blokken);
+const leesEerst = wb.doe("docxBytes(JSON.parse(__in), '')", blokken);
 
 const files = [['00 Lees eerst.docx', leesEerst], ...uit.files,
-  ...stukken.filter(s => s.bestand).map(s => [`02 Belanghebbenden en kennis/Bronnen/${s.nr} ${path.basename(s.bestand)}`, fs.readFileSync(path.resolve(basis, s.bestand))])];
+  ...stukken.filter(s => s.bestand).map(s => [inMap(s), fs.readFileSync(path.resolve(basis, s.bestand))])];
 const doel = path.resolve(args[1], uit.naam);
 if (fs.existsSync(doel)){ console.error(`De map bestaat al: ${doel}\nKies een andere uitvoermap; er wordt niets overschreven.`); process.exit(2); }
 for (const [p, data] of files){ const f = path.join(doel, p); fs.mkdirSync(path.dirname(f), {recursive:true}); fs.writeFileSync(f, data); }

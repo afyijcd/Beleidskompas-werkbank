@@ -3,6 +3,72 @@
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* ---------- bronverwijzingen als link ----------
+   Herkent [S1], [S1, p. 2; B3], [bron 2], webadressen, DOI's en Kamerstukken. Een doel is een webadres (tekst) of
+   {i, p}: bron i uit de lijst van "Rapporten vergelijken", eventueel met bladzijde p. */
+const lnk = (t, doel) => doel ? Object.assign(new String(t), {doel}) : t; /* gedraagt zich als tekst, maar is een link */
+function webadres(v){
+  let u = String(v ?? '').trim().replace(/^doi:\s*/i, '');
+  if (/^10\.\d{4,9}\/\S+$/.test(u)) u = 'https://doi.org/' + u; else if (/^www\./i.test(u)) u = 'https://' + u;
+  if (!/^https?:\/\/\S+$/i.test(u)) return '';
+  try { return new URL(u).href.replace(/'/g, '%27'); } catch(e) { return ''; }
+}
+const bronNr = r => (String(r.titel || '').match(/^\[([SB]\d+)\]/) || [])[1];
+/* Dossiers van de agent van vóór het veld url hebben het adres op de laatste regel van de tekst. */
+const bronURL = r => webadres(r.url) || (bronNr(r) && !r.bestand ? webadres(String(r.tekst || '').trim().split('\n').pop()) : '');
+const bronPad = (r, i) => r.pad || (r.bestand && FILES[r.bestand] ? BRONMAP + bestandsNaam(r, i) : '');
+const heeftDoel = r => !!(r && (bronURL(r) || r.pad || r.bestand));
+/* webadres van een doel, of '' als er alleen een bestand is */
+function doelURL(doel){
+  if (typeof doel === 'string') return webadres(doel);
+  const r = reports()[doel.i], u = r ? bronURL(r) : '';
+  return u && doel.p && !u.includes('#') && /\.pdf$/i.test(u.split('?')[0]) ? u + '#page=' + doel.p : u;
+}
+const VERWIJZING = /\[(?:(?:[SB]\d+|bron \d+)(?:, [^\];]+)?(?:; )?)+\]|https?:\/\/[^\s<>"'|\]]+|(?<![\w/.])(?:doi:\s*)?10\.\d{4,9}\/[^\s<>"'|\]]+|(?<![\d.,])\d{2}[ .]?\d{3}(?:[ -][IVX]+)?, nr\. ?\d+/gi;
+/* tekst -> [[stuk tekst, doel of null], ...] */
+function stukjes(s){
+  if (s == null) return [];
+  if (s.doel) return [[String(s), s.doel]];
+  s = String(s);
+  const uit = [], zet = (t, d) => { if (t) uit.push([t, d || null]); };
+  const opNummer = deel => {
+    const m = deel.match(/^(?:([SB]\d+)|bron (\d+))/i); if (!m) return null;
+    const i = m[1] ? reports().findIndex(r => bronNr(r) === m[1].toUpperCase()) : +m[2] - 1;
+    return heeftDoel(reports()[i]) ? {i, p:+(deel.match(/\bp\. ?(\d+)/) || [])[1] || 0} : null;
+  };
+  const delen = t => t.split(/(; |, (?=[SB]\d))/).forEach((d, n) => zet(d, n % 2 ? null : opNummer(d)));
+  if (/^[SB]\d+(, [SB]\d+)*$/.test(s)){ delen(s); return uit; }
+  let op = 0;
+  for (const m of s.matchAll(VERWIJZING)){
+    let t = m[0]; zet(s.slice(op, m.index)); op = m.index + t.length;
+    if (t[0] === '['){ zet('['); delen(t.slice(1, -1)); zet(']'); continue; }
+    const k = t.match(/^(\d{2})[ .]?(\d{3})(?:[ -]([IVX]+))?, nr\. ?(\d+)$/i);
+    if (k){ zet(t, `https://zoek.officielebekendmakingen.nl/kst-${k[1]}${k[2]}-${k[3] ? k[3].toUpperCase() + '-' : ''}${k[4]}.html`); continue; }
+    let rest = (t.match(/[.,;:!?]+$/) || [''])[0]; t = t.slice(0, t.length - rest.length);
+    if (t.endsWith(')') && !t.includes('(')){ t = t.slice(0, -1); rest = ')' + rest; }
+    zet(t, webadres(t)); zet(rest);
+  }
+  zet(s.slice(op));
+  return uit;
+}
+function linkHTML(t, doel){
+  if (!doel) return esc(t);
+  const u = doelURL(doel);
+  if (u) return `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`;
+  return typeof doel === 'object' ? `<button type="button" class="linkknop" data-act="openBron" data-i="${doel.i}" data-p="${doel.p || ''}">${esc(t)}</button>` : esc(t);
+}
+const escL = s => stukjes(s).map(([t, d]) => linkHTML(t, d)).join('');
+/* In een invulvak kan een link niet; daarom staan de verwijzingen er klikbaar onder. */
+function toonBronnen(el){
+  if (!(el.tagName === 'TEXTAREA' || el.type === 'text') || el.readOnly) return;
+  let vak = el.nextElementSibling; if (vak && !vak.classList.contains('bronregel')) vak = null;
+  const gezien = new Map();
+  stukjes(el.dataset.k.endsWith('.url') ? lnk('open', webadres(el.value)) : el.value).forEach(([t, d]) => { if (d) gezien.set(t, d); });
+  if (!gezien.size){ if (vak) vak.remove(); return; }
+  if (!vak){ vak = document.createElement('span'); vak.className = 'help bronregel'; el.after(vak); }
+  vak.innerHTML = 'Bron: ' + [...gezien].slice(0, 12).map(([t, d]) => linkHTML(t, d)).join(' · ');
+}
+
 const lines = s => String(s ?? '').split('\n').map(x => x.trim()).filter(Boolean);
 const today = () => { const d = new Date(); d.setHours(0,0,0,0); return d; };
 const fmtDate = d => d.toLocaleDateString('nl-NL', {day:'numeric', month:'short', year:'numeric'});
@@ -41,7 +107,7 @@ function toast(msg, ms = 3800){ const t = $('#toast'); t.textContent = msg; clea
 
 /* Opmaak mee naar Word: zet HTML én platte tekst op het klembord, meteen in de klik. */
 function wordHTML(blocks){
-  const t = s => esc(s).replace(/\[ONTBREEKT[^\]]*\]/g, m => '<span style="background:#ffff00;mso-highlight:yellow">' + m + '</span>').replace(/\n/g, '<br>');
+  const t = s => stukjes(s).map(([d, doel]) => { const u = doel && doelURL(doel); return u ? `<a href="${esc(u)}">${esc(d)}</a>` : esc(d); }).join('').replace(/\[ONTBREEKT[^\]]*\]/g, m => '<span style="background:#ffff00;mso-highlight:yellow">' + m + '</span>').replace(/\n/g, '<br>');
   const kleur = 'color:#32234E;font-family:Verdana';
   return '<html><body style="font-family:Verdana;font-size:9pt">' + blocks.map(([k, v, extra]) => {
     if (k === 'h1') return `<h1 style="${kleur};font-size:15pt">${t(v)}</h1>`;
@@ -116,11 +182,11 @@ function blocksToText(blocks){
     return '';
   }).join('\n\n');
 }
-const markMissing = s => esc(s).replace(/\[ONTBREEKT[^\]]*\]/g, m => '<span class="missing">' + m + '</span>').replace(/\n/g,'<br>');
+const markMissing = s => escL(s).replace(/\[ONTBREEKT[^\]]*\]/g, m => '<span class="missing">' + m + '</span>').replace(/\n/g,'<br>');
 function blocksToHTML(blocks){
   return blocks.map(([k, v, extra]) => {
     if (k === 'q') return '<p style="margin:0"><strong>' + esc(v) + '</strong></p>';
-    if (k === 'note') return '<p class="help" style="margin:0">' + esc(v) + '</p>';
+    if (k === 'note') return '<p class="help" style="margin:0">' + escL(v) + '</p>';
     if (k === 'link') return '<p style="margin:0"><a href="' + esc(extra) + '" target="_blank" rel="noopener">' + esc(v) + ' ↗</a></p>';
     if (k === 'h1') return '<h2>' + esc(v) + '</h2>';
     if (k === 'h2') return '<h3>' + esc(v) + '</h3>';
@@ -151,17 +217,26 @@ function zipBytes(files){
   return out;
 }
 const makeDocx = blocks => new Blob([docxBytes(blocks)], {type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
-function docxBytes(blocks){
+/* map: hoe je vanaf dit document bij de dossiermap komt ('' of '../'). Zonder map geen links naar eigen bestanden: die zouden niet werken. */
+function docxBytes(blocks, map, metPad = true){
   const x = s => String(s ?? '').replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
   const piece = (t, b) => { const gap = t.startsWith('[ONTBREEKT'); return '<w:r>' + (b || gap ? '<w:rPr>' + (b ? '<w:b/>' : '') + (gap ? '<w:highlight w:val="yellow"/>' : '') + '</w:rPr>' : '') + '<w:t xml:space="preserve">' + x(t) + '</w:t></w:r>'; };
-  const run = (t, b) => String(t ?? '').split('\n').map((l,i) => (i ? '<w:r><w:br/></w:r>' : '') + l.split(/(\[ONTBREEKT[^\]]*\])/).filter(Boolean).map(s => piece(s, b)).join('')).join('');
+  const tekst = (t, b) => t.split('\n').map((l,i) => (i ? '<w:r><w:br/></w:r>' : '') + l.split(/(\[ONTBREEKT[^\]]*\])/).filter(Boolean).map(s => piece(s, b)).join('')).join('');
+  const links = [];
+  const adres = doel => {
+    const u = doelURL(doel); if (u || typeof doel === 'string' || map === undefined) return u;
+    const r = reports()[doel.i], pad = r && (metPad || !r.pad) ? bronPad(r, doel.i) : '';
+    return pad ? map + pad.split('/').map(encodeURIComponent).join('/') : '';
+  };
+  const hyper = (t, u, b) => { links.push(u); return '<w:hyperlink r:id="rIdL' + links.length + '"><w:r><w:rPr>' + (b ? '<w:b/>' : '') + '<w:color w:val="1F6698"/><w:u w:val="single"/></w:rPr><w:t xml:space="preserve">' + x(t) + '</w:t></w:r></w:hyperlink>'; };
+  /* eerst links, dan gele gaten; een gat waar een link in staat blijft gewoon leesbaar */
+  const run = (t, b) => stukjes(t).reduce((uit, [s, doel]) => { const u = doel && adres(doel), v = uit[uit.length - 1]; if (u) uit.push([s, u]); else if (v && !v[1]) v[0] += s; else uit.push([s, '']); return uit; }, []).map(([s, u]) => u ? hyper(s, u, b) : tekst(s, b)).join('');
   const p = (t, style, b) => '<w:p>' + (style ? '<w:pPr><w:pStyle w:val="' + style + '"/></w:pPr>' : '') + run(t, b) + '</w:p>';
   const border = ['top','left','bottom','right','insideH','insideV'].map(s => '<w:' + s + ' w:val="single" w:sz="4" w:color="999999"/>').join('');
-  const links = [];
   const body = blocks.map(([k, v, widths]) => {
     if (k === 'q') return p(v, 'Vraag');
     if (k === 'note') return p(v, 'Noot');
-    if (k === 'link'){ links.push(widths); return '<w:p><w:hyperlink r:id="rIdL' + links.length + '"><w:r><w:rPr><w:color w:val="1F6698"/><w:u w:val="single"/></w:rPr><w:t xml:space="preserve">' + x(v) + '</w:t></w:r></w:hyperlink></w:p>'; }
+    if (k === 'link')return '<w:p>' + hyper(v, widths) + '</w:p>';
     if (k === 'h1') return p(v, 'Heading1');
     if (k === 'h2') return p(v, 'Heading2');
     if (k === 'p') return p(v);
@@ -207,6 +282,7 @@ function hydrate(root){
     else if (el.type === 'checkbox') el.checked = !!v;
     else if (el.tagName === 'SELECT'){ if (v !== undefined) el.value = v; else set(el.dataset.k, el.value); }
     else el.value = v ?? '';
+    toonBronnen(el);
   });
   $$('[data-arr]', root).forEach(el => { el.checked = (get(el.dataset.arr) || []).includes(el.value); });
 }
@@ -239,7 +315,7 @@ function sensitive(text){
 }
 function mdLite(src){
   const L = String(src || '').split('\n'); let html = '', i = 0;
-  const inl = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  const inl = s => escL(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
   while (i < L.length){
     const l = L[i];
     if (/^\s*\|.*\|\s*$/.test(l)){
@@ -427,6 +503,7 @@ const ACTIONS = {
   newDossier(){ go('#nieuw'); },
   copyPrompt(){ copyText($('#prompt-out').value, 'Opdracht gekopieerd'); },
   copyWord(){ kopieerVoorWord(toolDoc(current.id)); },
+  openBron(b){ openBron(+b.dataset.i, b.dataset.p); },
   csv(){ saveFile(`${slug()}-${current.id}.csv`, toCSV(TOOLS[current.id].csv())); }
 };
 /* twee keer klikken bij wissen: dialogen werken niet in elke weergave */
@@ -455,7 +532,7 @@ function boot(){
     if (el.dataset.k){
       if (el.type === 'radio') { if (el.checked) set(el.dataset.k, el.value); }
       else set(el.dataset.k, el.type === 'checkbox' ? el.checked : el.value);
-      persist(); update();
+      toonBronnen(el); persist(); update();
       if (el.dataset.k === 'd.naam') toonNaam();
     } else if (el.dataset.arr){
       const a = new Set(get(el.dataset.arr) || []); el.checked ? a.add(el.value) : a.delete(el.value);

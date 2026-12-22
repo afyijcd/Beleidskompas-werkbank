@@ -19,22 +19,38 @@ with sync_playwright() as p:
     pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.goto(url); pg.click('.keuze.nieuw'); pg.fill('#new-naam','Plantest'); pg.click('[data-act="create"]'); pg.wait_for_timeout(300)
     pg.evaluate("go('#startscan')"); pg.fill('[data-k="t.startscan.besluit"]','2027-07-02')
+    # elke vraag met ja verandert het totaal, zichtbaar bij de vragen zelf
+    totaal = lambda: pg.inner_text('#out-totaal')
+    check('zonder antwoorden 12 weken', totaal().endswith('12 weken') and '24 vragen' not in pg.inner_text('#out-plan') and '23 vragen' in pg.inner_text('#out-plan'), totaal())
+    ja = pg.evaluate("VRAGEN.map(v => v[0])"); vorige = 12
+    for k in ja:
+        pg.select_option(f'[data-k="t.startscan.q.{k}"]','ja'); nu = pg.evaluate(INFO)['total']
+        check(f'ja op {k} telt mee', nu > vorige, (vorige, nu)); vorige = nu
+    check('alles ja: gelijk aan de bovengrens, geen melding', pg.evaluate("planning(true).total")==vorige and 'weet niet' not in pg.inner_text('#out-plan'), totaal())
+    for k in ja: pg.select_option(f'[data-k="t.startscan.q.{k}"]','nee')
+    check('alles nee 12 weken', pg.evaluate(INFO)['total']==12)
+    for k in ja: pg.select_option(f'[data-k="t.startscan.q.{k}"]','onbekend')
+    check('weet niet telt niet mee, bovengrens gemeld', pg.evaluate(INFO)['total']==12 and pg.evaluate("planning(true).total")==vorige and f'{vorige:g}'.replace('.',',') + ' weken' in pg.inner_text('#out-plan'), vorige)
+    pg.select_option('[data-k="t.startscan.q.mkba"]','ja'); pg.fill('#tw-mkba','4') if pg.locator('#tw-mkba').is_visible() else (pg.click('details[data-fase="tz"] summary'), pg.fill('#tw-mkba','4'))
+    check('weken per toets aanpasbaar', pg.evaluate(INFO)['total']==16); pg.click('[data-act="stdWeken"]'); check('en terug te zetten', pg.evaluate(INFO)['total']==20)
+    pg.select_option('[data-k="t.startscan.q.mkba"]','onbekend')
+    pg.select_option('[data-k="t.startscan.q.regel"]','ja'); pg.select_option('[data-k="t.startscan.q.uitvoering"]','ja')
     i = pg.evaluate(INFO); r = {x[0]:x for x in i['rows']}
-    check('totaal 21 weken', i['total']==21, i['total'])
-    check('begin 21 weken voor besluit', i['start']=='2027-02-05', i['start'])
+    check('regeling en uitvoering 22 weken', i['total']==22, i['total'])
+    check('begin 22 weken voor besluit', i['start']=='2027-01-29', i['start'])
     check('drie fasen starten samen', r['ic'][2]==r['uh'][2]==r['tt'][2] and all(r[k][4] for k in ('ic','uh','tt')))
     check('verwerken start na langste', r['vr'][2]==r['uh'][3])
     check('eindigt op besluitdatum', r['mr'][3]=='2027-07-02')
     pg.locator('.weken').first.scroll_into_view_if_needed()
     pg.locator('section.panel:has(#wk-vp)').screenshot(path=str(hier / 'uitvoer/paneel.png'))
-    pg.select_option('[data-k="t.startscan.q.uitvoering"]','nee'); i = pg.evaluate(INFO); check('zonder uitvoeringstoets 19', i['total']==19, i['total'])
+    pg.select_option('[data-k="t.startscan.q.uitvoering"]','nee'); i = pg.evaluate(INFO); check('zonder uitvoeringstoets 20', i['total']==20, i['total'])
     pg.select_option('[data-k="t.startscan.q.regel"]','nee'); i = pg.evaluate(INFO); check('zonder regeling en toets 12', i['total']==12 and [x[0] for x in i['rows']]==['vp','v3','v4','v5','mr'], i['total'])
     pg.select_option('[data-k="t.startscan.q.uitvoering"]','ja'); i = pg.evaluate(INFO); check('alleen uitvoeringstoets 21, niet tegelijk', i['total']==21 and not any(x[4] for x in i['rows']), i['total'])
     pg.select_option('[data-k="t.startscan.q.regel"]','ja')
-    pg.fill('#wk-uh','10'); i = pg.evaluate(INFO); check('langere toets schuift op', i['total']==25, i['total'])
-    pg.click('[data-act="stdWeken"]'); check('knop zet terug', pg.input_value('#wk-uh')=='6' and pg.evaluate(INFO)['total']==21)
+    pg.fill('#wk-uh','10'); i = pg.evaluate(INFO); check('langere toets schuift op', i['total']==26, i['total'])
+    pg.click('[data-act="stdWeken"]'); check('knop zet terug', pg.input_value('#wk-uh')=='6' and pg.evaluate(INFO)['total']==22)
     pg.fill('#wk-v4','2.5'); i = pg.evaluate(INFO); check('halve weken eindigen goed', i['rows'][-1][3]=='2027-07-02', i['rows'][-1][3]); pg.click('[data-act="stdWeken"]')
-    d = pg.evaluate("JSON.stringify(toolDoc('startscan'))"); check('Word: tegelijk + doorlooptijd', '(tegelijk)' in d and 'Doorlooptijd: 21 weken' in d)
+    d = pg.evaluate("JSON.stringify(toolDoc('startscan'))"); check('Word: tegelijk + doorlooptijd', '(tegelijk)' in d and 'Doorlooptijd: 22 weken' in d)
     e = pg.evaluate("({kcbr: EISEN.filter(e => !e[4]).length, urls: new Set(EISEN.filter(e => !e[4]).map(e => e[3])).size, extra: EISEN.filter(e => e[4]).length})")
     check('eisen: 22 uit de KCBR-lijst, 3 aanvullend', e == {'kcbr':22, 'urls':22, 'extra':3}, e)
     # na de ministerraad: Raad van State, Kamers, inwerkingtreding
@@ -54,7 +70,7 @@ with sync_playwright() as p:
     # oud dossier, nooit aangepast
     OUD = "{vp:4,v3:'4',v4:6,v5:3,ic:4,vr:4,uh:8,tt:4,mr:3}"
     pg.evaluate(f"go('#kompas'); S.t.startscan.w = {OUD}; delete S.t.startscan.wv; go('#startscan')")
-    check('oude standaard wordt nieuw', pg.input_value('#wk-uh')=='6' and pg.evaluate(INFO)['total']==21)
+    check('oude standaard wordt nieuw', pg.input_value('#wk-uh')=='6' and pg.evaluate(INFO)['total']==22)
     pg.evaluate(f"go('#kompas'); S.t.startscan.w = {OUD}; S.t.startscan.w.uh = '12'; delete S.t.startscan.wv; go('#startscan')")
     check('zelf aangepast blijft', pg.input_value('#wk-uh')=='12' and pg.input_value('#wk-v4')=='6')
     pg.evaluate(f"go('#kompas'); S.t.startscan.w = {OUD}; go('#startscan')")

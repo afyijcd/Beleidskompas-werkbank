@@ -230,6 +230,24 @@ document.addEventListener('change', e => {
 const nr = i => String(i + 1).padStart(2, '0');
 const bronTitel = (r, i) => `${r.titel || 'Bron ' + (i + 1)}${r.jaar && !String(r.titel).includes(r.jaar) ? ' (' + r.jaar + ')' : ''}`;
 const bestandsNaam = (r, i) => { const ext = extVan(r.naam || ''), base = veilig(kaleNaam(r.naam || '').replace(/\.[^.]+$/, '') || r.titel || 'bron'); return `${nr(i)} ${base}${ext ? '.' + ext : ''}`; };
+const BRONMAP = '02 Belanghebbenden en kennis/Bronnen/';
+const bronLink = (r, i) => lnk(bronTitel(r, i), heeftDoel(r) && {i});
+/* Een eigen stuk zonder webadres: uit de browser, of anders uit de map van het dossier. */
+async function openBron(i, p){
+  const r = reports()[i]; if (!r) return;
+  await laadBestanden();
+  let naam = r.naam, bytes = r.bestand && FILES[r.bestand] && FILES[r.bestand].bytes;
+  if (!bytes && r.pad){
+    naam = r.pad.split('/').pop();
+    try { if (doelMap() && await toegang(true)) bytes = await leesBestand(await onderMap(await dossierMapje(), r.pad.split('/').slice(0, -1).join('/')), naam); } catch(e) { /* dan de melding hieronder */ }
+  }
+  if (!bytes) return toast(r.pad ? `Dit stuk staat in de map van je dossier: ${r.pad.split('/').join(' › ')}. Open het dossier via die map om het hier te openen.` : `“${r.naam}” staat niet (meer) in deze browser. Voeg het opnieuw toe bij Rapporten vergelijken.`, 9000);
+  /* Alleen soorten die de browser veilig toont; de rest wordt een download. */
+  const soort = {pdf:'application/pdf', txt:'text/plain;charset=utf-8', md:'text/plain;charset=utf-8'}[extVan(naam)];
+  const url = soort && URL.createObjectURL(new Blob([bytes], {type:soort}));
+  if (url){ setTimeout(() => URL.revokeObjectURL(url), 600000); if (window.open(url + (p ? '#page=' + p : ''), '_blank')) return; }
+  saveFile(naam, new Blob([bytes]));
+}
 const bronnen = () => reports().map((r, i) => ({r, i, tekst:tekstVan(r), file:r.bestand ? FILES[r.bestand] : null})).filter(x => x.tekst || x.file);
 function opdracht(overzicht){
   return `Vergelijk de bijgevoegde bronnen per vraag. Gebruik alleen deze documenten en voeg niets toe uit eigen kennis.
@@ -276,7 +294,7 @@ const getal = n => Number(n).toLocaleString('nl-NL');
 const omvang = b => b > 1e6 ? (b / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(b / 1024)) + ' kB';
 function bronKaart(r, i){
   const weg = `<button class="btn small" data-act="del" data-i="${i}">Verwijder</button>`;
-  const velden = `<div class="row" style="grid-template-columns:minmax(0,1fr) 90px">${fld('Titel', 't.rapporten.list.' + i + '.titel')}${fld('Jaar', 't.rapporten.list.' + i + '.jaar')}</div>`;
+  const velden = `<div class="row" style="grid-template-columns:minmax(0,1fr) 90px">${fld('Titel', 't.rapporten.list.' + i + '.titel')}${fld('Jaar', 't.rapporten.list.' + i + '.jaar')}</div>${fld('Webadres of DOI', 't.rapporten.list.' + i + '.url', {ph:'https://… of 10.…'})}<span class="help">Verwijs in je tekst met <strong>[${bronNr(r) || 'bron ' + (i + 1)}]</strong> of <strong>[${bronNr(r) || 'bron ' + (i + 1)}, p. 2]</strong>. Dat wordt een link.</span>`;
   if (!r.bestand) return `<div class="item"><div class="itemhead"><strong>${nr(i)} Geplakte tekst</strong>${weg}</div>${velden}${fld('Tekst (samenvatting, conclusies of het hele rapport)', 't.rapporten.list.' + i + '.tekst', {type:'textarea', rows:5})}</div>`;
   const file = FILES[r.bestand];
   const meta = [(r.soort || '?').toUpperCase(), r.paginas ? `${r.paginas} ${r.paginas === 1 ? ({'dia’s':'dia', bladen:'blad'}[r.eenheid] || r.eenheid) : r.eenheid}` : '', r.woorden ? getal(r.woorden) + ' woorden' : '', omvang(r.grootte)].filter(Boolean).join(' · ');
@@ -329,17 +347,17 @@ TOOLS.rapporten = {
     $('#out-zoek').innerHTML = q.length > 2 ? (hits.length ? `<p class="help">${hits.length} treffers</p><ul>${hits.slice(0, 20).map(h => `<li><strong>${esc(h[0])}:</strong> ${hl(h[1])}</li>`).join('')}</ul>` : '<p class="empty">Geen treffers.</p>') : '';
     /* matrix: alleen opnieuw opbouwen als de opzet verandert, zodat typen niet wordt onderbroken */
     const vr = lines(get('t.rapporten.vragen')), box = $('#out-matrix');
-    const sig = JSON.stringify([vr, list.map(r => [r.titel, r.jaar, tekstVan(r).length])]);
+    const sig = JSON.stringify([vr, list.map(r => [r.titel, r.jaar, tekstVan(r).length, r.url])]);
     if (box.dataset.sig === sig) return;
     box.dataset.sig = sig;
-    box.innerHTML = !list.length ? '<p class="empty">Voeg eerst bronnen toe.</p>' : vr.map((v, vi) => `<details class="item"${vi ? '' : ' open'}><summary>${esc(v)}</summary>${list.map((r, i) => { const p = passages(v, r); return `<div class="field" style="margin-top:10px"><span class="lbl">${nr(i)} ${esc(bronTitel(r, i))}</span>${p.length ? `<span class="help">${p.map(x => `“${esc(kort(x.z))}”${x.p ? ` <strong>(${x.p})</strong>` : ''}`).join('<br>')}</span>` : `<span class="help">${tekstVan(r) ? 'Geen passage met dezelfde woorden gevonden.' : 'Geen leesbare tekst.'}</span>`}<textarea data-k="t.rapporten.cel.${vi}_${i}" rows="2" placeholder="Bevinding in eigen woorden, met pagina" aria-label="Bevinding"></textarea></div>`; }).join('')}</details>`).join('') || '<p class="empty">Vul links een vraag in.</p>';
+    box.innerHTML = !list.length ? '<p class="empty">Voeg eerst bronnen toe.</p>' : vr.map((v, vi) => `<details class="item"${vi ? '' : ' open'}><summary>${esc(v)}</summary>${list.map((r, i) => { const p = passages(v, r); return `<div class="field" style="margin-top:10px"><span class="lbl">${nr(i)} ${escL(bronLink(r, i))}</span>${p.length ? `<span class="help">${p.map(x => `“${esc(kort(x.z))}”${x.p ? ` <strong>(${x.p})</strong>` : ''}`).join('<br>')}</span>` : `<span class="help">${tekstVan(r) ? 'Geen passage met dezelfde woorden gevonden.' : 'Geen leesbare tekst.'}</span>`}<textarea data-k="t.rapporten.cel.${vi}_${i}" rows="2" placeholder="Bevinding in eigen woorden, met pagina" aria-label="Bevinding"></textarea></div>`; }).join('')}</details>`).join('') || '<p class="empty">Vul links een vraag in.</p>';
     hydrate(box);
   },
   csv(){ const vr = lines(get('t.rapporten.vragen')); return [['Vraag', ...reports().map(bronTitel)], ...vr.map((v, vi) => [v, ...reports().map((r, i) => get(`t.rapporten.cel.${vi}_${i}`) || '')])]; },
   report(){
     const vr = lines(get('t.rapporten.vragen')), list = reports(), out = [['h1', 'Wat zeggen de bronnen?']];
-    if (list.some(r => r.bestand)) out.push(['h2', 'Gebruikte bronnen'], ['table', [['Nr', 'Titel', 'Jaar', 'Bestand'], ...list.map((r, i) => [nr(i), r.titel || 'zonder titel', r.jaar || '', r.naam || 'geplakte tekst'])], [8, 47, 10, 35]]);
-    vr.forEach((v, vi) => { out.push(['h2', v]); out.push(['table', [['Bron', 'Bevinding'], ...list.map((r, i) => [bronTitel(r, i), get(`t.rapporten.cel.${vi}_${i}`) || '[ONTBREEKT: bevinding]'])]]); });
+    if (list.some(r => r.bestand)) out.push(['h2', 'Gebruikte bronnen'], ['table', [['Nr', 'Titel', 'Jaar', 'Bestand'], ...list.map((r, i) => [nr(i), lnk(r.titel || 'zonder titel', heeftDoel(r) && {i}), r.jaar || '', r.naam || 'geplakte tekst'])], [8, 47, 10, 35]]);
+    vr.forEach((v, vi) => { out.push(['h2', v]); out.push(['table', [['Bron', 'Bevinding'], ...list.map((r, i) => [bronLink(r, i), get(`t.rapporten.cel.${vi}_${i}`) || '[ONTBREEKT: bevinding]'])]]); });
     return out;
   },
   actions:{

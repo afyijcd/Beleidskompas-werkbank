@@ -74,6 +74,13 @@ Na het aanmaken zie je het **overzicht**: de plaat van het Beleidskompas met de 
 
 Daarnaast: het **Beleidskompasformulier** (de vragen van het Beleidskompas, met links naar de hulpmiddelen per vraag) en **Alle gegevens** van het dossier.
 
+### Bronnen die je kunt aanklikken
+
+Verwijs in je tekst naar een bron met `[bron 2]` of `[bron 2, p. 5]` (het nummer uit **Rapporten vergelijken**), of met de labels van de agent, zoals `[S1]` en `[B3, p. 4]`. Onder het vak staat dan een link; in Word is de verwijzing zelf een link. Ook webadressen, DOI's en Kamerstuknummers (`32 011, nr. 138`) worden links.
+
+- Vul bij **Rapporten vergelijken** het webadres of de DOI van een bron in.
+- Heeft een eigen stuk geen webadres, dan opent de link het bestand zelf. In Word werkt dat zolang het document in de dossiermap staat (pak een zip eerst uit).
+
 ## 5. Werken met je eigen AI-tool
 
 De werkbank roept zelf **geen AI** aan. Bij veel hulpmiddelen staat onderaan een blok **Opdracht voor je AI-tool**:
@@ -112,13 +119,16 @@ De startscan rekent terug vanaf de gewenste datum van het besluit in de minister
 | Stap | Weken in de werkbank | Soort |
 |---|---|---|
 | Vraag 1 t/m 5 van het Beleidskompas | 2 + 2 + 3 + 2 | schatting |
+| Vraag 4: verplichte toetsen uitvoeren | volgt uit je antwoorden | schatting |
 | Internetconsultatie | 4 | **officieel**: minimaal 4 weken |
 | Uitvoeringstoets | 6 | schatting (vraag de uitvoerder naar zijn termijn) |
 | Toetsingsinstanties (zoals ATR) | 4 | schatting |
 | Reacties en toetsen verwerken | 3 | schatting |
 | Ambtelijk voorportaal en ministerraad | 3 | schatting |
 
-Consultatie, uitvoeringstoets en toetsing lopen tegelijk. Zo komt de standaard op **21 weken**. Dat is een krappe streefplanning, geen norm. Recessen en feestdagen tellen niet mee.
+Het totaal volgt je antwoorden in de startscan en staat boven de vragen. Alleen **ja** telt mee; bij **weet niet** zie je hoeveel weken het worden als het toch speelt. Voor de verplichte toetsen telt de langste helemaal en elke andere een halve week, omdat je ze grotendeels tegelijk doet. De weken per toets kun je aanpassen onder **Weken per toets**.
+
+Consultatie, uitvoeringstoets en toetsing lopen tegelijk. Zonder regeling, uitvoerder of toetsen kom je op **12 weken**; met een regeling en een uitvoerder op **22 weken**. Dat is een krappe streefplanning, geen norm. Recessen en feestdagen tellen niet mee.
 
 **Na de ministerraad** (Raad van State, nader rapport, Tweede en Eerste Kamer, bekendmaking) zijn alle weken **schattingen** op basis van gemiddelden en medianen; er gelden daar geen wettelijke termijnen. Een voorhang bij de Kamers is officieel als de wet hem eist; de termijn staat dan in die wet. De **inwerkingtreding** volgt Aanwijzing 4.17 (vaste verandermomenten en een minimale invoeringstermijn van 2 maanden, of 3 maanden als medeoverheden het moeten uitvoeren): **officieel**.
 
@@ -181,6 +191,7 @@ pip install playwright && playwright install chromium
 python3 build.py
 python3 tests/test_dossier.py
 python3 tests/test_planning.py
+python3 tests/test_links.py       # Node nodig
 python3 tests/test_download.py
 python3 tests/test_werkplek.py
 python3 tests/test_agent.py       # Node nodig
